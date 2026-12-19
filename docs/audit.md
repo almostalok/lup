@@ -1,4 +1,4 @@
-# Lup 0.3.0 release audit
+# Luup 0.3.0 release audit
 
 The review covered three onboarding steps, the five planner views, the sample and personal data flows, and the static build. The browser test fixtures use fictional entries on December 15, 2026. The live app uses local dates.
 

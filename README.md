@@ -1,12 +1,12 @@
-# Lup
+# Luup
 
-Lup is a browser-based planner for a daily schedule, three priorities, routines, notes and yearly goals. On first visit, choose your look, daily goals and habits, then add a priority or a timed task. The day preview updates as you go.
+Luup is a browser-based planner for a daily schedule, three priorities, routines, notes and yearly goals. On first visit, choose your look, daily goals and habits, then add a priority or a timed task. The day preview updates as you go.
 
-![Lup setup with a personalized sunrise and a live preview](docs/Welcome.png)
+![Luup setup with a personalized sunrise and a live preview](docs/Welcome.png)
 
-**Start with a blank day** keeps your name and appearance and skips the remaining steps. **Explore sample** opens a separate example planner without saving the setup draft. Choose **Sample → Set up** to start again. After setup, Lup opens your personal planner directly.
+**Start with a blank day** keeps your name and appearance and skips the remaining steps. **Explore sample** opens a separate example planner without saving the setup draft. Choose **Sample → Set up** to start again. After setup, Luup opens your personal planner directly.
 
-![Today in Lup with sample plans and daily trackers](docs/Today.png)
+![Today in Luup with sample plans and daily trackers](docs/Today.png)
 
 ## Run locally
 
@@ -23,7 +23,7 @@ Open the local address Vite prints. The planner uses your device's local time. V
 
 ## Appearance
 
-Use the split-circle icon at the top right to choose **Liquid glass** or **Solid** and an accent color. Lup remembers your finish in this browser. Glass is the default unless the browser reports a preference for reduced transparency or forced colors.
+Use the split-circle icon at the top right to choose **Liquid glass** or **Solid** and an accent color. Luup remembers your finish in this browser. Glass is the default unless the browser reports a preference for reduced transparency or forced colors.
 
 ## Plan the day
 

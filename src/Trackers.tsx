@@ -342,7 +342,7 @@ function Reading({ p, day, change, update }: Context) {
           </div>
         </div>
         <div className="book" aria-hidden="true">
-          <span>{p.book || 'Lup'}</span>
+          <span>{p.book || 'Luup'}</span>
           <svg viewBox="0 0 100 58" aria-hidden="true">
             {Array.from({ length: 13 }, (_, n) => (
               <path

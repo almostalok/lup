@@ -76,7 +76,7 @@ export function Onboarding({
       style={{ '--accent': color } as React.CSSProperties}
     >
       <header className="setup-header row">
-        <span aria-label="Lup" role="img">
+        <span aria-label="Luup" role="img">
           <Wordmark />
         </span>
         <button className="sample" onClick={onSample}>
@@ -150,7 +150,7 @@ export function Onboarding({
             </div>
             <div className="setup-body">
               <h1 ref={heading} tabIndex={-1}>
-                {['Welcome to Lup', 'Set your goals', 'Plan your day'][step]}
+                {['Welcome to Luup', 'Set your goals', 'Plan your day'][step]}
                 <span>.</span>
               </h1>
               {step === 0 && (

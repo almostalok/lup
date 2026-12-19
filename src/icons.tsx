@@ -1,4 +1,4 @@
-// Lup symbols share a 20-unit grid and chamfered terminals.
+// Luup symbols share a 20-unit grid and chamfered terminals.
 export type SymbolProps = { size?: number; strokeWidth?: number }
 export type SymbolIcon = ReturnType<typeof mark>
 function mark(d: string) {
@@ -59,14 +59,16 @@ export const Flag = mark('M4 18V2l12 2-3 4 3 4-12-2')
 export const Find = mark('M8 2a6 6 0 110 12A6 6 0 018 2M12.5 12.5l5 5')
 export function Wordmark() {
   return (
-    <svg aria-hidden="true" width="69" height="39" viewBox="0 0 74 42" fill="currentColor">
+    <svg aria-hidden="true" width="94" height="39" viewBox="0 0 101 42" fill="currentColor">
       <path d="M2 2h8v20q0 4 4 4v7Q2 33 2 22Z" />
       <path d="M16 9h8v13q0 4 4 4t4-4V9h8v13q0 11-12 11T16 22Z" />
+      <path d="M43 9h8v13q0 4 4 4t4-4V9h8v13q0 11-12 11T43 22Z" />
       <path
+        transform="translate(27 0)"
         fillRule="evenodd"
         d="M43 41V21a12.4 12.4 0 1 1 8 11.6V41zM50.7 21a4.9 5.3 0 1 0 9.8 0a4.9 5.3 0 1 0-9.8 0"
       />
-      <circle cx="71" cy="30" r="3" fill="var(--accent)" />
+      <circle cx="98" cy="30" r="3" fill="var(--accent)" />
     </svg>
   )
 }

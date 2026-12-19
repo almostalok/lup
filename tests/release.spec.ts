@@ -76,3 +76,23 @@ test('glass appearance controls fit a small screen without scrollbars', async ({
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
 })
+
+test('Luup clock stays visible at all widths and switches to PM at noon', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 11, 15, 11, 58) })
+  await page.clock.pauseAt(new Date(2026, 11, 15, 11, 59, 59))
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Explore sample', exact: true }).click()
+  await expect(page).toHaveTitle(/Luup/)
+  const clock = page.locator('header time')
+  await expect(clock).toHaveText('11:59 AM')
+  await page.clock.fastForward(1000)
+  await expect(clock).toHaveText('12:00 PM')
+  for (const width of [320, 366, 390, 431, 781, 820, 941, 1021, 1160, 1360]) {
+    await page.setViewportSize({ width, height: 800 })
+    await expect(clock).toBeInViewport({ ratio: 1 })
+    expect(
+      await page.locator('.bar').evaluate((el) => el.scrollWidth - el.clientWidth),
+      String(width),
+    ).toBeLessThanOrEqual(1)
+  }
+})

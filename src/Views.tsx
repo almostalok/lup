@@ -215,7 +215,7 @@ export function Me({
       if (file.size > 16 * 1024 * 1024) throw new Error()
       preview(parsePlanner(await file.text()))
     } catch {
-      notify('Invalid Lup backup. Your planner is unchanged.')
+      notify('Invalid Luup backup. Your planner is unchanged.')
     }
   }
   return (

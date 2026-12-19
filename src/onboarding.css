@@ -313,7 +313,7 @@
   .setup-header {
     padding: 14px 2px 2px;
   }
-  .setup-header svg[viewBox='0 0 74 42'] {
+  .setup-header > span svg {
     width: 55px;
   }
   .setup-header button {

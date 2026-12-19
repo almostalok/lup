@@ -5,7 +5,7 @@ const tap = (page: Page, name: string) => page.getByRole('button', { name, exact
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 11, 15, 13, 27))
   await page.goto('./')
-  await expect(page.getByRole('heading', { name: 'Welcome to Lup.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Welcome to Luup.' })).toBeVisible()
 })
 test('personalizes a first day with live preview and preserves choices across steps', async ({
   page,

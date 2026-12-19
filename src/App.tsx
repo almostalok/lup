@@ -71,7 +71,15 @@ export default function App() {
   const [query, search] = useState('')
   const [noteQuery, filter] = useState('')
   useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 15000)
+    let timer: number
+    function refreshClock() {
+      window.clearTimeout(timer)
+      const current = new Date()
+      setNow(current)
+      timer = window.setTimeout(refreshClock, 60000 - (current.getTime() % 60000))
+    }
+    refreshClock()
+    document.addEventListener('visibilitychange', refreshClock)
     function shortcut(e: KeyboardEvent) {
       if (
         document.querySelector('dialog[open],.welcome') ||
@@ -90,7 +98,8 @@ export default function App() {
     }
     window.addEventListener('keydown', shortcut)
     return () => {
-      clearInterval(timer)
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', refreshClock)
       window.removeEventListener('keydown', shortcut)
     }
   }, [])
@@ -202,17 +211,18 @@ export default function App() {
       <div className="shell">
         <header className="bar">
           <div className="brand-group">
-            <button className="brand" aria-label="Lup home" onClick={() => openDay(today)}>
+            <button className="brand" aria-label="Luup home" onClick={() => openDay(today)}>
               <Wordmark />
             </button>
             {p.demo && (
               <button
                 className="sample"
+                aria-label={personalExists ? 'Sample My planner' : 'Sample Set up'}
                 title={personalExists ? 'Back to my planner' : 'Start my planner'}
                 disabled={error}
                 onClick={() => show('setup')}
               >
-                Sample <ArrowRight size={13} /> {personalExists ? 'My planner' : 'Set up'}
+                <span>Sample</span> <ArrowRight size={13} /> {personalExists ? 'My planner' : 'Set up'}
               </button>
             )}
           </div>
@@ -230,7 +240,9 @@ export default function App() {
             ))}
           </nav>
           <div className="tools">
-            <time>{now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</time>
+            <time title="Current local time" dateTime={now.toISOString()}>
+              {now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })}
+            </time>
             <button
               className="round"
               aria-label="Search planner"
@@ -259,7 +271,7 @@ export default function App() {
           </p>
         )}
         <main>
-          <h1 className="sr-only">Lup {view} planner</h1>
+          <h1 className="sr-only">Luup {view} planner</h1>
           {view === 'Today' && <Daily {...ctx} />}
           {view === 'Week' && <Week {...ctx} />}
           {view === 'Year' && <Year ctx={ctx} year={year} setYear={setYear} />}

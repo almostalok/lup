@@ -60,7 +60,7 @@ export function parsePlanner(raw: string): Planner {
 export function downloadPlanner(p: Planner, date: string) {
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([JSON.stringify(p)], { type: 'application/json' }))
-  a.download = 'lup-' + (p.demo ? 'sample-' : '') + date + '.json'
+  a.download = 'luup-' + (p.demo ? 'sample-' : '') + date + '.json'
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }
