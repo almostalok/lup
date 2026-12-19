@@ -13,6 +13,7 @@ test('bundles the font and planner graphics locally', async ({ page, baseURL }) 
   await page.clock.setFixedTime(new Date(2026, 11, 15, 13, 27))
   await page.setViewportSize({ width: 1360, height: 920 })
   await page.goto('./')
+  await page.getByRole('button', { name: 'Explore sample', exact: true }).click()
   for (const view of ['Today', '2027']) {
     await page.getByRole('button', { name: view, exact: true }).click()
     await page.mouse.move(0, 0)
@@ -38,6 +39,7 @@ test('bundles the font and planner graphics locally', async ({ page, baseURL }) 
 })
 test('Liquid glass defaults on and can be switched without changing planner data', async ({ page }) => {
   await page.goto('./')
+  await page.getByRole('button', { name: 'Explore sample', exact: true }).click()
   const panel = page.locator('.hero')
   await expect(panel).toBeVisible()
   const finish = () => panel.evaluate((el) => getComputedStyle(el).backdropFilter)
@@ -64,6 +66,7 @@ test('Liquid glass defaults on and can be switched without changing planner data
 test('glass appearance controls fit a small screen without scrollbars', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('./')
+  await page.getByRole('button', { name: 'Explore sample', exact: true }).click()
   await page.getByRole('button', { name: 'Appearance' }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible()

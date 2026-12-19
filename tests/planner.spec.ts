@@ -5,6 +5,7 @@ const check = (page: Page, name: string) => page.getByRole('checkbox', { name, e
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 11, 15, 13, 27))
   await page.goto('./')
+  await page.getByRole('button', { name: 'Explore sample', exact: true }).click()
   await expect(page.locator('.hero')).toContainText('Good afternoon, Alex.')
 })
 

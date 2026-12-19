@@ -3,7 +3,7 @@ import { initial, key, type Planner } from './model'
 import { parsePlanner } from './backup'
 
 const personal = 'lup.personal.v1'
-function load(today: string, sample?: boolean, name = '') {
+function load(today: string, sample?: boolean) {
   try {
     const personalRaw = localStorage.getItem(personal)
     const previous = localStorage.getItem(key)
@@ -15,7 +15,7 @@ function load(today: string, sample?: boolean, name = '') {
         ? key
         : personal
     const raw = localStorage.getItem(slot)
-    const p = raw ? parsePlanner(raw) : { ...initial(today, slot === key), ...(name ? { name } : {}) }
+    const p = raw ? parsePlanner(raw) : initial(today, slot === key)
     return { p, slot, raw, personalExists: !!personalRaw || !p.demo }
   } catch {
     return { p: initial(today, false), slot: '', raw: null, personalExists: false }
@@ -84,18 +84,27 @@ export function usePlanner(today: string) {
     if (previous) update(previous)
     notify('Change undone')
   }
-  function switchPlanner(sample: boolean, name?: string) {
-    if (error) return
-    const next = load(today, sample, name)
+  function switchPlanner(sample: boolean, draft?: Planner) {
+    if (error) return false
+    const next = load(today, sample)
     if (!next.slot || next.p.demo !== sample) {
       notify('Could not open that planner. Your current entries are unchanged.')
-      return
+      return false
     }
-    if (!sample && !next.raw) next.p.accent = p.accent
+    // A different tab may have completed setup while this one was open.
+    const existing = !!next.raw && !!draft
+    if (!sample && !next.raw) next.p = draft ?? { ...next.p, accent: p.accent }
     last.current = next.raw
     setWorkspace(next)
     remember(null)
-    notify(sample ? 'Opened sample planner' : 'Opened your planner')
+    notify(
+      existing
+        ? 'Your saved planner was already set up. No entries were replaced.'
+        : sample
+          ? 'Opened sample planner'
+          : 'Opened your planner',
+    )
+    return !existing
   }
   return {
     p,

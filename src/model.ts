@@ -234,7 +234,7 @@ export type Context = {
   openDay: (date: string) => void
   notify: (text: string) => void
   commit: (patch: Partial<Planner>, message: string) => void
-  switchPlanner: (sample: boolean, name?: string) => void
+  switchPlanner: (sample: boolean) => void
   personalExists: boolean
   saved: boolean
 }

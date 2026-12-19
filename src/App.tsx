@@ -1,19 +1,8 @@
 import { useEffect, useState, useCallback } from 'react'
-import {
-  CalendarDays,
-  FileText,
-  Palette,
-  Sun,
-  Target,
-  User,
-  Wordmark,
-  Find,
-  Check,
-  ArrowRight,
-} from './icons'
+import { CalendarDays, FileText, Palette, Sun, Target, User, Wordmark, Find, ArrowRight } from './icons'
 import { Year } from './Year'
 import { Me, Notes, Week } from './Views'
-import { accents, dateKey, emptyDay, label, type Context } from './model'
+import { dateKey, emptyDay, label, type Context } from './model'
 import { usePlanner } from './usePlanner'
 import { Daily } from './Daily'
 import { Modal } from './ui'
@@ -25,7 +14,17 @@ const tabs = [
   { name: 'Notes', Icon: FileText },
   { name: 'Me', Icon: User },
 ]
-type Finish = 'glass' | 'solid'
+import { Onboarding } from './Onboarding'
+import { Appearance, type Finish } from './Appearance'
+
+const welcomeKey = 'lup.welcome'
+function showWelcome() {
+  try {
+    return localStorage.getItem(welcomeKey) !== 'sample'
+  } catch {
+    return false
+  }
+}
 const finishKey = 'lup.appearance'
 function loadFinish(): Finish {
   try {
@@ -67,14 +66,15 @@ export default function App() {
   } = usePlanner(today)
   const [view, setView] = useState('Today')
   const [year, setYear] = useState(now.getFullYear() + 1)
-  const [dialog, show] = useState('')
+  const [dialog, show] = useState(() => (p.demo && !personalExists && showWelcome() ? 'setup' : ''))
+  const settingUp = dialog === 'setup' && p.demo && !personalExists && !error
   const [query, search] = useState('')
   const [noteQuery, filter] = useState('')
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 15000)
     function shortcut(e: KeyboardEvent) {
       if (
-        document.querySelector('dialog[open]') ||
+        document.querySelector('dialog[open],.welcome') ||
         e.ctrlKey ||
         e.altKey ||
         e.metaKey ||
@@ -121,11 +121,32 @@ export default function App() {
     personalExists,
     saved: !error,
     change: (patch) => update({ days: { ...p.days, [date]: { ...day, ...patch } } }),
-    switchPlanner: (sample, name) => {
-      switchPlanner(sample, name)
+    switchPlanner: (sample) => {
+      switchPlanner(sample)
       openDay(today)
     },
   }
+  if (settingUp)
+    return (
+      <Onboarding
+        today={today}
+        now={now}
+        finish={finish}
+        accent={p.accent}
+        onSample={() => {
+          try {
+            localStorage.setItem(welcomeKey, 'sample')
+          } catch {
+            notify('Could not remember your choice.')
+          }
+          openDay(today)
+        }}
+        onFinish={(draft, material) => {
+          if (switchPlanner(false, draft)) chooseFinish(material)
+          openDay(today)
+        }}
+      />
+    )
   const matches = (s: string) => s.toLowerCase().includes(query.trim().toLowerCase())
   const results =
     dialog === 'search' && query.trim()
@@ -258,32 +279,15 @@ export default function App() {
           )}
         </footer>
       </div>
-      {dialog === 'setup' && (
-        <Modal
-          title={personalExists ? 'Return to your planner' : 'Start your planner'}
-          close={() => show('')}
-        >
+      {dialog === 'setup' && personalExists && (
+        <Modal title="Return to your planner" close={() => show('')}>
           <p>
             Sample entries and edits stay in this example. Your personal planner saves separately in this
             browser.
           </p>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              ctx.switchPlanner(false, String(new FormData(e.currentTarget).get('name') || '').trim())
-            }}
-          >
-            {!personalExists && (
-              <label>
-                First name (optional)
-                <input name="name" maxLength={32} autoComplete="given-name" />
-              </label>
-            )}
-            <button className="primary">
-              {personalExists ? 'Open my planner' : 'Start with a blank day'}
-              <ArrowRight />
-            </button>
-          </form>
+          <button className="primary" onClick={() => ctx.switchPlanner(false)}>
+            Open my planner <ArrowRight />
+          </button>
         </Modal>
       )}
       {dialog === 'search' && (
@@ -312,31 +316,12 @@ export default function App() {
       )}
       {dialog === 'palette' && (
         <Modal title="Appearance" close={() => show('')}>
-          <div className="finishes" role="group" aria-label="Surface finish">
-            <button aria-pressed={finish === 'glass'} onClick={() => chooseFinish('glass')}>
-              Liquid glass
-            </button>
-            <button aria-pressed={finish === 'solid'} onClick={() => chooseFinish('solid')}>
-              Solid
-            </button>
-          </div>
-          <p>Accent color</p>
-          <div className="row">
-            {accents.map((accent, i) => (
-              <button
-                className="round swatch"
-                key={accent}
-                aria-pressed={accent === p.accent}
-                aria-label={['Orange', 'Pink', 'Purple', 'Teal', 'Blue'][i]}
-                style={{ background: accent }}
-                onClick={() => {
-                  update({ accent })
-                }}
-              >
-                {p.accent === accent && <Check />}
-              </button>
-            ))}
-          </div>
+          <Appearance
+            finish={finish}
+            chooseFinish={chooseFinish}
+            accent={p.accent}
+            chooseAccent={(accent) => update({ accent })}
+          />
           <button className="primary" onClick={() => show('')}>
             Done
           </button>
