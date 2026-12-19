@@ -17,6 +17,10 @@ npm run dev
 
 Open the local address Vite prints. The planner uses your device's local time. Visit **Me** to set your name, book, daily targets and manage backups.
 
+## Appearance
+
+Use the split-circle icon at the top right to choose **Liquid glass** or **Solid** and an accent color. Lup remembers your finish in this browser. Glass is the default unless the browser reports a preference for reduced transparency or forced colors.
+
 ## Plan the day
 
 Type one entry per line in **Clear your head**. Select **Sort it** or press Ctrl/⌘ + Enter. Sorting uses local rules for English time and weekday patterns.

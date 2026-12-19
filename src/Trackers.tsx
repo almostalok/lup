@@ -48,11 +48,25 @@ function Water({ p, day, change }: Context) {
       <div className="water-body">
         <svg className="glass" viewBox="0 0 62 98" aria-hidden="true">
           <defs>
+            <linearGradient id="tumbler" x2="1" y2="0">
+              <stop stopColor="white" stopOpacity=".5" />
+              <stop offset=".12" stopColor="white" stopOpacity=".12" />
+              <stop offset=".28" stopColor="white" stopOpacity=".04" />
+              <stop offset=".62" stopColor="white" stopOpacity=".02" />
+              <stop offset=".94" stopColor="white" stopOpacity=".19" />
+              <stop offset="1" stopColor="white" stopOpacity=".5" />
+            </linearGradient>
+            <linearGradient id="drink" x2="0" y2="1">
+              <stop stopColor="white" stopOpacity=".23" />
+              <stop offset=".72" stopColor="white" stopOpacity="0" />
+              <stop offset="1" stopColor="black" stopOpacity=".15" />
+            </linearGradient>
             <clipPath id="glass">
               <path d="M6 6H56L50 89Q50 93 46 93H16Q12 93 12 89Z" />
             </clipPath>
           </defs>
           <path
+            className="beaker"
             d="M2 2H60L53 91Q53 96 47 96H15Q9 96 9 91Z"
             fill="none"
             stroke="currentColor"
@@ -63,6 +77,18 @@ function Water({ p, day, change }: Context) {
               d="M0 4Q16 -3 31 4T62 4V110H0Z"
               fill="var(--accent)"
               transform={'translate(0 ' + (94 - level * 94) + ')'}
+            />
+            <g className="water-light" transform={'translate(0 ' + (94 - level * 94) + ')'}>
+              <path d="M0 4Q16 -3 31 4T62 4V110H0Z" fill="url(#drink)" />
+              <path d="M0 4Q16 -3 31 4T62 4" fill="none" stroke="white" strokeWidth="2" opacity=".55" />
+            </g>
+            <path
+              className="water-light"
+              d="M12 10L16 64"
+              stroke="white"
+              opacity=".4"
+              strokeWidth="3.2"
+              strokeLinecap="round"
             />
           </g>
           {[1, 2, 3, 4, 5, 6, 7].map((n) => (

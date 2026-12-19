@@ -70,7 +70,7 @@ function DateCard({ date, today, now, p, openDay }: Context) {
       </div>
       <div className="row date-row">
         <button className="big-date" onClick={() => pick(true)}>
-          {label(date, { month: 'short' })} {d.getDate()}
+          {label(date, { month: 'short' })} <span>{d.getDate()}</span>
         </button>
         <Ring value={percent}>
           <strong>

@@ -1,4 +1,4 @@
-# Lup 0.2 release audit
+# Lup 0.2.1 release audit
 
 The review covered the five planner views, the sample and personal data flows, and the static build. The browser test fixtures use fictional entries on December 15, 2026. The live app uses local dates.
 
@@ -6,7 +6,7 @@ The review covered the five planner views, the sample and personal data flows, a
 
 | Area | Finding in 0.1 | Change in 0.2 |
 | --- | --- | --- |
-| Visual identity | The sparkle mark, glow effects, gradients and generic icon library competed with the data. | Custom SVG wordmark, favicon and symbols. Solid surfaces, a single accent and no decorative animation. Dial marks, glass levels, bars and book lettering come from data. |
+| Visual identity | The sparkle mark, glow effects, gradients and generic icon library competed with the data. | Custom SVG wordmark, favicon and symbols. Liquid glass with accent lighting and a solid alternative. The surface preference is independent of planner entries. Dial marks, glass levels, bars and book lettering come from data. |
 | Type | Three families and twelve emitted font files. | One local Archivo variable font, plus system monospace for times. The font license ships in the build. |
 | First visit | A reset was needed to remove sample entries, risking personal edits. | Separate sample and personal planners. Existing saved entries remain in their original storage slot. |
 | Daily planning | An overdue appointment could be labeled as upcoming. The ring and year bar repeated the same progress. | The next item and highlighted row use one selection rule. The dial shows day elapsed. The bar tracks year progress. |
@@ -24,7 +24,7 @@ The review covered the five planner views, the sample and personal data flows, a
 - Playwright on desktop Edge, including all five views at 320, 390, 720, 781, 880, 981, 1021, 1151 and 1440 pixels. The width checks detect horizontal overflow in the body, navigation and key panels.
 - Automated axe-core checks using the WCAG 2.0 and 2.1 A and AA tags on the five default views.
 - Functional tests for scheduling, routine completion, tracker updates, journals, goals, search, undo, setup, reloads, backup recovery, earlier local data and separate tabs.
-- Release checks for asset failures, page errors, off-origin requests, decorative gradients and animation names in the Today and annual panels.
+- Release checks for asset failures, page errors, off-origin requests, animation names and panel backgrounds. Separate tests cover appearance persistence and mobile dialog sizing.
 
 ## Limits and launch checks
 

@@ -25,7 +25,29 @@ const tabs = [
   { name: 'Notes', Icon: FileText },
   { name: 'Me', Icon: User },
 ]
+type Finish = 'glass' | 'solid'
+const finishKey = 'lup.appearance'
+function loadFinish(): Finish {
+  try {
+    const saved = localStorage.getItem(finishKey)
+    if (saved === 'solid' || saved === 'glass') return saved
+  } catch {
+    /* The appearance still works for this session. */
+  }
+  return window.matchMedia('(prefers-reduced-transparency: reduce), (forced-colors: active)').matches
+    ? 'solid'
+    : 'glass'
+}
 export default function App() {
+  const [finish, setFinish] = useState<Finish>(loadFinish)
+  function chooseFinish(next: Finish) {
+    setFinish(next)
+    try {
+      localStorage.setItem(finishKey, next)
+    } catch {
+      notify('Appearance changed for this session.')
+    }
+  }
   const [now, setNow] = useState(new Date())
   const today = dateKey(now)
   const [selected, select] = useState('')
@@ -155,7 +177,7 @@ export default function App() {
         ]
       : []
   return (
-    <div className="app" style={{ '--accent': p.accent } as React.CSSProperties}>
+    <div className="app" data-finish={finish} style={{ '--accent': p.accent } as React.CSSProperties}>
       <div className="shell">
         <header className="bar">
           <div className="brand-group">
@@ -200,7 +222,12 @@ export default function App() {
             >
               <Find />
             </button>
-            <button className="round color" aria-label="Change color" onClick={() => show('palette')}>
+            <button
+              className="round color"
+              aria-label="Appearance"
+              title="Appearance and accent color"
+              onClick={() => show('palette')}
+            >
               <Palette />
             </button>
           </div>
@@ -284,7 +311,16 @@ export default function App() {
         </Modal>
       )}
       {dialog === 'palette' && (
-        <Modal title="Accent color" close={() => show('')}>
+        <Modal title="Appearance" close={() => show('')}>
+          <div className="finishes" role="group" aria-label="Surface finish">
+            <button aria-pressed={finish === 'glass'} onClick={() => chooseFinish('glass')}>
+              Liquid glass
+            </button>
+            <button aria-pressed={finish === 'solid'} onClick={() => chooseFinish('solid')}>
+              Solid
+            </button>
+          </div>
+          <p>Accent color</p>
           <div className="row">
             {accents.map((accent, i) => (
               <button
@@ -295,13 +331,15 @@ export default function App() {
                 style={{ background: accent }}
                 onClick={() => {
                   update({ accent })
-                  show('')
                 }}
               >
                 {p.accent === accent && <Check />}
               </button>
             ))}
           </div>
+          <button className="primary" onClick={() => show('')}>
+            Done
+          </button>
         </Modal>
       )}
       {message && (
