@@ -1,12 +1,12 @@
 # Lup
 
-Lup brings a daily schedule, three priorities, habits, wellness tracking, reading and a journal into one dashboard. It runs in a browser without an account.
+Lup is a browser-based planner for a daily schedule, three priorities, routines, notes and yearly goals. Try the sample, then choose **Sample → Start with a blank day**. Sample edits and personal entries stay separate.
 
-![Lup daily dashboard with sample tasks and trackers](docs/Today.png)
+![Today in Lup with sample plans and daily trackers](docs/Today.png)
 
-## Try it locally
+## Run locally
 
-Use Node.js 22.12 or newer and npm.
+Use Node.js 22.12+ and npm.
 
 ```sh
 git clone https://github.com/almostalok/lup.git
@@ -15,41 +15,48 @@ npm ci
 npm run dev
 ```
 
-Open the local address printed by Vite. The first visit loads sample entries for the current day. Choose **Me → Start fresh** before entering your own plans. Confirming this action clears the examples and any edits made so far.
+Open the local address Vite prints. The planner uses your device's local time. Visit **Me** to set your name, book, daily targets and manage backups.
 
-## Plan your day
+## Plan the day
 
-Enter one thought per line under **Clear your head**, then click **Sort it** or press Ctrl/⌘ + Enter. The parser recognizes English time and weekday patterns.
+Type one entry per line in **Clear your head**. Select **Sort it** or press Ctrl/⌘ + Enter. Sorting uses local rules for English time and weekday patterns.
 
-| Thought | Where it goes |
+| Entry | Result |
 | --- | --- |
-| `Lunch with Sam 1pm` | The selected day at 1 pm |
+| `Lunch with Sam 1pm` | Task on the selected day at 1 pm |
 | `Dentist tue 4pm` | Next Tuesday at 4 pm |
-| `Gym every mon wed fri 7am` | A repeating habit on the schedule three days a week |
-| `Read every day` | A daily habit |
-| `Buy flowers` | The ongoing list |
+| `Gym every mon wed fri 7am` | Habit and timed task on three weekdays |
+| `Read every day` | Daily habit |
+| `Buy flowers` | Item on the ongoing list |
 
-- **Today** shows time elapsed, the next task, and daily progress. Click a task name to edit its details. A scheduled habit can be checked off in either panel.
-- **Week** lets you add plans to any day and open that day's dashboard. Click Today to return to the current date.
-- **Year** opens next year's plan. Change the year with the arrows, set an intention, rate eight areas of life and add goals. The day grid shows the year leading up to the plan.
-- **Notes** searches notes and daily reflections. Click a reflection to revisit that date.
-- **Me** controls your name, book, and daily targets. The palette button changes the accent color.
+- Click the date to jump to any day. Use the arrows to step one day at a time.
+- Click a task to edit its title, date, time and details. A repeating habit can be completed from either the schedule or Habits.
+- When yesterday has unfinished tasks, you can move them into today. **Undo change** reverses the last move, deletion, restore or quick capture for up to eight seconds, until your next edit.
+- Open **Week** to add tasks on any date and review the week’s totals.
+- Press `/` outside a text field to search tasks, priorities, journal entries, notes, list items and annual goals. Press Escape to dismiss a dialog.
+- Select the year to set an intention, review eight areas of life, and schedule the first task for an annual goal. Use the arrow keys on the ratings and day grid. The grid shows the year leading up to the plan.
 
-![Annual planning screen with the life wheel and ratings](docs/2027.png)
+![Annual planning and an interactive life wheel](docs/2027.png)
 
 ## Data and privacy
 
-Lup stores your entries in local storage for the current browser and site address. There is no server sync. Changing the address or port creates a separate storage space. Clearing browser data removes your planner. **Me → Export planner as JSON** downloads a snapshot for your records.
+Entries stay in local storage for the current browser profile and site origin. Clearing site data removes them. Changing the protocol, hostname or port opens different storage. There is no account or cloud sync. Avoid simultaneous edits to the same planner.
 
-Optional dictation uses the browser's speech recognition service, which may process audio remotely. Availability depends on the browser and microphone permissions. The Claude planning button prepares a prompt for you to review and paste yourself.
+Choose **Me → Export backup** for a JSON file. The file contains readable personal data. Store it privately. To migrate to a new device or domain, first open your personal planner there, then choose **Me → Restore a backup**. Review the summary and export the existing version before confirming replacement.
 
-## Development
+Voice entry is optional. Browser support varies and the browser’s speech recognition service may process audio remotely. Fonts and icons are served locally.
 
-Lup uses React, TypeScript, Vite, Lucide and locally bundled fonts. Run `npm run build` to type-check and emit the static site in `dist/`. Use `npm run preview` to inspect the production build.
+## Build and host
+
+Run `npm run build` and serve the **contents** of `dist/` over HTTPS. The build uses relative asset paths for root and subdirectory hosting. Use `npm run preview` for local verification. The `_headers` file is provided for compatible static hosts. Configure equivalent headers with your host if it ignores that file. Keep the site origin stable so returning users can access existing local data.
+
+## Test
 
 ```sh
 npx playwright install chromium
 npm test
 ```
 
-To test with an existing Microsoft Edge installation in PowerShell, run `$env:LUP_BROWSER = 'msedge'` before `npm test`. The suite covers scheduling, recurring habits, tracker changes, browser persistence, annual planning, journals, a clean start and responsive layouts.
+In PowerShell, use `$env:LUP_BROWSER='msedge'` before running tests to use an installed Edge browser. Set `$env:LUP_PRODUCTION='1'` after building to run against a preview at `/lup/` on port 4180. Set `$env:LUP_SCREENSHOTS='1'` to refresh the sample screenshots during testing.
+
+[Design, UX and release audit](docs/audit.md) · [Archivo font license](public/Archivo-OFL.txt)
