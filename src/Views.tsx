@@ -11,11 +11,22 @@ import {
   Settings2,
   Trash2,
   User,
-} from 'lucide-react'
-import { capture, clock, initial, label, localDate, schedule, shift, uid, type Context } from './model'
+} from './icons'
+import { downloadPlanner, parsePlanner } from './backup'
+import {
+  capture,
+  clock,
+  type Planner,
+  label,
+  localDate,
+  schedule,
+  shift,
+  uid,
+  type Context,
+} from './model'
 import { Heading, Modal, QuickAdd } from './ui'
 
-export function Week({ p, date, today, openDay, update, notify }: Context) {
+export function Week({ p, date, today, openDay, commit }: Context) {
   const [offset, setOffset] = useState(0)
   const start = shift(date, 7 * offset - ((localDate(date).getDay() + 6) % 7))
   const end = shift(start, 6)
@@ -27,9 +38,9 @@ export function Week({ p, date, today, openDay, update, notify }: Context) {
           {label(end, { year: 'numeric' })}
         </Heading>
         <div className="row">
-          <h1>
+          <h2 className="week-title">
             {short(start)} <em>– {short(end)}</em>
-          </h1>
+          </h2>
           <div className="actions">
             <button className="round" aria-label="Previous week" onClick={() => setOffset(offset - 1)}>
               <ChevronLeft />
@@ -66,8 +77,7 @@ export function Week({ p, date, today, openDay, update, notify }: Context) {
               placeholder={'Add to ' + short(d)}
               add={(text) => {
                 const r = capture(p, d, text, true)
-                update(r.planner)
-                notify(r.message)
+                commit(r.planner, r.message)
               }}
             />
           </section>
@@ -76,8 +86,8 @@ export function Week({ p, date, today, openDay, update, notify }: Context) {
     </div>
   )
 }
-export function Notes({ p, update, openDay, notify }: Context) {
-  const [text, search] = useState('')
+export function Notes({ p, update, openDay, commit, initialQuery }: Context & { initialQuery: string }) {
+  const [text, search] = useState(initialQuery)
   const [remove, setRemove] = useState('')
   const match = (s: string) => s.toLowerCase().includes(text.trim().toLowerCase())
   const notes = p.notes.filter((n) => match(n.body))
@@ -150,9 +160,8 @@ export function Notes({ p, update, openDay, notify }: Context) {
             <button
               className="primary"
               onClick={() => {
-                update({ notes: p.notes.filter((n) => n.id !== remove) })
+                commit({ notes: p.notes.filter((n) => n.id !== remove) }, 'Note deleted')
                 setRemove('')
-                notify('Note deleted')
               }}
             >
               Delete
@@ -163,15 +172,27 @@ export function Notes({ p, update, openDay, notify }: Context) {
     </div>
   )
 }
-export function Me({ p, update, notify, today, openDay }: Context) {
-  const [reset, show] = useState(false)
-  function download() {
-    const a = document.createElement('a')
-    const url = URL.createObjectURL(new Blob([JSON.stringify(p, null, 2)], { type: 'application/json' }))
-    a.href = url
-    a.download = 'lup-' + today + '.json'
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
+export function Me({
+  p,
+  update,
+  commit,
+  notify,
+  today,
+  openDay,
+  setup,
+  saved,
+  switchPlanner,
+  personalExists,
+  canSample,
+}: Context & { setup: () => void; canSample: boolean }) {
+  const [pending, preview] = useState<Planner | null>(null)
+  async function read(file: File) {
+    try {
+      if (file.size > 16 * 1024 * 1024) throw new Error()
+      preview(parsePlanner(await file.text()))
+    } catch {
+      notify('Invalid Lup backup. Your planner is unchanged.')
+    }
   }
   return (
     <div className="profile">
@@ -215,39 +236,61 @@ export function Me({ p, update, notify, today, openDay }: Context) {
       </section>
       <section>
         <Heading icon={Download} title="Your data" />
-        <p>Lup saves your planner in this browser on this device. Clearing site data removes it.</p>
-        <button className="primary" onClick={download}>
-          Export planner as JSON
+        <p>
+          Entries stay in this browser. Export a copy before clearing site data, changing addresses or
+          switching devices.
+        </p>
+        <button className="primary" onClick={() => downloadPlanner(p, today)}>
+          Export backup
         </button>
-        {p.demo && (
+        <label className="upload">
+          Restore a backup
+          <input
+            disabled={!saved}
+            type="file"
+            accept="application/json,.json"
+            onChange={(e) => {
+              const file = e.target.files?.[0]
+              e.target.value = ''
+              if (file) void read(file)
+            }}
+          />
+        </label>
+        {p.demo ? (
           <>
-            <p>
-              This planner started with examples. Starting fresh clears everything, including any edits
-              you’ve made.
-            </p>
-            <button className="round-reset" onClick={() => show(true)}>
-              Start fresh
+            <p>You’re editing the sample. Switch to your personal planner to keep your days separate.</p>
+            <button className="secondary" disabled={!saved} onClick={setup}>
+              {personalExists ? 'Go to my planner' : 'Set up my planner'}
             </button>
           </>
+        ) : (
+          canSample && (
+            <button className="secondary" disabled={!saved} onClick={() => switchPlanner(true)}>
+              Explore sample planner
+            </button>
+          )
         )}
       </section>
-      {reset && (
-        <Modal title="Clear this planner?" close={() => show(false)}>
+      {pending && (
+        <Modal title="Restore backup?" close={() => preview(null)}>
           <p>
-            All entries and changes will be permanently cleared from this browser. You can export a copy
-            first.
+            This will replace the {p.demo ? 'sample' : 'personal'} planner with{' '}
+            {Object.keys(pending.days).length} days, {pending.habits.length} habits and{' '}
+            {pending.notes.length} notes. Export the current version first if you want a permanent copy.
           </p>
+          <button className="secondary" onClick={() => downloadPlanner(p, today)}>
+            Export current planner
+          </button>
           <div className="row">
-            <button onClick={() => show(false)}>Cancel</button>
+            <button onClick={() => preview(null)}>Cancel</button>
             <button
               className="primary"
               onClick={() => {
-                update({ ...initial(today, false), accent: p.accent })
+                commit({ ...pending, demo: p.demo }, 'Backup restored')
                 openDay(today)
-                notify('Ready for your first plan')
               }}
             >
-              Clear all entries
+              Replace planner
             </button>
           </div>
         </Modal>

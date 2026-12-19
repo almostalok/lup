@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { Check, Plus, X, type LucideIcon } from 'lucide-react'
+import { Check, Plus, X, type SymbolIcon } from './icons'
 import type { Item } from './model'
 
 export function Heading({
@@ -7,14 +7,14 @@ export function Heading({
   title,
   children,
 }: {
-  icon: LucideIcon
+  icon: SymbolIcon
   title: string
   children?: ReactNode
 }) {
   return (
     <header className="heading">
       <span>
-        <Icon size={14} />
+        <Icon size={18} />
       </span>
       <h2>{title}</h2>
       <div className="meta">{children}</div>
@@ -38,14 +38,16 @@ export function Ring({ value, children }: { value: number; children: ReactNode }
   return (
     <div className="ring">
       <svg viewBox="0 0 100 100" aria-hidden="true">
-        <circle cx="50" cy="50" r="44" />
-        <circle
-          cx="50"
-          cy="50"
-          r="44"
-          pathLength="100"
-          strokeDasharray={Math.min(100, value) + ' 100'}
-        />
+        {Array.from({ length: 60 }, (_, i) => (
+          <path
+            key={i}
+            d={i % 5 === 0 ? 'M50 2V14' : 'M50 2V10'}
+            transform={'rotate(' + i * 6 + ' 50 50)'}
+            strokeWidth={i % 5 === 0 ? 2.8 : 2.1}
+            stroke="currentColor"
+            opacity={i < Math.round(value * 0.6) ? 1 : 0.22}
+          />
+        ))}
       </svg>
       <div>{children}</div>
     </div>
@@ -62,7 +64,10 @@ export function Modal({
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
-    ref.current?.showModal()
+    const dialog = ref.current!
+    dialog.showModal()
+    dialog.querySelector<HTMLElement>('[data-focus],input,textarea')?.focus()
+    return () => dialog.close()
   }, [])
   return (
     <dialog
@@ -99,7 +104,7 @@ export function QuickAdd({ placeholder, add }: { placeholder: string; add: (titl
       }}
     >
       <input name="title" placeholder={placeholder} aria-label={placeholder} autoComplete="off" />
-      <button aria-label="Add">
+      <button aria-label={placeholder + ' — add'}>
         <Plus size={16} />
       </button>
     </form>
@@ -109,11 +114,13 @@ export function Checklist({
   items,
   save,
   limit,
+  onRemove,
   placeholder,
 }: {
   items: Item[]
   save: (items: Item[]) => void
   limit?: number
+  onRemove?: (items: Item[]) => void
   placeholder: string
 }) {
   return (
@@ -126,17 +133,17 @@ export function Checklist({
             <CheckButton entry={entry} toggle={() => patch({ done: !entry.done })} />
             <input
               className={entry.done ? 'strike' : ''}
-              aria-label="Edit item"
+              aria-label={'Edit ' + entry.title}
               value={entry.title}
               onChange={(e) => patch({ title: e.target.value })}
               onBlur={() => {
-                if (!entry.title.trim()) save(items.filter((i) => i !== entry))
+                if (!entry.title.trim()) (onRemove ?? save)(items.filter((i) => i !== entry))
               }}
             />
             <button
               className="delete"
               aria-label={'Remove ' + entry.title}
-              onClick={() => save(items.filter((i) => i !== entry))}
+              onClick={() => (onRemove ?? save)(items.filter((i) => i !== entry))}
             >
               <X size={14} />
             </button>

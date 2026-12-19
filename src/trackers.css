@@ -15,111 +15,86 @@
 }
 .metric {
   display: block;
-  font: clamp(38px, 3.4vw, 54px)/1.1 var(--display);
+  font-size: clamp(36px, 3.45vw, 54px);
+  font-weight: 690;
+  font-stretch: 89%;
+  letter-spacing: -0.065em;
+  line-height: 1.03;
 }
 .water-body,
 .move-body,
 .reading-body {
   display: flex;
-  gap: 12px;
+  gap: 14px;
   align-items: center;
   flex: 1;
 }
 .water-body {
-  align-items: flex-end;
-  justify-content: center;
+  justify-content: space-evenly;
+  gap: 7px;
 }
-.water-body > div:last-child {
-  flex: 1;
-  min-width: 67px;
-}
-.water-body .glass {
-  flex-shrink: 1;
-}
-.water-body .actions {
-  gap: 5px;
+.water-body > div {
+  min-width: 74px;
+  max-width: 59%;
 }
 .glass {
-  position: relative;
-  width: 40%;
-  height: 84%;
-  min-height: 88px;
-  overflow: hidden;
-  border-radius: 10px 10px 16px 16px;
-  background: linear-gradient(105deg, #ffffff4d, #ffffff05 10%, #ffffff0f 60%, #ffffff24);
-  clip-path: polygon(0 0, 100% 0, 91% 100%, 9% 100%);
-  border-top: 2px solid #ffffff47;
-  box-shadow: inset 0 0 9px #ffffff40;
-}
-.glass i {
-  position: absolute;
-  bottom: 0;
-  width: 100%;
-  transition: height 0.35s;
-  border-radius: 50% 50% 0 0/5% 5% 0 0;
-  background: linear-gradient(5deg, var(--accent), color-mix(in srgb, var(--accent), white 36%));
-  border-top: 5px solid #ffffff4d;
-}
-.glass:after {
-  content: '';
-  position: absolute;
-  top: 9%;
-  left: 18%;
-  width: 4px;
-  height: 61%;
-  background: linear-gradient(#fff8, transparent);
-  border-radius: 8px;
-  transform: rotate(-4deg);
+  width: 36%;
+  max-width: 78px;
+  color: #dadbd1;
 }
 .drops,
 .dots {
   display: flex;
+  gap: 4px;
   align-items: center;
-  gap: 3px;
-  flex-wrap: wrap;
 }
 .drops {
-  margin: 8px 0 10px;
-  gap: 2px;
+  margin: 6px 0 9px;
+  gap: 0;
+  flex-wrap: wrap;
 }
 .drops button {
-  width: min(8px, 10%);
-  height: 12px;
-  background: #ffffff1f;
-  border-radius: 70% 70% 55% 55%;
+  flex: 1;
+  min-width: 8px;
+  max-width: 13px;
+  height: 21px;
+  padding: 0 1px;
+}
+.drops button:before {
+  content: '';
+  height: 11px;
+  width: 100%;
+  border-radius: 2px;
+  background: #55574d;
+}
+.drops button:hover:before {
+  height: 16px;
 }
 .dots i {
   width: 7px;
-  height: 7px;
+  aspect-ratio: 1;
+  background: #44463f;
   border-radius: 50%;
-  background: #ffffff20;
 }
-.drops .filled,
+.drops .filled:before,
 .dots .filled,
 .bars button:last-child i {
   background: var(--accent);
-  box-shadow: 0 0 10px var(--glow);
-}
-.actions .round {
-  width: 30px;
-  height: 30px;
-  padding: 0;
 }
 .bars {
   display: flex;
+  gap: 5%;
   position: relative;
   flex: 1;
-  min-height: 53px;
-  gap: 6%;
-  padding: 0 3% 16px;
+  min-height: 60px;
+  padding-bottom: 18px;
 }
 .bars:before {
   content: '';
   position: absolute;
   top: 15%;
-  left: 0;
-  right: 0;
-  border-top: 1px dashed #ffffff2a;
+  inset-inline: 0;
+  border-top: 1px dashed #62635b;
 }
 .bars button {
   position: relative;
@@ -128,223 +103,270 @@
 }
 .bars i {
   width: 100%;
+  max-width: 32px;
   min-height: 3px;
-  background: #ffffff40;
-  border-radius: 5px;
-  transition: height 0.3s;
+  background: #75776c;
+  border-radius: 4px 4px 1px 1px;
 }
-.bars button:last-child i {
-  background: linear-gradient(#fff6, transparent), var(--accent);
+.bars button:hover i {
+  background: var(--ink);
 }
 .bars small {
   position: absolute;
-  bottom: -17px;
-  font-size: 10px;
+  bottom: -20px;
+  font-size: 11px;
+}
+.move-body {
+  container-type: inline-size;
+  justify-content: space-between;
 }
 .move-body .ring {
-  width: 41%;
+  width: min(47%, 135px);
+  color: var(--accent);
+}
+.move-body .ring strong {
+  font-size: min(12cqi, 34px);
+  color: var(--ink);
 }
 .move-body > div + div {
   flex: 1;
   display: grid;
   gap: 7px;
 }
-.move-body .chip {
-  background: #ffffff0d;
-  color: white;
-  font-size: 13px;
-}
 .move-body button:last-child {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
-  padding: 3px;
+  min-height: 26px;
 }
-.habits .meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.add-habit {
+  border-radius: 50%;
+  background: var(--control);
 }
 .habit-name {
   flex: 1;
-  justify-content: flex-start;
   text-align: left;
+  justify-content: flex-start;
   overflow-wrap: anywhere;
-  font-weight: 550;
+  font-weight: 510;
 }
 .habits small,
 .streaks small {
-  color: color-mix(in srgb, var(--accent), white 35%);
-  min-width: 26px;
+  color: var(--accent);
+  min-width: 25px;
   text-align: right;
 }
-.habits,
-.reading,
-.journal {
-  background:
-    radial-gradient(ellipse at right bottom, var(--tint), transparent 82%),
-    linear-gradient(145deg, #1c1917, #0c0a09);
+.habits > div:has(> p),
+.streaks > p {
+  margin: auto 0;
+  color: var(--muted);
 }
 .reading-body {
   justify-content: space-between;
-}
-.reading-body > div:first-child {
-  width: 58%;
-  display: grid;
   gap: 12px;
 }
+.reading-body > div:first-child {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 13px;
+}
+.reading .actions {
+  flex-wrap: wrap;
+}
+.reading .chip {
+  padding: 7px 11px;
+  min-height: 34px;
+  border-radius: 20px;
+}
 .reading input {
-  padding: 0;
-  background: none;
-  border: none;
-  border-radius: 0;
+  padding: 2px 0;
+  font-size: 16px;
 }
 .book {
-  width: 30%;
-  aspect-ratio: 0.72;
-  margin-right: 4%;
-  transform: perspective(600px) rotateY(-14deg) rotateZ(9deg);
-  box-shadow:
-    7px 11px 20px #000b,
-    inset 0 0 0 1px #ffffff36;
-  border-radius: 4px 8px 8px 4px;
+  --cover: var(--accent);
+  width: 31%;
+  max-width: 121px;
+  aspect-ratio: 0.69;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-self: center;
+  background: var(--cover);
+  color: var(--paper);
+  border-radius: 2px 6px 6px 2px;
   position: relative;
   overflow: hidden;
-  background:
-    linear-gradient(90deg, #0007, #ffffff26 4%, #0003 8%, #0000 10%),
-    linear-gradient(155deg, var(--accent), #401607);
-  padding: 9% 4% 5% 6%;
-  font: clamp(17px, 1.65vw, 26px)/1.15 var(--display);
-  text-transform: uppercase;
-  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.book:before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 7%;
+  border-left: 1px solid #10111088;
 }
 .book span {
+  font-size: 22cqi;
+  font-stretch: 76%;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  padding: 15% 5% 0 14%;
+  overflow-wrap: anywhere;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.book i {
-  position: absolute;
-  bottom: -26%;
-  left: 16%;
+.book svg {
   width: 100%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1px solid #fff5;
-  box-shadow:
-    0 0 0 6px #fff1,
-    0 0 0 13px #fff1,
-    0 0 0 20px #fff1;
+  margin-bottom: 7%;
 }
 .streaks .row {
-  font-size: 13px;
+  font-size: 14px;
   overflow-wrap: anywhere;
-  margin-top: 6px;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 12px;
+}
+.streaks .row:last-child {
+  border: none;
 }
 .streaks small {
   display: flex;
   gap: 5px;
   align-items: center;
+  flex: none;
 }
 .journal textarea {
   flex: 1;
-  min-height: 120px;
+  min-height: 135px;
 }
 .journal p {
-  font-size: 12px;
+  font-size: 13px;
 }
-@media (max-width: 1150px) {
-  .water-body {
-    gap: 6px;
-  }
-  .water,
-  .sleep,
-  .move {
+fieldset {
+  border: none;
+}
+legend {
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.weekday-picker {
+  display: flex;
+  gap: 5px;
+}
+.weekday-picker button {
+  flex: 1;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--control);
+}
+@media (max-width: 1220px) {
+  .dashboard .water {
     padding: 13px;
   }
-  .habit-name {
-    font-size: 13px;
+  .water .actions {
+    gap: 5px;
   }
-  .dots {
-    gap: 2px;
+  .water .actions .round {
+    width: 32px;
+    height: 32px;
   }
-  .dots i {
-    width: 5px;
-    height: 5px;
+  .reading .chip {
+    padding: 6px 8px;
   }
-}
-@media (max-width: 980px) {
-  .water,
-  .sleep,
-  .move,
-  .habits,
-  .reading,
-  .streaks,
-  .journal {
-    grid-column: span 3;
+  .reading-body {
+    gap: 8px;
   }
-  .water-body {
-    justify-content: space-evenly;
-  }
-  .glass {
-    max-width: 80px;
-  }
-  .water-body > div:last-child {
-    flex: none;
-  }
-  .move-body .ring {
-    max-width: 100px;
-  }
-  .book {
-    max-width: 94px;
-  }
-}
-@media (max-width: 720px) {
-  .water,
-  .sleep,
-  .move,
-  .habits,
-  .reading,
-  .streaks,
-  .journal {
-    grid-column: 1/-1;
-  }
-  .water,
-  .sleep,
-  .move {
-    padding: var(--pad);
-    min-height: 180px;
-  }
-  .move-body {
-    gap: 24px;
-  }
-  .book {
-    font-size: 20px;
-  }
-  .water-body {
-    justify-content: flex-start;
-    gap: 24px;
-  }
-  .glass {
-    width: 76px;
-    height: 100%;
-  }
-  .water-body > div:last-child {
-    flex: 1;
-  }
-  .drops button {
-    width: 11px;
-    height: 14px;
-  }
-  .actions .round {
-    width: 34px;
-    height: 34px;
+  .reading .actions {
+    gap: 5px;
   }
   .dots {
     gap: 3px;
   }
   .dots i {
     width: 6px;
-    height: 6px;
+  }
+  .habit-name {
+    font-size: 14px;
+  }
+}
+@media (max-width: 1020px) {
+  .water,
+  .move,
+  .sleep {
+    min-height: 193px;
+  }
+  .water .actions .round {
+    width: 36px;
+    height: 36px;
+  }
+  .move-body .ring {
+    max-width: 105px;
+  }
+  .sleep,
+  .move {
+    padding: 13px;
+  }
+}
+@media (max-width: 780px) {
+  .dashboard .water,
+  .move,
+  .sleep {
+    padding: var(--pad);
+  }
+  .water-body,
+  .move-body {
+    gap: 24px;
+    justify-content: flex-start;
+  }
+  .water-body > div {
+    flex: 1;
+  }
+  .glass {
+    width: 77px;
+    max-height: 125px;
+  }
+  .drops button {
+    max-width: 24px;
+    height: 26px;
+  }
+  .drops button:before {
+    width: 80%;
+    height: 13px;
+  }
+  .move-body .ring {
+    max-width: 120px;
+  }
+  .book {
+    max-width: 112px;
+  }
+  .water .actions .round {
+    width: 39px;
+    height: 39px;
+  }
+  .habit-name {
+    font-size: 15px;
+  }
+}
+@media (max-width: 390px) {
+  .checkrow {
+    gap: 7px;
+  }
+  .dots {
+    gap: 2px;
+  }
+  .dots i {
+    width: 5px;
+  }
+  .reading .chip {
+    flex: 1;
+  }
+  .reading .actions {
+    gap: 4px;
+  }
+  .reading .actions .round {
+    width: 34px;
+    height: 34px;
   }
 }

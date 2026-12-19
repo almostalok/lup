@@ -1,103 +1,180 @@
-import { useEffect, useState } from 'react'
-import { CalendarDays, FileText, Palette, Sun, Target, User } from 'lucide-react'
+import { useEffect, useState, useCallback } from 'react'
+import {
+  CalendarDays,
+  FileText,
+  Palette,
+  Sun,
+  Target,
+  User,
+  Wordmark,
+  Find,
+  Check,
+  ArrowRight,
+} from './icons'
 import { Year } from './Year'
 import { Me, Notes, Week } from './Views'
-import {
-  accents,
-  clock,
-  dateKey,
-  emptyDay,
-  initial,
-  key,
-  label,
-  pad,
-  type Context,
-  type Planner,
-} from './model'
+import { accents, dateKey, emptyDay, label, type Context } from './model'
+import { usePlanner } from './usePlanner'
 import { Daily } from './Daily'
 import { Modal } from './ui'
 
-function load() {
-  try {
-    const saved = localStorage.getItem(key)
-    return {
-      data: saved ? (JSON.parse(saved) as Planner) : initial(dateKey(new Date())),
-      readable: true,
-    }
-  } catch {
-    return { data: initial(dateKey(new Date()), false), readable: false }
-  }
-}
+const tabs = [
+  { name: 'Today', Icon: Sun },
+  { name: 'Week', Icon: CalendarDays },
+  { name: 'Year', Icon: Target },
+  { name: 'Notes', Icon: FileText },
+  { name: 'Me', Icon: User },
+]
 export default function App() {
   const [now, setNow] = useState(new Date())
   const today = dateKey(now)
   const [selected, select] = useState('')
   const date = selected || today
-  const [storage] = useState(load)
-  const [p, set] = useState(storage.data)
+  const {
+    p,
+    personalExists,
+    canSample,
+    update,
+    commit,
+    switchPlanner,
+    notify,
+    message,
+    previous,
+    undo,
+    error,
+  } = usePlanner(today)
   const [view, setView] = useState('Today')
   const [year, setYear] = useState(now.getFullYear() + 1)
-  const tabs = [
-    { name: 'Today', Icon: Sun },
-    { name: 'Week', Icon: CalendarDays },
-    { name: 'Year', Icon: Target },
-    { name: 'Notes', Icon: FileText },
-    { name: 'Me', Icon: User },
-  ]
-  const [palette, showPalette] = useState(false)
-  const [message, notify] = useState('')
-  const [error, setError] = useState(!storage.readable)
+  const [dialog, show] = useState('')
+  const [query, search] = useState('')
+  const [noteQuery, filter] = useState('')
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 15000)
-    return () => clearInterval(timer)
-  }, [])
-  useEffect(() => {
-    if (!storage.readable) return
-    try {
-      localStorage.setItem(key, JSON.stringify(p))
-      setError(false)
-    } catch {
-      setError(true)
+    function shortcut(e: KeyboardEvent) {
+      if (
+        document.querySelector('dialog[open]') ||
+        e.ctrlKey ||
+        e.altKey ||
+        e.metaKey ||
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement
+      )
+        return
+      if (e.key === '/') {
+        e.preventDefault()
+        search('')
+        show('search')
+      }
     }
-  }, [p, storage.readable])
-  useEffect(() => {
-    const t = setTimeout(() => notify(''), 3500)
-    return () => clearTimeout(t)
-  }, [message])
-  function openDay(next: string) {
-    select(next === today ? '' : next)
-    setView('Today')
-  }
+    window.addEventListener('keydown', shortcut)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('keydown', shortcut)
+    }
+  }, [])
+  const navigate = useCallback((name: string) => {
+    setView(name)
+    show('')
+    filter('')
+    window.scrollTo(0, 0)
+  }, [])
+  const openDay = useCallback(
+    (next: string) => {
+      select(next === today ? '' : next)
+      navigate('Today')
+    },
+    [today, navigate],
+  )
+  const day = p.days[date] ?? emptyDay()
   const ctx: Context = {
     p,
     today,
     date,
     now,
-    day: p.days[date] ?? emptyDay(),
+    day,
     openDay,
     notify,
-    update: (patch) => set((prev) => ({ ...prev, ...patch })),
-    change: (patch) =>
-      set((prev) => ({
-        ...prev,
-        days: { ...prev.days, [date]: { ...(prev.days[date] ?? emptyDay()), ...patch } },
-      })),
+    update,
+    commit,
+    personalExists,
+    saved: !error,
+    change: (patch) => update({ days: { ...p.days, [date]: { ...day, ...patch } } }),
+    switchPlanner: (sample, name) => {
+      switchPlanner(sample, name)
+      openDay(today)
+    },
   }
+  const matches = (s: string) => s.toLowerCase().includes(query.trim().toLowerCase())
+  const results =
+    dialog === 'search' && query.trim()
+      ? [
+          ...Object.entries(p.days)
+            .sort(([a], [b]) => b.localeCompare(a))
+            .flatMap(([d, entry]) =>
+              [...entry.tasks, ...entry.priorities, ...(entry.line ? [{ title: entry.line }] : [])]
+                .filter((t) => matches(t.title))
+                .map((t) => ({
+                  title: t.title,
+                  group: label(d, { month: 'short', day: 'numeric', year: 'numeric' }),
+                  go: () => openDay(d),
+                })),
+            ),
+          ...p.notes
+            .filter((n) => matches(n.body))
+            .map((n) => ({
+              title: n.body,
+              group: 'Note',
+              go: () => {
+                navigate('Notes')
+                filter(query)
+              },
+            })),
+          ...p.list
+            .filter((t) => matches(t.title))
+            .map((t) => ({
+              title: t.title,
+              group: 'The list',
+              go: () => {
+                openDay(today)
+                requestAnimationFrame(() => document.querySelector('.list')?.scrollIntoView())
+              },
+            })),
+          ...Object.entries(p.years).flatMap(([y, review]) =>
+            review.goals
+              .filter((t) => matches(t.title))
+              .map((t) => ({
+                title: t.title,
+                group: y + ' goal',
+                go: () => {
+                  setYear(Number(y))
+                  navigate('Year')
+                  requestAnimationFrame(() => document.querySelector('.goals')?.scrollIntoView())
+                },
+              })),
+          ),
+        ]
+      : []
   return (
     <div className="app" style={{ '--accent': p.accent } as React.CSSProperties}>
       <div className="shell">
         <header className="bar">
-          <button className="brand" onClick={() => openDay(today)}>
-            <img src="/lup.svg" alt="" />
-            LUP
-          </button>
-          <nav>
+          <div className="brand-group">
+            <button className="brand" aria-label="Lup home" onClick={() => openDay(today)}>
+              <Wordmark />
+            </button>
+            {p.demo && (
+              <button className="sample" disabled={error} onClick={() => show('setup')}>
+                Sample <ArrowRight size={13} />
+              </button>
+            )}
+          </div>
+          <nav aria-label="Planner">
             {tabs.map(({ name, Icon }) => (
               <button
                 key={name}
                 className={view === name ? 'active' : ''}
                 aria-current={view === name ? 'page' : undefined}
-                onClick={() => (name === 'Today' ? openDay(today) : setView(name))}
+                onClick={() => (name === 'Today' ? openDay(today) : navigate(name))}
               >
                 <Icon />
                 {name === 'Year' ? year : name}
@@ -105,44 +182,127 @@ export default function App() {
             ))}
           </nav>
           <div className="tools">
-            <div>
-              <b>{clock(pad(now.getHours()) + ':' + pad(now.getMinutes()))}</b>
-              <small>{label(today, { weekday: 'short', month: 'short', day: 'numeric' })}</small>
-            </div>
-            <button className="round" onClick={() => showPalette(true)} aria-label="Change color">
+            <time>{now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</time>
+            <button
+              className="round"
+              aria-label="Search planner"
+              aria-keyshortcuts="/"
+              title="Search (/)"
+              onClick={() => {
+                search('')
+                show('search')
+              }}
+            >
+              <Find />
+            </button>
+            <button className="round color" aria-label="Change color" onClick={() => show('palette')}>
               <Palette />
             </button>
           </div>
         </header>
+        {error && (
+          <p role="alert" className="warning">
+            Changes aren’t saving. Export a copy in Me before reloading.
+          </p>
+        )}
         <main>
+          <h1 className="sr-only">Lup {view} planner</h1>
           {view === 'Today' && <Daily {...ctx} />}
           {view === 'Week' && <Week {...ctx} />}
           {view === 'Year' && <Year ctx={ctx} year={year} setYear={setYear} />}
-          {view === 'Notes' && <Notes {...ctx} />}
-          {view === 'Me' && <Me {...ctx} />}
+          {view === 'Notes' && <Notes {...ctx} initialQuery={noteQuery} />}
+          {view === 'Me' && <Me {...ctx} setup={() => show('setup')} canSample={canSample} />}
         </main>
+        <footer>
+          <span>{error ? 'Unsaved changes' : p.demo ? 'Sample planner' : 'Stored in this browser'}</span>
+          {p.demo ? (
+            <button disabled={error} onClick={() => show('setup')}>
+              {personalExists ? 'Back to my planner' : 'Start my planner'} <ArrowRight size={15} />
+            </button>
+          ) : (
+            <button onClick={() => navigate('Me')}>
+              Manage data <ArrowRight size={15} />
+            </button>
+          )}
+        </footer>
       </div>
-      {palette && (
-        <Modal title="Accent color" close={() => showPalette(false)}>
-          <div className="row">
-            {accents.map((accent, i) => (
-              <button
-                className="round"
-                key={accent}
-                aria-label={['Orange', 'Pink', 'Purple', 'Teal', 'Blue'][i]}
-                style={{ background: accent }}
-                onClick={() => {
-                  ctx.update({ accent })
-                  showPalette(false)
-                }}
-              />
+      {dialog === 'setup' && (
+        <Modal
+          title={personalExists ? 'Return to your planner' : 'Start your planner'}
+          close={() => show('')}
+        >
+          <p>
+            Sample entries and edits stay in this example. Your personal planner saves separately in this
+            browser.
+          </p>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              ctx.switchPlanner(false, String(new FormData(e.currentTarget).get('name') || '').trim())
+            }}
+          >
+            {!personalExists && (
+              <label>
+                First name (optional)
+                <input name="name" maxLength={32} autoComplete="given-name" />
+              </label>
+            )}
+            <button className="primary">
+              {personalExists ? 'Open my planner' : 'Start with a blank day'}
+              <ArrowRight />
+            </button>
+          </form>
+        </Modal>
+      )}
+      {dialog === 'search' && (
+        <Modal title="Search planner" close={() => show('')}>
+          <input
+            data-focus
+            type="search"
+            placeholder="Tasks, notes, journal, list and goals"
+            aria-label="Search everything"
+            value={query}
+            onChange={(e) => search(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') results[0]?.go()
+            }}
+          />
+          {query.trim() && !results.length && <p>No matches. Try a shorter phrase.</p>}
+          <div className="results">
+            {results.map((r, i) => (
+              <button key={i} onClick={r.go}>
+                <small>{r.group}</small>
+                <span>{r.title}</span>
+              </button>
             ))}
           </div>
         </Modal>
       )}
-      {(error || message) && (
+      {dialog === 'palette' && (
+        <Modal title="Accent color" close={() => show('')}>
+          <div className="row">
+            {accents.map((accent, i) => (
+              <button
+                className="round swatch"
+                key={accent}
+                aria-pressed={accent === p.accent}
+                aria-label={['Orange', 'Pink', 'Purple', 'Teal', 'Blue'][i]}
+                style={{ background: accent }}
+                onClick={() => {
+                  update({ accent })
+                  show('')
+                }}
+              >
+                {p.accent === accent && <Check />}
+              </button>
+            ))}
+          </div>
+        </Modal>
+      )}
+      {message && (
         <div className="toast" role="status">
-          {error ? 'Storage unavailable. Changes are not saved.' : message}
+          {message}
+          {previous && <button onClick={undo}>Undo change</button>}
         </div>
       )}
     </div>

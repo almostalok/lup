@@ -1,0 +1,113 @@
+import { useEffect, useRef, useState } from 'react'
+import { initial, key, type Planner } from './model'
+import { parsePlanner } from './backup'
+
+const personal = 'lup.personal.v1'
+function load(today: string, sample?: boolean, name = '') {
+  try {
+    const personalRaw = localStorage.getItem(personal)
+    const previous = localStorage.getItem(key)
+    // v1 used the same slot for examples and real entries. Never erase that slot on setup.
+    const legacyPersonal = previous && !personalRaw && !JSON.parse(previous).demo
+    const slot = legacyPersonal
+      ? key
+      : sample === true || (!personalRaw && sample !== false)
+        ? key
+        : personal
+    const raw = localStorage.getItem(slot)
+    const p = raw ? parsePlanner(raw) : { ...initial(today, slot === key), ...(name ? { name } : {}) }
+    return { p, slot, raw, personalExists: !!personalRaw || !p.demo }
+  } catch {
+    return { p: initial(today, false), slot: '', raw: null, personalExists: false }
+  }
+}
+export function usePlanner(today: string) {
+  const [workspace, setWorkspace] = useState(() => load(today))
+  const { p, slot, personalExists } = workspace
+  const [error, setError] = useState(!slot)
+  const [message, notify] = useState('')
+  const [previous, remember] = useState<Planner | null>(null)
+  const last = useRef(workspace.raw)
+  useEffect(() => {
+    if (!slot) return
+    try {
+      const raw = JSON.stringify(p)
+      if (last.current !== raw) {
+        if (last.current !== localStorage.getItem(slot)) throw new Error('Changed in another tab')
+        localStorage.setItem(slot, raw)
+        last.current = raw
+      }
+      setError(false)
+    } catch {
+      setError(true)
+    }
+  }, [p, slot])
+  useEffect(() => {
+    function sync(e: StorageEvent) {
+      if (e.key !== slot && e.key !== null) return
+      if (!e.newValue || error) {
+        setError(true)
+        return
+      }
+      try {
+        const next = parsePlanner(e.newValue)
+        last.current = e.newValue
+        remember(null)
+        setWorkspace((w) => ({ ...w, p: next }))
+      } catch {
+        setError(true)
+      }
+    }
+    window.addEventListener('storage', sync)
+    return () => window.removeEventListener('storage', sync)
+  }, [slot, error])
+  useEffect(() => {
+    const timer = setTimeout(
+      () => {
+        notify('')
+        remember(null)
+      },
+      previous ? 8000 : 3800,
+    )
+    return () => clearTimeout(timer)
+  }, [message, previous])
+  function update(patch: Partial<Planner>) {
+    remember(null)
+    setWorkspace((w) => ({ ...w, p: { ...w.p, ...patch } }))
+  }
+  function commit(patch: Partial<Planner>, message: string) {
+    update(patch)
+    remember(p)
+    notify(message)
+  }
+  function undo() {
+    if (previous) update(previous)
+    notify('Change undone')
+  }
+  function switchPlanner(sample: boolean, name?: string) {
+    if (error) return
+    const next = load(today, sample, name)
+    if (!next.slot || next.p.demo !== sample) {
+      notify('Could not open that planner. Your current entries are unchanged.')
+      return
+    }
+    if (!sample && !next.raw) next.p.accent = p.accent
+    last.current = next.raw
+    setWorkspace(next)
+    remember(null)
+    notify(sample ? 'Opened sample planner' : 'Opened your planner')
+  }
+  return {
+    p,
+    personalExists,
+    canSample: slot === personal,
+    update,
+    commit,
+    switchPlanner,
+    notify,
+    message,
+    undo,
+    previous,
+    error,
+  }
+}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Activity, BookOpen, Droplet, Flame, Minus, Moon, Pencil, Plus, SquareCheck } from 'lucide-react'
+import { Activity, BookOpen, Droplet, Flame, Minus, Moon, Pencil, Plus, SquareCheck } from './icons'
 import { due, label, repeatLabel, shift, streak, total, uid, type Context, type Habit } from './model'
 import { CheckButton, Heading, Modal, Ring } from './ui'
 import './trackers.css'
@@ -46,9 +46,34 @@ function Water({ p, day, change }: Context) {
     <section className="water">
       <Heading icon={Droplet} title="Water" />
       <div className="water-body">
-        <div className="glass">
-          <i style={{ height: level * 94 + '%' }} />
-        </div>
+        <svg className="glass" viewBox="0 0 62 98" aria-hidden="true">
+          <defs>
+            <clipPath id="glass">
+              <path d="M6 6H56L50 89Q50 93 46 93H16Q12 93 12 89Z" />
+            </clipPath>
+          </defs>
+          <path
+            d="M2 2H60L53 91Q53 96 47 96H15Q9 96 9 91Z"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          />
+          <g clipPath="url(#glass)">
+            <path
+              d="M0 4Q16 -3 31 4T62 4V110H0Z"
+              fill="var(--accent)"
+              transform={'translate(0 ' + (94 - level * 94) + ')'}
+            />
+          </g>
+          {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+            <path
+              key={n}
+              d={'M' + (6 + n * 0.8) + ' ' + (6 + n * 10.9) + 'h' + (n === 4 ? 11 : 6)}
+              stroke="currentColor"
+              strokeWidth="1.8"
+            />
+          ))}
+        </svg>
         <div>
           <strong className="metric">
             {day.water}
@@ -138,7 +163,7 @@ function Move({ p, day, change }: Context) {
     </section>
   )
 }
-function Habits({ p, update, date, day, change }: Context) {
+function Habits({ p, update, date, day, change, commit }: Context) {
   const [editing, edit] = useState<Habit | null>(null)
   const habits = p.habits.filter((h) => due(h, date))
   const done = habits.filter((h) => day.checked.includes(h.id)).length
@@ -214,6 +239,30 @@ function Habits({ p, update, date, day, change }: Context) {
                 onChange={(e) => edit({ ...editing, time: e.target.value })}
               />
             </label>
+            <fieldset>
+              <legend>Repeat</legend>
+              <div className="weekday-picker">
+                {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((name, i) => {
+                  const days = editing.weekdays ?? [0, 1, 2, 3, 4, 5, 6]
+                  const chosen = days.includes(i)
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      aria-label={name}
+                      aria-pressed={chosen}
+                      disabled={chosen && days.length === 1}
+                      onClick={() => {
+                        const next = chosen ? days.filter((n) => n !== i) : [...days, i].sort()
+                        edit({ ...editing, weekdays: next.length === 7 ? undefined : next })
+                      }}
+                    >
+                      {name[0]}
+                    </button>
+                  )
+                })}
+              </div>
+            </fieldset>
             <p>
               {repeatLabel(editing)} from {editing.start}
             </p>
@@ -222,7 +271,7 @@ function Habits({ p, update, date, day, change }: Context) {
                 <button
                   type="button"
                   onClick={() => {
-                    update({ habits: p.habits.filter((h) => h.id !== editing.id) })
+                    commit({ habits: p.habits.filter((h) => h.id !== editing.id) }, 'Habit deleted')
                     edit(null)
                   }}
                 >
@@ -268,7 +317,19 @@ function Reading({ p, day, change, update }: Context) {
         </div>
         <div className="book" aria-hidden="true">
           <span>{p.book || 'Lup'}</span>
-          <i />
+          <svg viewBox="0 0 100 58" aria-hidden="true">
+            {Array.from({ length: 13 }, (_, n) => (
+              <path
+                key={n}
+                d={
+                  'M-4 ' + (n * 4 + 3) + 'C35 ' + (n * 4 + 3) + ' 48 ' + n * 1.7 + ' 104 ' + (n * 6 - 12)
+                }
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.3"
+              />
+            ))}
+          </svg>
         </div>
       </div>
     </section>
@@ -285,7 +346,7 @@ export function Trackers(ctx: Context) {
     </>
   )
 }
-export function Reflection({ p, date, day, change }: Context) {
+export function Reflection({ p, date, day, change, saved }: Context) {
   return (
     <>
       <section className="streaks">
@@ -315,7 +376,13 @@ export function Reflection({ p, date, day, change }: Context) {
           value={day.line}
           onChange={(e) => change({ line: e.target.value })}
         />
-        <p>{day.line ? 'Saved on this device' : 'A small moment from today.'}</p>
+        <p>
+          {day.line
+            ? saved
+              ? 'Saved on this device'
+              : 'Unsaved changes'
+            : 'A small moment from today.'}
+        </p>
       </section>
     </>
   )

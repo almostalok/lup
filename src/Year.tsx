@@ -1,16 +1,6 @@
-import { useState } from 'react'
-import {
-  CalendarDays,
-  ChevronLeft,
-  ChevronRight,
-  Clipboard,
-  ExternalLink,
-  Grid3X3,
-  Radar,
-  Sparkles,
-  Target,
-} from 'lucide-react'
-import { emptyReview, label, shift, type Context, type Review } from './model'
+import { memo, useState } from 'react'
+import { CalendarDays, ChevronLeft, ChevronRight, Plus, Grid3X3, Radar, Flag, Target } from './icons'
+import { item, emptyDay, emptyReview, shift, type Context, type Review } from './model'
 import { Checklist, Heading, Modal } from './ui'
 import './views.css'
 
@@ -54,6 +44,61 @@ function Wheel({ scores }: { scores: number[] }) {
     </svg>
   )
 }
+const DaysGrid = memo(function DaysGrid({
+  year,
+  today,
+  openDay,
+}: {
+  year: number
+  today: string
+  openDay: (day: string) => void
+}) {
+  const dates = Array.from({ length: 366 }, (_, i) => shift(year + '-01-01', i)).filter((d) =>
+    d.startsWith(String(year)),
+  )
+  const [active, select] = useState(dates.includes(today) ? today : dates[0])
+  return (
+    <section className="year-dots">
+      <Heading icon={CalendarDays} title={year + ' in days'}>
+        {dates.filter((d) => d >= today).length} left
+      </Heading>
+      <div
+        role="group"
+        aria-label="Choose a day with the arrow keys and press Enter"
+        onKeyDown={(e) => {
+          const columns = getComputedStyle(e.currentTarget).gridTemplateColumns.split(' ').length
+          const index = dates.indexOf(active)
+          const target = (
+            {
+              ArrowLeft: index - 1,
+              ArrowRight: index + 1,
+              ArrowUp: index - columns,
+              ArrowDown: index + columns,
+              Home: 0,
+              End: dates.length - 1,
+            } as Record<string, number>
+          )[e.key]
+          if (target === undefined) return
+          e.preventDefault()
+          const button = e.currentTarget.children[target] as HTMLButtonElement | undefined
+          button?.focus()
+        }}
+      >
+        {dates.map((d) => (
+          <button
+            key={d}
+            tabIndex={active === d ? 0 : -1}
+            onFocus={() => select(d)}
+            className={d < today ? 'past' : d === today ? 'present' : ''}
+            aria-label={d}
+            title={d}
+            onClick={() => openDay(d)}
+          />
+        ))}
+      </div>
+    </section>
+  )
+})
 export function Year({
   ctx,
   year,
@@ -69,30 +114,19 @@ export function Year({
   const save = (patch: Partial<Review>) =>
     update({ years: { ...p.years, [year]: { ...review, ...patch } } })
   const [show, setShow] = useState(false)
-  const [copyStatus, setCopyStatus] = useState('Copy prompt')
+
   const lowest = Math.min(...scores)
   const avg = (scores.reduce((a, b) => a + b) / 8).toFixed(1)
   const dotsYear = year - 1
-  const dates = Array.from({ length: 366 }, (_, i) => shift(dotsYear + '-01-01', i)).filter((d) =>
-    d.startsWith(String(dotsYear)),
-  )
-  const prompt = [
-    'Help me build a practical plan for ' +
-      year +
-      '. Ask me one question at a time before proposing quarterly goals and weekly actions.',
-    'My word: ' + word,
-    'My intention: ' + intention,
-    'Ratings out of ten: ' + areas.map((a, i) => a + ' ' + scores[i]).join(', '),
-    'My goals: ' + goals.map((g) => g.title).join(', '),
-  ].join('\n')
+  const area = areas[scores.indexOf(lowest)]
   return (
     <div className="year">
       <section className="word">
-        <Heading icon={Sparkles} title={'My word for ' + year}>
-          <button aria-label="Previous year" onClick={() => setYear(year - 1)}>
+        <Heading icon={Flag} title={'My word for ' + year}>
+          <button disabled={year <= 1001} aria-label="Previous year" onClick={() => setYear(year - 1)}>
             <ChevronLeft size={16} />
           </button>
-          <button aria-label="Next year" onClick={() => setYear(year + 1)}>
+          <button disabled={year >= 9999} aria-label="Next year" onClick={() => setYear(year + 1)}>
             <ChevronRight size={16} />
           </button>
         </Heading>
@@ -111,17 +145,11 @@ export function Year({
           placeholder="What will it mean for you?"
         />
         <div className="actions">
-          <button
-            className="primary"
-            onClick={() => {
-              setCopyStatus('Copy prompt')
-              setShow(true)
-            }}
-          >
-            <Sparkles size={14} />
-            Plan {year} with Claude
+          <button className="primary" onClick={() => setShow(true)}>
+            <Plus size={17} />
+            Plan a first step
           </button>
-          <p>Copy your word, ratings and goals into a planning prompt.</p>
+          <p>Add a goal and schedule its first task.</p>
         </div>
       </section>
       <section className="radar">
@@ -144,10 +172,29 @@ export function Year({
                 <b>{area}</b>
                 <strong>{scores[i]}</strong>
               </div>
-              <div className="segments">
+              <div
+                className="segments"
+                role="group"
+                aria-label={area + ' rating, use arrow keys'}
+                onKeyDown={(e) => {
+                  const dir =
+                    e.key === 'ArrowRight' || e.key === 'ArrowUp'
+                      ? 1
+                      : e.key === 'ArrowLeft' || e.key === 'ArrowDown'
+                        ? -1
+                        : 0
+                  if (!dir) return
+                  e.preventDefault()
+                  const next = e.currentTarget.children[scores[i] - 1 + dir] as
+                    HTMLButtonElement | undefined
+                  next?.focus()
+                  next?.click()
+                }}
+              >
                 {Array.from({ length: 10 }, (_, n) => (
                   <button
                     key={n}
+                    tabIndex={scores[i] === n + 1 ? 0 : -1}
                     aria-label={area + ' ' + (n + 1)}
                     aria-pressed={scores[i] === n + 1}
                     className={n < scores[i] ? 'on' : ''}
@@ -159,60 +206,70 @@ export function Year({
           ))}
         </div>
       </section>
-      <section className="year-dots">
-        <Heading icon={CalendarDays} title={dotsYear + ' in days'}>
-          {dates.filter((d) => d >= today).length} left
-        </Heading>
-        <div>
-          {dates.map((d) => (
-            <button
-              key={d}
-              className={d < today ? 'past' : d === today ? 'present' : ''}
-              aria-label={d}
-              title={label(d, { month: 'long', day: 'numeric', year: 'numeric' })}
-              onClick={() => openDay(d)}
-            />
-          ))}
-        </div>
-      </section>
+      <DaysGrid key={dotsYear} year={dotsYear} today={today} openDay={openDay} />
       <section className="goals">
         <Heading icon={Target} title={year + ' goals'}>
           {goals.filter((t) => t.done).length}/{goals.length}
         </Heading>
-        <Checklist items={goals} save={(goals) => save({ goals })} placeholder="Add a goal" />
+        <Checklist
+          onRemove={(goals) =>
+            ctx.commit({ years: { ...p.years, [year]: { ...review, goals } } }, 'Goal removed')
+          }
+          items={goals}
+          save={(goals) => save({ goals })}
+          placeholder="Add a goal"
+        />
       </section>
       {show && (
-        <Modal title="Plan with Claude" close={() => setShow(false)}>
-          <p>
-            Review this prompt, copy it, then paste it into Claude. Lup never sends your planner
-            automatically.
-          </p>
-          <textarea
-            aria-label="Planning prompt"
-            rows={9}
-            readOnly
-            value={prompt}
-            onFocus={(e) => e.target.select()}
-          />
-          <div className="row">
-            <button
-              className="primary"
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(prompt)
-                  setCopyStatus('Copied!')
-                } catch {
-                  setCopyStatus('Select and copy manually')
-                }
-              }}
-            >
-              <Clipboard size={15} />
-              {copyStatus}
-            </button>
-            <a href="https://claude.ai/new" target="_blank" rel="noreferrer">
-              Open Claude <ExternalLink size={14} />
-            </a>
-          </div>
+        <Modal title="Plan a first step" close={() => setShow(false)}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              const data = new FormData(e.currentTarget)
+              const goal = String(data.get('goal')).trim(),
+                step = String(data.get('step')).trim(),
+                date = String(data.get('date'))
+              if (!goal || !step) return
+              const day = p.days[date] ?? emptyDay()
+              ctx.commit(
+                {
+                  years: { ...p.years, [year]: { ...review, goals: [...goals, item(goal)] } },
+                  days: {
+                    ...p.days,
+                    [date]: { ...day, tasks: [...day.tasks, item(step, undefined, false, goal)] },
+                  },
+                },
+                'Goal and task added',
+              )
+              setShow(false)
+            }}
+          >
+            <p>
+              {scores.every((x) => x === scores[0])
+                ? 'Choose an area to work on.'
+                : area + ' has one of your lowest ratings. What would move it up one point?'}
+            </p>
+            <label>
+              Annual goal
+              <input name="goal" placeholder="Run a 5K" required pattern=".*\S.*" />
+            </label>
+            <label>
+              First task
+              <input name="step" placeholder="Go for a 15-minute run" required pattern=".*\S.*" />
+            </label>
+            <label>
+              Scheduled date
+              <input
+                name="date"
+                type="date"
+                min="1000-01-01"
+                max="9999-12-31"
+                required
+                defaultValue={today}
+              />
+            </label>
+            <button className="primary">Save goal and task</button>
+          </form>
         </Modal>
       )}
     </div>

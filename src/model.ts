@@ -68,7 +68,8 @@ export const emptyReview = (): Review => ({
   scores: Array(8).fill(5),
   goals: [],
 })
-export const accents = ['#ff5305', '#ff397c', '#9a70ff', '#008e83', '#287bf5']
+export const accents = ['#ff743f', '#ff8bab', '#bcafff', '#66d7bb', '#80baff']
+export const legacyAccents = ['#ff5305', '#ff397c', '#9a70ff', '#008e83', '#287bf5']
 export function initial(date: string, demo = true): Planner {
   const p: Planner = {
     name: demo ? 'Alex' : '',
@@ -232,4 +233,28 @@ export type Context = {
   change: (patch: Partial<Day>) => void
   openDay: (date: string) => void
   notify: (text: string) => void
+  commit: (patch: Partial<Planner>, message: string) => void
+  switchPlanner: (sample: boolean, name?: string) => void
+  personalExists: boolean
+  saved: boolean
+}
+
+export function nextTask(p: Planner, date: string, today: string, now: Date) {
+  if (date < today) return
+  const time = pad(now.getHours()) + ':' + pad(now.getMinutes())
+  return schedule(p, date).find((t) => !t.done && (date > today || !t.time || t.time >= time))
+}
+export function moveTask(p: Planner, date: string, target: string, t: Item) {
+  const src = p.days[date] ?? emptyDay(),
+    dst = p.days[target] ?? emptyDay()
+  return {
+    ...p.days,
+    [date]: { ...src, tasks: src.tasks.filter((x) => x.id !== t.id) },
+    [target]: { ...dst, tasks: [...dst.tasks, t] },
+  }
+}
+export function isDate(value: string) {
+  return (
+    /^\d{4}-\d{2}-\d{2}$/.test(value) && value >= '1000-01-01' && dateKey(localDate(value)) === value
+  )
 }
