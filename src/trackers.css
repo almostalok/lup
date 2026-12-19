@@ -12,8 +12,8 @@
 .glass i{position:absolute;bottom:0;width:100%;transition:height .35s;border-radius:50% 50% 0 0/5% 5% 0 0;background:linear-gradient(5deg,var(--accent),color-mix(in srgb,var(--accent),white 36%));border-top:5px solid #ffffff4d}
 .glass:after{content:"";position:absolute;top:9%;left:18%;width:4px;height:61%;background:linear-gradient(#fff8,transparent);border-radius:8px;transform:rotate(-4deg)}
 .drops,.dots{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
-.drops{margin:8px 0 10px}
-.drops button{width:8px;height:12px;background:#ffffff1f;border-radius:70% 70% 55% 55%}
+.drops{margin:8px 0 10px;gap:2px}
+.drops button{width:min(8px,10%);height:12px;background:#ffffff1f;border-radius:70% 70% 55% 55%}
 .dots i{width:7px;height:7px;border-radius:50%;background:#ffffff20}
 .drops .filled,.dots .filled,.bars button:last-child i{background:var(--accent);box-shadow:0 0 10px var(--glow)}
 .actions .round{width:30px;height:30px;padding:0}
@@ -21,7 +21,7 @@
 .bars:before{content:"";position:absolute;top:15%;left:0;right:0;border-top:1px dashed #ffffff2a}
 .bars button{position:relative;flex:1;align-items:flex-end}
 .bars i{width:100%;min-height:3px;background:#ffffff40;border-radius:5px;transition:height .3s}
-.bars button:last-child i{background:linear-gradient(#fffc,transparent),var(--accent);background-size:100% 180%}
+.bars button:last-child i{background:linear-gradient(#fff6,transparent),var(--accent)}
 .bars small{position:absolute;bottom:-17px;font-size:10px}
 .move-body .ring{width:41%}
 .move-body>div+div{flex:1;display:grid;gap:7px}

@@ -59,7 +59,7 @@ sub{font: .44em var(--display);color:var(--muted);margin-left:3px;vertical-align
 .hero p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hero h3{margin-top:5px}
 .hero small,.hero p{color:#f6ded1b5}
-.hero .row:last-of-type{margin-top:auto}
+.hero p+.row{margin-top:auto}
 .progress{height:7px;border-radius:6px;background:#ffffff15;overflow:hidden;margin-top:4px}
 .progress i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent),white 32%))}
 .capture textarea{flex:1;resize:none;font-size:13px;min-height:85px}
@@ -67,7 +67,7 @@ sub{font: .44em var(--display);color:var(--muted);margin-left:3px;vertical-align
 .round,.primary,.chip{border-radius:40px;background:#ffffff12;border:1px solid #ffffff0e;font-size:12px;white-space:nowrap}
 .round{width:34px;height:34px;flex:none}
 .primary{background:var(--accent);font-weight:650;box-shadow:0 5px 20px var(--glow),inset 0 1px #ffffff3b;padding:10px 15px;color:white;flex:none}
-.actions .primary{margin-left:auto}
+.capture .actions .primary{margin-left:auto}
 .chip{background:#ffffff04;color:#c1b8b2;font-size:clamp(9px,.78vw,12px);padding:7px 6px;min-width:0;flex:1}
 .checkrow{gap:10px;min-height:39px;border-bottom:1px solid #ffffff0b}
 .checkrow:last-child{border:0}
@@ -100,7 +100,7 @@ label input{color:white}
 @media(hover:none){.delete{opacity:1}}
 @media(max-width:1150px){
   .app{padding:15px}
-  .actions .chip:nth-child(3){display:none}
+  .capture .actions .chip:nth-child(3){display:none}
   .chip{font-size:11px}
 }
 @media(max-width:980px){
