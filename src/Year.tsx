@@ -22,7 +22,7 @@ function Wheel({scores}:{scores:number[]}){
   </svg>
 }
 export function Year({ctx,year,setYear}:{ctx:Context;year:number;setYear:(year:number)=>void}){
-  const {p,update,today,openDay,notify}=ctx
+  const {p,update,today,openDay}=ctx
   const review=p.years[year]??emptyReview()
   const {word,intention,scores,goals}=review
   const save=(patch:Partial<Review>)=>update({years:{...p.years,[year]:{...review,...patch}}})
@@ -43,7 +43,7 @@ export function Year({ctx,year,setYear}:{ctx:Context;year:number;setYear:(year:n
       </Heading>
       <input className="word-input" aria-label="Word of the year" value={word} maxLength={24} onChange={e=>save({word:e.target.value})} placeholder="Your word"/>
       <input aria-label="Intention" value={intention} onChange={e=>save({intention:e.target.value})} placeholder="What will it mean for you?"/>
-      <div className="actions"><button className="primary" onClick={()=>setShow(true)}><Sparkles size={14}/>Plan {year} with Claude</button><p>Copy your word, ratings and goals into a planning prompt.</p></div>
+      <div className="actions"><button className="primary" onClick={()=>{setCopyStatus('Copy prompt');setShow(true)}}><Sparkles size={14}/>Plan {year} with Claude</button><p>Copy your word, ratings and goals into a planning prompt.</p></div>
     </section>
     <section className="radar"><Heading icon={Radar} title="Life wheel">avg {avg}</Heading>
       <Wheel scores={scores}/>

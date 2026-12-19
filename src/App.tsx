@@ -2,28 +2,36 @@ import {useEffect, useState} from 'react'
 import {CalendarDays, FileText, Palette, Sun, Target, User} from 'lucide-react'
 import {Year} from './Year'
 import {Me, Notes, Week} from './Views'
-import {accents, clock, dateKey, emptyDay, initial, key, label, pad, shift, type Context, type Planner} from './model'
+import {accents, clock, dateKey, emptyDay, initial, key, label, pad, type Context, type Planner} from './model'
 import {Daily} from './Daily'
 import {Modal} from './ui'
 
 function load(){
-  const saved=localStorage.getItem(key)
-  return saved?JSON.parse(saved) as Planner:initial(dateKey(new Date()))
+  try {
+    const saved=localStorage.getItem(key)
+    return {data:saved?JSON.parse(saved) as Planner:initial(dateKey(new Date())),readable:true}
+  } catch {
+    return {data:initial(dateKey(new Date()),false),readable:false}
+  }
 }
 export default function App(){
   const [now,setNow]=useState(new Date())
   const today=dateKey(now)
   const [selected,select]=useState('')
   const date=selected||today
-  const [p,set]=useState(load)
+  const [storage]=useState(load)
+  const [p,set]=useState(storage.data)
   const [view,setView]=useState('Today')
   const [year,setYear]=useState(now.getFullYear()+1)
   const tabs=[{name:'Today',Icon:Sun},{name:'Week',Icon:CalendarDays},{name:'Year',Icon:Target},{name:'Notes',Icon:FileText},{name:'Me',Icon:User}]
   const [palette,showPalette]=useState(false)
   const [message,notify]=useState('')
-  const [error,setError]=useState(false)
+  const [error,setError]=useState(!storage.readable)
   useEffect(()=>{const timer=setInterval(()=>setNow(new Date()),15000);return ()=>clearInterval(timer)},[])
-  useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(p));setError(false)}catch{setError(true)}},[p])
+  useEffect(()=>{
+    if(!storage.readable)return
+    try{localStorage.setItem(key,JSON.stringify(p));setError(false)}catch{setError(true)}
+  },[p,storage.readable])
   useEffect(()=>{const t=setTimeout(()=>notify(''),3500);return ()=>clearTimeout(t)},[message])
   function openDay(next:string){ select(next===today?'':next);setView('Today') }
   const ctx:Context={p,today,date,now,day:p.days[date]??emptyDay(),openDay,notify,
@@ -51,6 +59,6 @@ export default function App(){
     </div>
     {palette&&<Modal title="Accent color" close={()=>showPalette(false)}><div className="row">{accents.map((accent,i)=>
       <button className="round" key={accent} aria-label={['Orange','Pink','Purple','Teal','Blue'][i]} style={{background:accent}} onClick={()=>{ctx.update({accent});showPalette(false)}}/>)}</div></Modal>}
-    {(error||message)&&<div className="toast" role="status">{error?'Storage full. Changes are not saved.':message}</div>}
+    {(error||message)&&<div className="toast" role="status">{error?'Storage unavailable. Changes are not saved.':message}</div>}
   </div>
 }

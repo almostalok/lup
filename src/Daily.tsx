@@ -1,4 +1,4 @@
-import {useRef, useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import {Trackers,Reflection} from './Trackers'
 import {ArrowRight, AudioLines, CircleCheckBig, Clock3, List, Mic, Sparkles} from 'lucide-react'
 import {capture, clock, label, localDate, pad, schedule, type Context, type Item} from './model'
@@ -31,6 +31,7 @@ type Speech = {
 }
 function Capture({p,day,date,update,change,notify}:Context){
   const mic=useRef<Speech|null>(null), [listening,setListening]=useState(false)
+  useEffect(()=>()=>{if(mic.current){mic.current.onresult=()=>{};mic.current.stop()}},[])
   const draft=useRef(day.thoughts)
   draft.current=day.thoughts
   const input=useRef<HTMLTextAreaElement>(null)
@@ -117,7 +118,7 @@ function Plan({date,today,p,update,change,notify}:Context){
 export function Daily(ctx:Context){
   const {p,day,change,update}=ctx
   return <div className="dashboard">
-    <DateCard {...ctx}/><Capture {...ctx}/>
+    <DateCard {...ctx}/><Capture key={'capture-'+ctx.date} {...ctx}/>
     <section className="top"><Heading icon={CircleCheckBig} title="Top 3">{day.priorities.filter(t=>t.done).length}/3</Heading>
       <Checklist items={day.priorities} save={priorities=>change({priorities})} limit={3} placeholder="Add a priority"/>
     </section>

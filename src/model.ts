@@ -103,7 +103,7 @@ export function parseThought(raw:string, base:string) {
     date=shift(base,idx>=0?((idx-localDate(base).getDay()+7)%7||7):s==='today'?0:1)
     return ''
   })
-  title=title.replace(/\b(?:at\s+)?(\d{1,2})(?::([0-5]\d))?\s*(am|pm)?\b/i,(match,h,m,suffix)=>{
+  title=title.replace(/\b(?:at\s+)?(\d{1,2})(?=:[0-5]\d\b|:[0-5]\d(?:am|pm)\b|\s*(?:am|pm)\b)(?::([0-5]\d))?\s*(am|pm)?\b/i,(match,h,m,suffix)=>{
     if ((!m&&!suffix)||+h>23||(suffix&&(+h>12||+h===0))) return match
     time=pad(suffix?+h%12+(suffix.toLowerCase()==='pm'?12:0):+h)+':'+(m||'00')
     return ''

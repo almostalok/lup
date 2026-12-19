@@ -5,7 +5,9 @@
 .metric{display:block;font:clamp(38px,3.4vw,54px)/1.1 var(--display)}
 .water-body,.move-body,.reading-body{display:flex;gap:12px;align-items:center;flex:1}
 .water-body{align-items:flex-end;justify-content:center}
-.water-body>div:last-child{flex:1;min-width:0}
+.water-body>div:last-child{flex:1;min-width:67px}
+.water-body .glass{flex-shrink:1}
+.water-body .actions{gap:5px}
 .glass{position:relative;width:40%;height:84%;min-height:88px;overflow:hidden;border-radius:10px 10px 16px 16px;
   background:linear-gradient(105deg,#ffffff4d,#ffffff05 10%,#ffffff0f 60%,#ffffff24);
   clip-path:polygon(0 0,100% 0,91% 100%,9% 100%);border-top:2px solid #ffffff47;box-shadow:inset 0 0 9px #ffffff40}
