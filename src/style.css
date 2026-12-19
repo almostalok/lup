@@ -361,11 +361,11 @@ p {
   gap: 4px;
 }
 .big-date {
-  word-spacing: 0.14em;
+  word-spacing: 0.06em;
   font-size: clamp(54px, 18cqi, 106px);
   font-stretch: 79%;
   font-weight: 830;
-  letter-spacing: -0.066em;
+  letter-spacing: -0.038em;
   line-height: 0.96;
   text-transform: uppercase;
   white-space: nowrap;
@@ -416,7 +416,7 @@ p {
   font-size: clamp(21px, 5.8cqi, 31px);
   line-height: 1;
   font-weight: 740;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.025em;
 }
 sub {
   vertical-align: baseline;

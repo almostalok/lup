@@ -24,7 +24,7 @@
   font-size: clamp(52px, 7vw, 106px);
   font-weight: 830;
   line-height: 1.04;
-  letter-spacing: -0.066em;
+  letter-spacing: -0.028em;
   text-transform: uppercase;
   font-stretch: 78%;
 }
@@ -281,4 +281,21 @@
   .year-dots > div {
     grid-template-columns: repeat(12, 1fr);
   }
+}
+.summary dl {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.summary dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  font-weight: 650;
+}
+.summary .row {
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 5px;
 }

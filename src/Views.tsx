@@ -10,11 +10,13 @@ import {
   Plus,
   Settings2,
   Trash2,
+  Grid3X3,
   User,
 } from './icons'
 import { downloadPlanner, parsePlanner } from './backup'
 import {
   capture,
+  total,
   clock,
   type Planner,
   label,
@@ -30,6 +32,10 @@ export function Week({ p, date, today, openDay, commit }: Context) {
   const [offset, setOffset] = useState(0)
   const start = shift(date, 7 * offset - ((localDate(date).getDay() + 6) % 7))
   const end = shift(start, 6)
+  const week = Array.from({ length: 7 }, (_, i) => shift(start, i))
+  const tasks = week.flatMap((d) => schedule(p, d))
+  const logs = week.map((d) => p.days[d]).filter(Boolean)
+  const sleeps = logs.map((d) => d.sleep).filter(Boolean)
   const short = (d: string) => label(d, { month: 'short', day: 'numeric' })
   return (
     <div className="week">
@@ -51,9 +57,8 @@ export function Week({ p, date, today, openDay, commit }: Context) {
           </div>
         </div>
       </section>
-      {Array.from({ length: 7 }, (_, i) => {
-        const d = shift(start, i),
-          tasks = schedule(p, d)
+      {week.map((d) => {
+        const tasks = schedule(p, d)
         return (
           <section key={d} className={today === d ? 'this-day' : ''}>
             <button className="week-link" onClick={() => openDay(d)}>
@@ -83,6 +88,22 @@ export function Week({ p, date, today, openDay, commit }: Context) {
           </section>
         )
       })}
+      <section className="summary">
+        <Heading icon={Grid3X3} title="Week in numbers" />
+        <dl>
+          {[
+            ['Tasks done', tasks.filter((t) => t.done).length + ' / ' + tasks.length],
+            ['Movement', total(logs.map((day) => total(day.move))) + ' min'],
+            ['Pages read', total(logs.map((day) => day.pages))],
+            ['Average sleep', sleeps.length ? (total(sleeps) / sleeps.length).toFixed(1) + ' h' : '—'],
+          ].map(([name, value]) => (
+            <div key={name} className="row">
+              <dt>{name}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
     </div>
   )
 }
@@ -113,6 +134,9 @@ export function Notes({ p, update, openDay, commit, initialQuery }: Context & { 
             onClick={() => {
               search('')
               update({ notes: [{ id: uid(), body: '' }, ...p.notes] })
+              requestAnimationFrame(() =>
+                document.querySelector<HTMLTextAreaElement>('.notes textarea')?.focus(),
+              )
             }}
           >
             <Plus size={16} />

@@ -18,7 +18,7 @@
   font-size: clamp(36px, 3.45vw, 54px);
   font-weight: 690;
   font-stretch: 89%;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.036em;
   line-height: 1.03;
 }
 .water-body,
@@ -208,7 +208,7 @@
   font-size: 22cqi;
   font-stretch: 76%;
   font-weight: 800;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.025em;
   line-height: 0.95;
   padding: 15% 5% 0 14%;
   overflow-wrap: anywhere;

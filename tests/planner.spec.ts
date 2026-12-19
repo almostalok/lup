@@ -4,7 +4,7 @@ const click = (page: Page, name: string) => page.getByRole('button', { name, exa
 const check = (page: Page, name: string) => page.getByRole('checkbox', { name, exact: true })
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 11, 15, 13, 27))
-  await page.goto('/')
+  await page.goto('./')
   await expect(page.locator('.hero')).toContainText('Good afternoon, Alex.')
 })
 
@@ -81,7 +81,7 @@ test('keeps journals, goals, life ratings and notes across views', async ({ page
 })
 
 test('personal planner is separate from editable examples', async ({ page }) => {
-  await click(page, 'Sample')
+  await click(page, 'Sample Set up')
   await page.getByLabel('First name (optional)').fill('Jo')
   await click(page, 'Start with a blank day')
   await expect(page.locator('.plan .task')).toHaveCount(0)
@@ -166,4 +166,48 @@ test('allows choosing habit weekdays and does not count overdue tasks as upcomin
   await expect(check(page, 'Evening walk')).toHaveCount(0)
   await click(page, 'Next day')
   await expect(check(page, 'Evening walk')).toBeVisible()
+})
+
+test('keyboard navigation uses one stop per rating and day grid', async ({ page }) => {
+  await click(page, '2027')
+  const body = page.getByRole('button', { name: 'Body 6', exact: true })
+  await body.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('button', { name: 'Body 7', exact: true })).toBeFocused()
+  await page.getByRole('button', { name: '2026-12-15' }).focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('button', { name: '2026-12-16' })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.getByPlaceholder('Add a goal')).toBeFocused()
+})
+test('keeps changes in sync in a second tab', async ({ page, context }) => {
+  const other = await context.newPage()
+  await other.clock.setFixedTime(new Date(2026, 11, 15, 13, 27))
+  await other.goto('./')
+  await expect(check(other, 'Call the bank')).toBeVisible()
+  await check(page, 'Call the bank').click()
+  await expect(check(other, 'Call the bank')).toBeChecked()
+  await click(other, 'Increase water')
+  await expect(page.locator('.water')).toContainText('6/8')
+  await expect(check(page, 'Call the bank')).toBeChecked()
+})
+test('keeps prior personal planners and upgrades old accent values', async ({ page }) => {
+  await page.evaluate(() => {
+    const previous = JSON.parse(localStorage.getItem('lup.v1')!)
+    localStorage.setItem(
+      'lup.v1',
+      JSON.stringify({ ...previous, name: 'Dev', demo: false, accent: '#ff5305' }),
+    )
+  })
+  await page.reload()
+  await expect(page.locator('.hero')).toContainText('Dev')
+  await expect(page.getByRole('button', { name: 'Sample' })).toHaveCount(0)
+  await expect(check(page, 'Call the bank')).toBeVisible()
+})
+test('storage errors show a warning and leave existing data untouched', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('lup.v1', 'broken'))
+  await page.reload()
+  await expect(page.getByRole('alert')).toContainText('saving')
+  await click(page, 'Increase water')
+  expect(await page.evaluate(() => localStorage.getItem('lup.v1'))).toBe('broken')
 })

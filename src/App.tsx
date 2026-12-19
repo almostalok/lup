@@ -163,8 +163,13 @@ export default function App() {
               <Wordmark />
             </button>
             {p.demo && (
-              <button className="sample" disabled={error} onClick={() => show('setup')}>
-                Sample <ArrowRight size={13} />
+              <button
+                className="sample"
+                title={personalExists ? 'Back to my planner' : 'Start my planner'}
+                disabled={error}
+                onClick={() => show('setup')}
+              >
+                Sample <ArrowRight size={13} /> {personalExists ? 'My planner' : 'Set up'}
               </button>
             )}
           </div>
@@ -210,7 +215,7 @@ export default function App() {
           {view === 'Today' && <Daily {...ctx} />}
           {view === 'Week' && <Week {...ctx} />}
           {view === 'Year' && <Year ctx={ctx} year={year} setYear={setYear} />}
-          {view === 'Notes' && <Notes {...ctx} initialQuery={noteQuery} />}
+          {view === 'Notes' && <Notes key={noteQuery} {...ctx} initialQuery={noteQuery} />}
           {view === 'Me' && <Me {...ctx} setup={() => show('setup')} canSample={canSample} />}
         </main>
         <footer>
