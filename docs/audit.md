@@ -1,6 +1,6 @@
-# Lup 0.2.1 release audit
+# Lup 0.3.0 release audit
 
-The review covered the five planner views, the sample and personal data flows, and the static build. The browser test fixtures use fictional entries on December 15, 2026. The live app uses local dates.
+The review covered three onboarding steps, the five planner views, the sample and personal data flows, and the static build. The browser test fixtures use fictional entries on December 15, 2026. The live app uses local dates.
 
 ## Findings and changes
 
@@ -8,7 +8,7 @@ The review covered the five planner views, the sample and personal data flows, a
 | --- | --- | --- |
 | Visual identity | The sparkle mark, glow effects, gradients and generic icon library competed with the data. | Custom SVG wordmark, favicon and symbols. Liquid glass with accent lighting and a solid alternative. The surface preference is independent of planner entries. Dial marks, glass levels, bars and book lettering come from data. |
 | Type | Three families and twelve emitted font files. | One local Archivo variable font, plus system monospace for times. The font license ships in the build. |
-| First visit | A reset was needed to remove sample entries, risking personal edits. | Separate sample and personal planners. Existing saved entries remain in their original storage slot. |
+| First visit | A reset was needed to remove sample entries, risking personal edits. | Personalize the first day in three steps or explore a separate sample planner. Existing saved entries remain in their original storage slot. |
 | Daily planning | An overdue appointment could be labeled as upcoming. The ring and year bar repeated the same progress. | The next item and highlighted row use one selection rule. The dial shows day elapsed. The bar tracks year progress. |
 | Rescheduling | A task had to be recreated to change its date. | Date picker, day arrows, edit-in-place rescheduling and optional carryover of yesterday’s unfinished one-off tasks. |
 | Recovery | Destructive changes had little recourse. Exported data could not be loaded. | Temporary undo for removals, moves, quick capture and restore. Backup validation, restore preview, confirmation and a warning when storage fails. |
@@ -22,7 +22,7 @@ The review covered the five planner views, the sample and personal data flows, a
 
 - TypeScript and Vite production build.
 - Playwright on desktop Edge, including all five views at 320, 390, 720, 781, 880, 981, 1021, 1151 and 1440 pixels. The width checks detect horizontal overflow in the body, navigation and key panels.
-- Automated axe-core checks using the WCAG 2.0 and 2.1 A and AA tags on the five default views.
+- Automated axe-core checks using the WCAG 2.0 and 2.1 A and AA tags on the five default views and all three setup screens. Setup layout checks cover 320, 390, 760, 781, 960 and 1360 pixels.
 - Functional tests for scheduling, routine completion, tracker updates, journals, goals, search, undo, setup, reloads, backup recovery, earlier local data and separate tabs.
 - Release checks for asset failures, page errors, off-origin requests, animation names and panel backgrounds. Separate tests cover appearance persistence and mobile dialog sizing.
 
