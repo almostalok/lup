@@ -1,4 +1,5 @@
 import {useRef, useState} from 'react'
+import {Trackers,Reflection} from './Trackers'
 import {ArrowRight, AudioLines, CircleCheckBig, Clock3, List, Mic, Sparkles} from 'lucide-react'
 import {capture, clock, label, localDate, pad, schedule, type Context, type Item} from './model'
 import {CheckButton, Checklist, Heading, Modal, QuickAdd, Ring} from './ui'
@@ -121,8 +122,10 @@ export function Daily(ctx:Context){
       <Checklist items={day.priorities} save={priorities=>change({priorities})} limit={3} placeholder="Add a priority"/>
     </section>
     <Plan key={ctx.date} {...ctx}/>
+    <Trackers {...ctx}/>
     <section className="list"><Heading icon={List} title="The list">{p.list.filter(t=>!t.done).length} open</Heading>
       <Checklist items={p.list} save={list=>update({list})} placeholder="Add to list"/>
     </section>
+    <Reflection {...ctx}/>
   </div>
 }
