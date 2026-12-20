@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { downloadPlanner } from './backup'
-import { type Cloud, setServer } from './cloud'
+import { type Cloud } from './cloud'
 import { Heading, Modal } from './ui'
 import { Devices } from './icons'
 import type { Planner } from './model'
@@ -16,8 +16,6 @@ export function SyncPanel({
   saved: boolean
   p: Planner
 }) {
-  const [setup, configure] = useState(false)
-  const [signup, create] = useState(false)
   const [busy, wait] = useState(false)
   const [notice, say] = useState('')
   const [decision, ask] = useState<{
@@ -35,98 +33,41 @@ export function SyncPanel({
           <h3>{c.user ? c.status : 'One planner, every device'}</h3>
           <p>
             {c.user
-              ? c.user.email
-              : 'Sign in on Windows and Android to share your personal planner. Offline edits sync when you reconnect.'}
+              ? c.user
+              : 'Pair Windows and Android with your private code to share your personal planner. Offline edits sync when you reconnect.'}
           </p>
           {c.user && <p>Disconnecting keeps this planner on this device.</p>}
         </div>
-        {!c.configured ? (
-          setup ? (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                const data = new FormData(e.currentTarget)
-                try {
-                  if (setServer(String(data.get('url')), String(data.get('key')))) location.reload()
-                  else say('Check your Supabase project URL and publishable key.')
-                } catch {
-                  say('Could not save connection settings.')
-                }
-              }}
-            >
-              <label>
-                Supabase project URL
-                <input type="url" name="url" required placeholder="https://project.supabase.co" />
-              </label>
-              <label>
-                Publishable key
-                <input name="key" required placeholder="sb_publishable_…" autoComplete="off" />
-              </label>
-              <p>Use only your trusted Luup server. Never enter a secret or service key.</p>
-              <button className="primary">Save server</button>
-            </form>
-          ) : (
-            <div>
-              <p>
-                This build needs a Supabase project for cloud sync. Use the same project on both devices.
-              </p>
-              <button disabled={!saved} className="secondary" onClick={() => configure(true)}>
-                Connect server
-              </button>
-            </div>
-          )
-        ) : !c.user ? (
+        {!c.user ? (
           <form
             onSubmit={async (e) => {
               e.preventDefault()
-              const data = new FormData(e.currentTarget)
+              const code = String(new FormData(e.currentTarget).get('code'))
               wait(true)
               try {
-                say(
-                  await c.login(String(data.get('email')).trim(), String(data.get('password')), signup),
-                )
-              } catch {
-                say('Could not reach the server. Check your connection.')
+                say(await c.pair(code))
               } finally {
                 wait(false)
               }
             }}
           >
             <label>
-              Email
-              <input type="email" name="email" required autoComplete="email" />
-            </label>
-            <label>
-              Password
+              Pairing code
               <input
+                name="code"
                 type="password"
-                name="password"
                 required
-                minLength={signup ? 8 : 1}
-                autoComplete={signup ? 'new-password' : 'current-password'}
+                autoComplete="off"
+                placeholder="Paste your private Luup code"
               />
             </label>
             <p>
-              Signing in uploads this personal planner if your account is empty. Sample data stays here.
+              Use the same code on both devices. Anyone with it can access this planner. Pairing uploads
+              your personal planner if the cloud is empty.
             </p>
-            <button className="primary" disabled={!saved || busy}>
-              {signup ? 'Create account' : 'Sign in and sync'}
+            <button className="primary" disabled={busy || !saved}>
+              {busy ? 'Connecting…' : 'Pair device'}
             </button>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => {
-                create(!signup)
-                say('')
-              }}
-            >
-              {signup ? 'Already registered? Sign in' : 'Create an account'}
-            </button>
-            {c.custom && (
-              <button type="button" disabled={busy} onClick={c.resetServer}>
-                Change server
-              </button>
-            )}
           </form>
         ) : (
           <div>

@@ -1,6 +1,6 @@
 {
   "name": "luup",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -21,7 +21,6 @@
     "@capacitor/filesystem": "^8.1.6",
     "@capacitor/share": "^8.0.3",
     "@fontsource-variable/archivo": "^5.3.1",
-    "@supabase/supabase-js": "^2.120.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "valibot": "^1.6.0"
@@ -29,15 +28,16 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@capacitor/cli": "^8.7.1",
-    "@electric-sql/pglite": "^0.6.3",
     "@electron/packager": "^20.3.1",
     "@playwright/test": "^1.56.1",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "electron": "^45.8.2",
+    "miniflare": "^5.20261216.0",
     "prettier": "3.10.3",
     "sharp": "^0.35.6",
     "typescript": "^5.9.3",
-    "vite": "^7.2.0"
+    "vite": "^7.2.0",
+    "wrangler": "^4.176.0"
   }
 }

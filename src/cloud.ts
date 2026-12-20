@@ -1,39 +1,33 @@
 /// <reference types="vite/client" />
 import { useEffect, useRef, useState } from 'react'
-import type { SupabaseClient, User } from '@supabase/supabase-js'
 import { initial, type Planner } from './model'
 import { parsePlanner } from './backup'
 import { reconcile, same } from './merge'
 
-const configKey = 'luup.server'
-const bundled = import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
-export function setServer(url: string, key: string) {
-  url = url.trim().replace(/\/$/, '')
-  key = key.trim()
-  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url) || !/^sb_publishable_[\w-]+$/.test(key))
-    return false
-  localStorage.setItem(configKey, JSON.stringify({ url, key }))
-  return true
+const configKey = 'luup.cloudflare'
+function parse(code: string) {
+  const match = /^([a-z0-9-]+\.[a-z0-9-]+\.workers\.dev):([a-f0-9]{64})$/.exec(code.trim())
+  return match ? { host: match[1], key: match[2] } : null
 }
 function settings() {
   try {
-    return bundled
-      ? { url: import.meta.env.VITE_SUPABASE_URL, key: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY }
-      : (JSON.parse(localStorage.getItem(configKey) || 'null') as { url: string; key: string } | null)
+    return parse(localStorage.getItem(configKey) || '')
   } catch {
     return null
   }
 }
-const server = settings()
-let client: Promise<SupabaseClient> | undefined
-function connect() {
-  if (!server) throw new Error('Missing server')
-  return (client ??= import('@supabase/supabase-js').then(({ createClient }) =>
-    createClient(server.url, server.key, {
-      auth: { detectSessionInUrl: false },
-      global: { fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(18000) }) },
-    }),
-  ))
+type Pair = NonNullable<ReturnType<typeof parse>>
+async function request(pair: Pair, path: string, revision: number, planner?: Planner) {
+  const res = await fetch('https://' + pair.host + '/' + path, {
+    method: 'POST',
+    redirect: 'error',
+    credentials: 'omit',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + pair.key },
+    body: JSON.stringify({ revision, planner }),
+    signal: AbortSignal.timeout(18000),
+  })
+  if (!res.ok) throw new Error(String(res.status))
+  return res.json()
 }
 type Snapshot = { revision: number; planner: Planner }
 type Choice = { local: Planner; cloud: Snapshot }
@@ -44,7 +38,7 @@ function validate(data: unknown) {
 }
 
 export function useCloud(p: Planner, disabled: boolean, replace: (next: Planner) => void) {
-  const [user, setUser] = useState<User | null>(null)
+  const [user, setUser] = useState(settings)
   const [status, setStatus] = useState('Checking sync')
   const [choice, setChoice] = useState<Choice | null>(null)
   const [tick, wake] = useState(0)
@@ -53,23 +47,12 @@ export function useCloud(p: Planner, disabled: boolean, replace: (next: Planner)
   latest.current = p
   const active = !p.demo && !disabled
   useEffect(() => {
-    if (!server || !active) return
-    let stop = false,
-      remove = () => {}
-    void connect().then((db) => {
-      if (stop) return
-      const { data } = db.auth.onAuthStateChange((_event, session) => {
-        setUser(session?.user ?? null)
-      })
-      remove = () => data.subscription.unsubscribe()
-    })
-    return () => {
-      stop = true
-      remove()
-      setUser(null)
+    function changed(e: StorageEvent) {
+      if (e.key === configKey || !e.key) setUser(settings())
     }
-  }, [active])
-
+    window.addEventListener('storage', changed)
+    return () => window.removeEventListener('storage', changed)
+  }, [])
   const kick = useRef(() => {})
   useEffect(() => {
     if (!active || !user) return
@@ -77,8 +60,8 @@ export function useCloud(p: Planner, disabled: boolean, replace: (next: Planner)
     const pending = window.setTimeout(() => kick.current(), 550)
     return () => window.clearTimeout(pending)
   }, [p, active, user])
-  const owner = user?.id
-  const cache = 'luup.sync.' + server?.url + '.' + owner
+  const owner = user
+  const cache = 'luup.sync.' + owner?.host
   useEffect(() => {
     setChoice(null)
     if (!active || !owner) return
@@ -99,14 +82,14 @@ export function useCloud(p: Planner, disabled: boolean, replace: (next: Planner)
       }
       running = true
       try {
-        const db = await connect()
+        if (!owner) return
         const raw = localStorage.getItem(cache)
         const base: Snapshot | null = raw ? JSON.parse(raw) : null
         const known = base?.revision ?? 0
-        const { data, error } = await db.rpc('read_luup', { known_revision: known })
+        const data = await request(owner, 'read', known)
         if (!current()) return
-        if (error || !Number.isInteger(data?.revision)) {
-          setStatus(error?.code === 'PGRST202' ? 'Database setup needed' : 'Could not sync · retrying')
+        if (!Number.isInteger(data?.revision)) {
+          setStatus('Could not sync · retrying')
           return
         }
         if (localStorage.getItem(cache) !== raw) return
@@ -146,22 +129,25 @@ export function useCloud(p: Planner, disabled: boolean, replace: (next: Planner)
           return
         }
         setStatus('Saving to cloud')
-        const result = await db.rpc('write_luup', { expected: revision, snapshot: local })
+        const result = await request(owner, 'write', revision, local)
         if (stop || localStorage.getItem(cache) !== raw) return
-        if (result.error) {
-          setStatus(
-            result.error.code === '23514' ? 'Planner exceeds cloud limit' : 'Could not save · retrying',
-          )
-          return
-        }
-        if (result.data === 0) {
+        if (result === 0) {
           refresh()
           return
         }
-        if (result.data !== revision + 1) throw new Error('Revision')
-        localStorage.setItem(cache, JSON.stringify({ revision: result.data, planner: local }))
+        if (result !== revision + 1) throw new Error('Revision')
+        localStorage.setItem(cache, JSON.stringify({ revision: result, planner: local }))
         setStatus(latest.current === local ? 'Synced' : 'Changes pending')
-      } catch {
+      } catch (error) {
+        if (stop) return
+        if (error instanceof Error && error.message === '401') {
+          setStatus('Code revoked · disconnect and pair again')
+          return
+        }
+        if (error instanceof Error && error.message === '413') {
+          setStatus('Planner exceeds cloud limit')
+          return
+        }
         if (!stop)
           setStatus(
             navigator.onLine
@@ -193,19 +179,23 @@ export function useCloud(p: Planner, disabled: boolean, replace: (next: Planner)
     }
   }, [active, owner, cache, tick, replace])
 
-  async function login(email: string, password: string, create: boolean) {
-    const db = await connect()
-    const { data, error } = create
-      ? await db.auth.signUp({ email, password })
-      : await db.auth.signInWithPassword({ email, password })
-    if (error) return error.message
-    if (!data.session) return 'Confirm the email from Supabase, then return here to sign in.'
-    return ''
+  async function pair(code: string) {
+    const device = parse(code)
+    if (!device) return 'Paste the entire Luup pairing code.'
+    try {
+      const data = await request(device, 'read', 0)
+      if (!Number.isSafeInteger(data?.revision)) throw Error()
+      if (data.revision) validate(data.planner)
+      localStorage.setItem(configKey, code.trim())
+      setUser(device)
+      return ''
+    } catch {
+      return 'Could not pair. Check the code and connection.'
+    }
   }
   async function disconnect() {
-    const db = await connect()
-    const { error } = await db.auth.signOut({ scope: 'local' })
-    if (error) throw error
+    localStorage.removeItem(configKey)
+    setUser(null)
     localStorage.removeItem(cache)
   }
   function resolve(source: 'cloud' | 'local') {
@@ -216,19 +206,13 @@ export function useCloud(p: Planner, disabled: boolean, replace: (next: Planner)
     refresh()
   }
   return {
-    configured: !!server,
-    custom: !bundled,
-    user,
-    login,
+    user: user?.host,
+    pair,
     disconnect,
     status,
     choice,
     resolve,
     refresh,
-    resetServer: () => {
-      localStorage.removeItem(configKey)
-      location.reload()
-    },
   }
 }
 export type Cloud = ReturnType<typeof useCloud>

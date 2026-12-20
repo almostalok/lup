@@ -4,7 +4,7 @@ const path = require('node:path')
 const fs = require('node:fs')
 const root = path.join(__dirname, 'dist')
 const policy =
-  "default-src 'self'; connect-src 'self' https://*.supabase.co; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+  "default-src 'self'; connect-src 'self' https://*.workers.dev; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 protocol.registerSchemesAsPrivileged([
   { scheme: 'luup', privileges: { standard: true, secure: true, supportFetchAPI: true } },
 ])

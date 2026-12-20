@@ -9,3 +9,7 @@ test-results/
 build/
 *.keystore
 *.jks
+
+.wrangler/
+.dev.vars*
+wrangler.local.json

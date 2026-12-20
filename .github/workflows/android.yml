@@ -2,7 +2,7 @@ name: Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [feature/connected-apps]
+    branches: [feature/cloudflare]
     paths:
       - 'android/**'
       - 'src/**'
@@ -27,9 +27,6 @@ jobs:
       - run: npm ci
       - run: npm run test:db
       - run: npm run android
-        env:
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
       - run: bash gradlew assembleDebug --no-daemon
         working-directory: android
       - name: Verify Android signature
