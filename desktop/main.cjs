@@ -38,6 +38,7 @@ else {
     })
     win.removeMenu()
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+    win.webContents.on('will-attach-webview', (e) => e.preventDefault())
     win.webContents.on('will-navigate', (e) => e.preventDefault())
     app.on('second-instance', () => {
       if (win.isMinimized()) win.restore()

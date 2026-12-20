@@ -13,3 +13,8 @@ build/
 .wrangler/
 .dev.vars*
 wrangler.local.json
+
+*.p12
+*.pfx
+*.pem
+pairing-code.txt

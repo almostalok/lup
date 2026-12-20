@@ -1,0 +1,24 @@
+[Setup]
+AppId=app.luup.planner
+AppName=Luup
+AppVersion=0.6.0
+AppPublisher=almostalok
+AppPublisherURL=https://github.com/almostalok/lup
+DefaultDirName={localappdata}\Programs\Luup
+PrivilegesRequired=lowest
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+UninstallDisplayIcon={app}\Luup.exe
+SetupIconFile=luup.ico
+OutputDir=..\build
+OutputBaseFilename=Luup-Setup-0.6.0
+Compression=lzma2/fast
+SolidCompression=yes
+WizardStyle=modern
+DisableProgramGroupPage=yes
+[Files]
+Source: "..\build\Luup-win32-x64\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
+[Icons]
+Name: "{autoprograms}\Luup"; Filename: "{app}\Luup.exe"; AppUserModelID: "app.luup.planner"
+[Run]
+Filename: "{app}\Luup.exe"; Description: "Open Luup"; Flags: postinstall nowait skipifsilent

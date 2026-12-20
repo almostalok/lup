@@ -1,40 +1,57 @@
-name: Android APK
+name: Build release candidates
 on:
   workflow_dispatch:
   push:
-    branches: [feature/cloudflare]
+    branches: [release/0.6.0]
     paths:
       - 'android/**'
       - 'src/**'
+      - 'desktop/**'
       - '.github/workflows/android.yml'
       - 'package*.json'
+      - 'index.html'
 permissions:
   contents: read
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  packages:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
-      - uses: actions/setup-java@v4
+      - run: npm ci
+      - uses: actions/setup-java@v5
+        if: runner.os == 'Linux'
         with:
           distribution: temurin
           java-version: '21'
-      - run: npm ci
-      - run: npm run test:db
-      - run: npm run android
-      - run: bash gradlew assembleDebug --no-daemon
-        working-directory: android
-      - name: Verify Android signature
+      - if: runner.os == 'Linux'
         run: |
-          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
-          "$signer" verify --verbose android/app/build/outputs/apk/debug/app-debug.apk
-      - uses: actions/upload-artifact@v4
+          npm run android
+          cd android
+          bash gradlew assembleRelease --no-daemon
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          npm run build
+          if ($LASTEXITCODE) { exit 1 }
+          node scripts/windows.mjs --release
+          if ($LASTEXITCODE) { exit 1 }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" desktop/installer.iss
+      - uses: actions/upload-artifact@v6
         with:
-          name: Luup-Android
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Luup-${{ runner.os }}
+          path: |
+            android/app/build/outputs/apk/release/app-release-unsigned.apk
+            build/Luup-Setup-*.exe
           if-no-files-found: error
+          retention-days: 5

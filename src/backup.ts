@@ -65,7 +65,8 @@ export async function downloadPlanner(p: Planner, date: string) {
       const { Share } = await import('@capacitor/share')
       const file = await Filesystem.writeFile({
         directory: Directory.Cache,
-        path: fileName,
+        path: 'exports/' + fileName,
+        recursive: true,
         data: JSON.stringify(p),
         encoding: Encoding.UTF8,
       })
