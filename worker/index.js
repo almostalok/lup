@@ -18,17 +18,30 @@ export default {
     const reply = (body, status = 200) => Response.json(body, { headers: h, status })
     if (request.method === 'OPTIONS') return new Response(null, { headers: h })
     const path = new URL(request.url).pathname
-    if (request.method !== 'POST' || !['/read', '/write'].includes(path)) return reply(null, 404)
+    if (
+      request.method !== 'POST' ||
+      !['/read', '/write', '/invite', '/claim', '/cancel', '/status'].includes(path)
+    )
+      return reply(null, 404)
     const token = request.headers.get('authorization')?.match(/^Bearer ([a-f0-9]{64})$/)?.[1]
     if (!token || !env.KEY_HASH) return reply(null, 401)
     const digest = await crypto.subtle.digest('SHA-256', enc.encode(token))
     const hash = Array.from(new Uint8Array(digest), (x) => x.toString(16).padStart(2, '0')).join('')
+    if (path === '/claim') {
+      // A single conditional delete prevents two scans from redeeming one invitation.
+      const row = await env.DB.prepare(
+        'DELETE FROM invitation WHERE slot=1 AND ticket=? AND owner=? AND expires>unixepoch() RETURNING encrypted',
+      )
+        .bind(hash, env.KEY_HASH)
+        .first()
+      return row ? reply({ encrypted: row.encrypted }) : reply(null, 410)
+    }
     if (
       env.KEY_HASH.length !== 64 ||
       !crypto.subtle.timingSafeEqual(enc.encode(hash), enc.encode(env.KEY_HASH))
     )
       return reply(null, 401)
-    const limit = path === '/read' ? 1024 : 4194304 + 256
+    const limit = path === '/write' ? 4194304 + 256 : 1024
     if (Number(request.headers.get('content-length')) > limit) return reply(null, 413)
     const reader = request.body?.getReader()
     if (!reader) return reply(null, 400)
@@ -50,6 +63,32 @@ export default {
       body = JSON.parse(text + decoder.decode())
     } catch {
       return reply(null, 400)
+    }
+    if (['/invite', '/cancel', '/status'].includes(path)) {
+      if (typeof body?.ticket !== 'string' || !/^[a-f0-9]{64}$/.test(body.ticket))
+        return reply(null, 400)
+      if (path === '/invite') {
+        if (typeof body.encrypted !== 'string' || !/^[a-f0-9]{184}$/.test(body.encrypted))
+          return reply(null, 400)
+        await env.DB.prepare(
+          'INSERT OR REPLACE INTO invitation(slot,ticket,owner,encrypted,expires) VALUES(1,?,?,?,unixepoch()+120)',
+        )
+          .bind(body.ticket, env.KEY_HASH, body.encrypted)
+          .run()
+        return reply({ active: true })
+      }
+      if (path === '/cancel') {
+        await env.DB.prepare('DELETE FROM invitation WHERE slot=1 AND ticket=? AND owner=?')
+          .bind(body.ticket, env.KEY_HASH)
+          .run()
+        return reply({ active: false })
+      }
+      const active = await env.DB.prepare(
+        'SELECT 1 FROM invitation WHERE slot=1 AND ticket=? AND owner=? AND expires>unixepoch()',
+      )
+        .bind(body.ticket, env.KEY_HASH)
+        .first()
+      return reply({ active: !!active })
     }
     if (!Number.isSafeInteger(body?.revision) || body.revision < 0) return reply(null, 400)
     const db = env.DB

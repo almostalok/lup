@@ -51,6 +51,27 @@ if (import.meta.main) {
       ).status,
       403,
     )
+    const claim = randomBytes(32).toString('hex')
+    const ticket = createHash('sha256').update(claim).digest('hex')
+    const send = (path, token = key) =>
+      mf.dispatchFetch('https://local/' + path, {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + token },
+        body: JSON.stringify({ ticket, encrypted: 'a'.repeat(184) }),
+      })
+    assert.equal((await send('invite', 'invalid')).status, 401)
+    assert.equal((await send('invite')).status, 200)
+    assert.equal((await send('claim', key)).status, 410)
+    const redeemed = await Promise.all([send('claim', claim), send('claim', claim)])
+    assert.deepEqual(redeemed.map((x) => x.status).sort(), [200, 410])
+    await send('invite')
+    await send('cancel')
+    assert.equal((await send('claim', claim)).status, 410)
+    await send('invite')
+    const db = await mf.getD1Database('DB')
+    await db.exec('UPDATE invitation SET expires=0')
+    assert.equal((await send('claim', claim)).status, 410)
+    console.log('QR authentication, one-time redemption, cancellation and expiry passed')
     const empty = {
       name: '',
       accent: '#ff743f',
