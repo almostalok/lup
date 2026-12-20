@@ -1,6 +1,6 @@
 {
   "name": "luup",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -23,6 +23,7 @@
     "@capacitor/filesystem": "^8.1.6",
     "@capacitor/share": "^8.0.3",
     "@fontsource-variable/archivo": "^5.3.1",
+    "qrcode.react": "^4.2.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "valibot": "^1.6.0"
@@ -37,7 +38,9 @@
     "@types/react-dom": "^19.2.0",
     "electron": "^45.8.2",
     "esbuild": "^0.28.2",
+    "jsqr": "^1.4.0",
     "miniflare": "^5.20261216.0",
+    "pngjs": "^7.0.0",
     "prettier": "3.10.3",
     "sharp": "^0.35.6",
     "typescript": "^5.9.3",

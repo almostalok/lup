@@ -1,3 +1,6 @@
+import { ShowQR, ScanButton } from './PairDevices'
+import { initial } from './model'
+import { same } from './merge'
 import { useState } from 'react'
 import { downloadPlanner } from './backup'
 import { type Cloud } from './cloud'
@@ -34,7 +37,7 @@ export function SyncPanel({
           <p>
             {c.user
               ? c.user
-              : 'Pair Windows and Android with your private code to share your personal planner. Offline edits sync when you reconnect.'}
+              : 'Connect your computer first, then scan its QR code on Android. Offline edits sync when you reconnect.'}
           </p>
           {c.user && <p>Disconnecting keeps this planner on this device.</p>}
         </div>
@@ -51,6 +54,13 @@ export function SyncPanel({
               }
             }}
           >
+            <ScanButton
+              cloud={c}
+              busy={busy || !saved}
+              wait={wait}
+              say={say}
+              hasData={!same(p, initial('', false))}
+            />
             <label>
               Pairing code
               <input
@@ -61,16 +71,14 @@ export function SyncPanel({
                 placeholder="Paste your private Luup code"
               />
             </label>
-            <p>
-              Use the same code on both devices. Anyone with it can access this planner. Pairing uploads
-              your personal planner if the cloud is empty.
-            </p>
+            <p>Keep your code private. Pairing uploads your personal planner if the cloud is empty.</p>
             <button className="primary" disabled={busy || !saved}>
               {busy ? 'Connecting…' : 'Pair device'}
             </button>
           </form>
         ) : (
           <div>
+            {!c.choice && <ShowQR cloud={c} disabled={busy || !saved} />}
             {c.choice ? (
               <>
                 <p>

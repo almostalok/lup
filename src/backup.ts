@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core'
 import * as v from 'valibot'
 import { accents, legacyAccents, isDate, type Planner } from './model'
 
@@ -59,7 +60,7 @@ export function parsePlanner(raw: string): Planner {
 }
 export async function downloadPlanner(p: Planner, date: string) {
   const fileName = 'luup-' + (p.demo ? 'sample-' : '') + date + '.json'
-  if ('Capacitor' in window && (await import('@capacitor/core')).Capacitor.isNativePlatform()) {
+  if (Capacitor.isNativePlatform()) {
     try {
       const { Filesystem, Directory, Encoding } = await import('@capacitor/filesystem')
       const { Share } = await import('@capacitor/share')

@@ -1,3 +1,4 @@
+import { createInvite } from './pairing'
 /// <reference types="vite/client" />
 import { useEffect, useRef, useState } from 'react'
 import { initial, type Planner } from './model'
@@ -16,7 +17,7 @@ function settings() {
     return null
   }
 }
-type Pair = NonNullable<ReturnType<typeof parse>>
+export type Pair = NonNullable<ReturnType<typeof parse>>
 async function request(pair: Pair, path: string, revision: number, planner?: Planner) {
   const res = await fetch('https://' + pair.host + '/' + path, {
     method: 'POST',
@@ -207,6 +208,10 @@ export function useCloud(p: Planner, disabled: boolean, replace: (next: Planner)
   }
   return {
     user: user?.host,
+    async invite() {
+      if (!user) throw Error()
+      return createInvite(user)
+    },
     pair,
     disconnect,
     status,

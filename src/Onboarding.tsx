@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core'
 import { useEffect, useRef, useState } from 'react'
 import {
   Activity,
@@ -302,19 +303,19 @@ export function Onboarding({
         ) : (
           'Saved on this device. Connect your other devices in Me.'
         )}
-        {step === 0 && ['http:', 'https:'].includes(location.protocol) && !('Capacitor' in window) && (
-          <Downloads />
-        )}
+        {step === 0 &&
+          ['http:', 'https:'].includes(location.protocol) &&
+          !Capacitor.isNativePlatform() && <Downloads />}
       </footer>
     </div>
   )
 }
 
 function Downloads() {
-  const base = 'https://github.com/almostalok/lup/releases/download/v0.6.0/'
+  const base = 'https://github.com/almostalok/lup/releases/download/v0.7.0/'
   return (
     <div role="group" className="downloads" aria-label="Download Luup">
-      <a href={base + 'Luup-Setup-0.6.0.exe'}>
+      <a href={base + 'Luup-Setup-0.7.0.exe'}>
         <svg viewBox="0 0 20 20" aria-hidden="true">
           <path
             fill="currentColor"
@@ -323,7 +324,7 @@ function Downloads() {
         </svg>
         Windows installer
       </a>
-      <a href={base + 'Luup-Android-0.6.0.apk'}>
+      <a href={base + 'Luup-Android-0.7.0.apk'}>
         <svg viewBox="0 0 20 20" aria-hidden="true">
           <rect
             x="5"

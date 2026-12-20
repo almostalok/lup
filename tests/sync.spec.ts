@@ -1,3 +1,5 @@
+import jsQR from 'jsqr'
+import { PNG } from 'pngjs'
 import { test, expect, type Page } from '@playwright/test'
 import { _electron as electron } from '@playwright/test'
 import { mkdtemp } from 'node:fs/promises'
@@ -34,11 +36,24 @@ test('Windows and Android share a versioned planner, reconcile offline changes a
       ).json()
     ).planner
   try {
-    const open = async (width: number) => {
+    const open = async (width: number, scan?: string) => {
       const native = width === 1300 && desktop
       const page = native
         ? await native.firstWindow()
         : await (await browser.newContext({ viewport: { width, height: 900 } })).newPage()
+      if (scan)
+        await page.addInitScript((value) => {
+          Object.assign(window, {
+            androidBridge: {},
+            Capacitor: {
+              PluginHeaders: [{ name: 'PairScanner', methods: [{ name: 'scan', rtype: 'promise' }] }],
+              nativePromise: async (plugin: string, method: string) => {
+                if (plugin !== 'PairScanner' || method !== 'scan') throw Error()
+                return { value }
+              },
+            },
+          })
+        }, scan)
       await page.route(host + '/**', async (route) => {
         const r = route.request()
         const response = await mf.dispatchFetch(r.url(), {
@@ -62,8 +77,11 @@ test('Windows and Android share a versioned planner, reconcile offline changes a
         await page.goto('https://localhost/index.html')
       } else if (!native) await page.goto(baseURL!)
       await click(page, 'Already using Luup? Sync a device')
-      await page.getByLabel('Pairing code').fill(host.slice(8) + ':' + key)
-      await click(page, 'Pair device')
+      if (scan) await click(page, 'Scan QR code')
+      else {
+        await page.getByLabel('Pairing code').fill(host.slice(8) + ':' + key)
+        await click(page, 'Pair device')
+      }
       await expect(page.locator('.sync-panel h3')).toHaveText('Synced', { timeout: 8000 })
       if (!native)
         expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(width)
@@ -74,7 +92,14 @@ test('Windows and Android share a versioned planner, reconcile offline changes a
     const book = (p: Page) => p.getByLabel('Current book')
     await name(pc).fill('Morgan')
     await expect.poll(async () => (await read())?.name).toBe('Morgan')
-    const phone = await open(360)
+    await click(pc, 'Show QR code')
+    const qr = PNG.sync.read(await pc.locator('.qr-panel svg').screenshot({ timeout: 7000 }))
+    const scanned = jsQR(new Uint8ClampedArray(qr.data), qr.width, qr.height)?.data
+    expect(scanned?.startsWith('luup:pair:v1:')).toBe(true)
+    expect(scanned?.includes(key)).toBe(false)
+    const phone = await open(360, scanned)
+    await expect(pc.getByRole('dialog')).toContainText('QR used or replaced', { timeout: 6000 })
+    await click(pc, 'Close')
     await expect(name(phone)).toHaveValue('Morgan')
     expect((await new AxeBuilder({ page: phone }).include('.sync-panel').analyze()).violations).toEqual(
       [],

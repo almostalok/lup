@@ -50,3 +50,24 @@ footer {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+.qr-panel {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+  min-width: 0;
+}
+.qr-panel svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+.qr-panel small {
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.qr-panel strong {
+  font-variant-numeric: tabular-nums;
+}
