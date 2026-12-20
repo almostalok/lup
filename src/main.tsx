@@ -1,7 +1,13 @@
 import { createRoot } from 'react-dom/client'
-import './style.css'
-import App from './App'
-import './glass.css'
-import './sync.css'
+import { Capacitor } from '@capacitor/core'
 
-createRoot(document.getElementById('root')!).render(<App />)
+const root = createRoot(document.getElementById('root')!)
+const planner =
+  location.protocol === 'luup:' ||
+  Capacitor.isNativePlatform() ||
+  new URLSearchParams(location.search).has('app')
+if (planner) {
+  void import('./PlannerEntry').then(({ default: App }) => root.render(<App />))
+} else {
+  void import('./landing/Landing').then(({ default: Landing }) => root.render(<Landing />))
+}

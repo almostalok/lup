@@ -75,7 +75,7 @@ test('Windows and Android share a versioned planner, reconcile offline changes a
           return route.fulfill({ path: path.join(dir, file.slice(1)) })
         })
         await page.goto('https://localhost/index.html')
-      } else if (!native) await page.goto(baseURL!)
+      } else if (!native) await page.goto(baseURL! + '?app')
       await click(page, 'Already using Luup? Sync a device')
       if (scan) await click(page, 'Scan QR code')
       else {

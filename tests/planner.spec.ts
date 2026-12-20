@@ -4,7 +4,7 @@ const click = (page: Page, name: string) => page.getByRole('button', { name, exa
 const check = (page: Page, name: string) => page.getByRole('checkbox', { name, exact: true })
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 11, 15, 13, 27))
-  await page.goto('./')
+  await page.goto('./?app')
   await page.getByRole('button', { name: 'Explore sample', exact: true }).click()
   await expect(page.locator('.hero')).toContainText('Good afternoon, Alex.')
 })
@@ -184,7 +184,7 @@ test('keyboard navigation uses one stop per rating and day grid', async ({ page 
 test('keeps changes in sync in a second tab', async ({ page, context }) => {
   const other = await context.newPage()
   await other.clock.setFixedTime(new Date(2026, 11, 15, 13, 27))
-  await other.goto('./')
+  await other.goto('./?app')
   await expect(check(other, 'Call the bank')).toBeVisible()
   await check(page, 'Call the bank').click()
   await expect(check(other, 'Call the bank')).toBeChecked()

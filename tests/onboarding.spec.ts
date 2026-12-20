@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright'
 const tap = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click()
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 11, 15, 13, 27))
-  await page.goto('./')
+  await page.goto('./?app')
   await expect(page.getByRole('heading', { name: 'Welcome to Luup.' })).toBeVisible()
 })
 test('personalizes a first day with live preview and preserves choices across steps', async ({
@@ -89,7 +89,7 @@ test('sample detour leaves personal setup untouched and can be reopened', async 
 })
 test('a second setup cannot replace a planner completed in another tab', async ({ page, context }) => {
   const second = await context.newPage()
-  await second.goto('./')
+  await second.goto('./?app')
   await second.getByLabel('First name (optional)').fill('Second')
   await page.getByLabel('First name (optional)').fill('First')
   await tap(page, 'Start with a blank day')
