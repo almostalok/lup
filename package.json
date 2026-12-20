@@ -13,7 +13,8 @@
     "test:windows": "node scripts/test-windows.mjs",
     "windows": "npm run build && node scripts/windows.mjs",
     "android": "npm run build && cap sync android",
-    "apk": "npm run android && cd android && gradlew.bat assembleDebug"
+    "apk": "npm run android && cd android && gradlew.bat assembleDebug",
+    "test:cloud": "node scripts/check-cloud.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.1",
