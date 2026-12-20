@@ -1,6 +1,6 @@
 {
   "name": "luup",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,20 +8,32 @@
     "build": "tsc --noEmit && vite build --base=./",
     "preview": "vite preview",
     "test": "playwright test",
-    "format": "prettier --write src tests playwright.config.ts"
+    "format": "prettier --write src tests playwright.config.ts",
+    "windows": "npm run build && node scripts/windows.mjs",
+    "android": "npm run build && cap sync android",
+    "apk": "npm run android && cd android && gradlew.bat assembleDebug"
   },
   "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/filesystem": "^8.1.6",
+    "@capacitor/share": "^8.0.3",
     "@fontsource-variable/archivo": "^5.3.1",
+    "@supabase/supabase-js": "^2.120.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "valibot": "^1.6.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@capacitor/cli": "^8.7.1",
+    "@electron/packager": "^20.3.1",
     "@playwright/test": "^1.56.1",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "electron": "^45.8.2",
     "prettier": "3.10.3",
+    "sharp": "^0.35.6",
     "typescript": "^5.9.3",
     "vite": "^7.2.0"
   }

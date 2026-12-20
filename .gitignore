@@ -5,3 +5,7 @@ test-results/
 .env*
 *.local
 .DS_Store
+
+build/
+*.keystore
+*.jks
