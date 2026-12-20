@@ -8,6 +8,8 @@ Luup is a planner for Windows, Android and the web for a daily schedule, three p
 
 **Start with a blank day** keeps your name and appearance and skips the remaining steps. **Explore sample** opens a separate example planner without saving the setup draft. Choose **Sample → Set up** to start again. After setup, Luup opens your personal planner directly.
 
+Today, Week, Year, Notes and Me share a single 3D scene. It pauses when you focus a field or open a dialog. Under **Appearance**, choose **Pause motion** for still artwork or **Solid** for opaque panels without artwork. The motion setting stays on this device.
+
 ![Today in Luup with sample plans and daily trackers](docs/Today.png)
 
 ## Install and sync
