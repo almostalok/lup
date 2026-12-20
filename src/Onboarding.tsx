@@ -302,7 +302,43 @@ export function Onboarding({
         ) : (
           'Saved on this device. Connect your other devices in Me.'
         )}
+        {step === 0 && ['http:', 'https:'].includes(location.protocol) && !('Capacitor' in window) && (
+          <Downloads />
+        )}
       </footer>
+    </div>
+  )
+}
+
+function Downloads() {
+  const base = 'https://github.com/almostalok/lup/releases/download/v0.6.0/'
+  return (
+    <div role="group" className="downloads" aria-label="Download Luup">
+      <a href={base + 'Luup-Setup-0.6.0.exe'}>
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M2 4l7-1v6H2zm8-1.2 8-1.2V9h-8zM2 10h7v7l-7-1zm8 0h8v8.4l-8-1.2z"
+          />
+        </svg>
+        Windows installer
+      </a>
+      <a href={base + 'Luup-Android-0.6.0.apk'}>
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <rect
+            x="5"
+            y="1.5"
+            width="10"
+            height="17"
+            rx="2"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            fill="none"
+          />
+          <path d="M8 15.5h4" stroke="currentColor" strokeWidth="1.6" />
+        </svg>
+        Android APK
+      </a>
     </div>
   )
 }
