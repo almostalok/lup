@@ -16,12 +16,14 @@ const stateDir = join(process.env.LOCALAPPDATA || homedir(), 'LuupSync')
 const stateFile = join(stateDir, 'deployment.json')
 const codeFile = join(stateDir, 'pairing-code.txt')
 const config = 'wrangler.local.json'
-if (process.argv.includes('--login')) {
+const deviceLogin = process.argv.includes('--device')
+if (deviceLogin || process.argv.includes('--login')) {
   const login = spawnSync(
     process.execPath,
     [
       'node_modules/wrangler/bin/wrangler.js',
       'login',
+      ...(deviceLogin ? ['--device', '--browser=false'] : []),
       '--scopes',
       'account:read',
       'user:read',
