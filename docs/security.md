@@ -11,6 +11,10 @@ Scope included the shipped planner, Electron shell, Android manifest and sharing
 | Dependencies and builds | npm audit reported no known advisories in the dependency tree at review time. The Android wrapper checks the Gradle distribution digest. The build workflow has read-only repository permissions and receives no Android signing key. |
 | Artifacts | Microsoft Defender reported no threats scanning the APK and Windows installer. SHA256SUMS.txt records both hashes. This does not guarantee the outcome of other scanners. |
 
+## QR pairing in 0.7.0
+
+A paired device creates a random one-use QR secret locally. The service receives a verifier and the pairing credential encrypted using AES-GCM for that invitation. Claiming the invitation consumes it in one conditional D1 operation. The service rejects expired invitations, overwritten invitations, and codes generated before rotation. A successful scan provides the same ongoing access as entering a manual code. Disconnecting locally does not revoke access on other devices.
+
 ## Remaining risks and validation
 
 The pairing code and local planner are accessible to the device user and to software with access to the app profile. Cloudflare holds readable planner data. This release provides neither end-to-end encryption nor per-device revocation. Use a private device and keep backup files private. Authenticated clients can replace the entire planner. High traffic can exhaust free-tier quotas. The app is designed for one personal planner per deployment.
