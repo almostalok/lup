@@ -2,9 +2,9 @@
 
 [Visit Luup](https://luup-web-e4da1c022b.alokisstudying.workers.dev/) · [Open the planner](https://luup-web-e4da1c022b.alokisstudying.workers.dev/?app)
 
-Luup is a planner for Windows, Android and the web for a daily schedule, three priorities, routines, notes and yearly goals. On first visit, choose your look, daily goals and habits, then add a priority or a timed task. The day preview updates as you go.
+Luup is a planner for Windows, Android and the web for a daily schedule, three priorities, routines, notes and yearly goals. On first visit, choose your look, daily goals and habits, then add a priority or a timed task. Each step has its own animated glass sculpture that takes on your chosen accent. Use the motion button to pause the scene. Existing users can choose **Me → Preview setup** to replay the three steps without changing their planner.
 
-![Luup setup with a personalized sunrise and a live preview](docs/Welcome.png)
+![Luup setup with an animated glass loop and live preview](docs/Welcome.png)
 
 **Start with a blank day** keeps your name and appearance and skips the remaining steps. **Explore sample** opens a separate example planner without saving the setup draft. Choose **Sample → Set up** to start again. After setup, Luup opens your personal planner directly.
 
@@ -20,7 +20,7 @@ See [Windows and Android setup](docs/devices.md) for installation, migration, cl
 
 ## Web experience
 
-The root page includes three interactive WebGL glass sculptures and a tour of the Today, Week and Year screens. The motion control respects reduced motion preferences. Browsers without WebGL use still renders of the same scenes. The planner at `?app` and both native apps load directly into the planner without loading the landing page artwork.
+The root page includes three interactive WebGL glass sculptures and a tour of the Today, Week and Year screens. The motion control respects reduced motion preferences. Browsers without WebGL use still renders of the same scenes. The planner at `?app` and both native apps load directly into the planner without opening the marketing page.
 
 ## Run locally
 

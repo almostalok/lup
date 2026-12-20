@@ -41,15 +41,21 @@ export function Onboarding({
   onFinish,
   onSample,
   onSync,
+  exitPreview,
 }: {
   today: string
   now: Date
   accent: string
   finish: Finish
-  onFinish: (draft: Planner, material: Finish) => void
-  onSample: () => void
-  onSync: () => void
-}) {
+} & (
+  | { exitPreview: () => void; onSync?: never; onSample?: never; onFinish?: never }
+  | {
+      exitPreview?: never
+      onFinish: (draft: Planner, material: Finish) => void
+      onSample: () => void
+      onSync: () => void
+    }
+)) {
   const [paused, pause] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [step, setStep] = useState(0)
   const [name, setName] = useState('')
@@ -68,6 +74,7 @@ export function Onboarding({
     window.scrollTo(0, 0)
   }, [step])
   function finishSetup() {
+    if (exitPreview) return exitPreview()
     const draft = initial(today, false)
     draft.name = name.trim()
     draft.accent = color
@@ -105,8 +112,8 @@ export function Onboarding({
         >
           <Play pause={!paused} />
         </button>
-        <button className="sample" onClick={onSample}>
-          Explore sample <ArrowRight size={15} />
+        <button className="sample" onClick={exitPreview ?? onSample}>
+          {exitPreview ? 'Exit preview' : 'Explore sample'} <ArrowRight size={15} />
         </button>
       </header>
       <main className="setup-stage">
@@ -316,11 +323,11 @@ export function Onboarding({
                 </button>
               )}
               <button className="primary" type="submit">
-                {step === 2 ? 'Open my planner' : 'Continue'}
+                {step === 2 ? (exitPreview ? 'Return to Me' : 'Open my planner') : 'Continue'}
                 <ArrowRight />
               </button>
             </div>
-            {step === 0 && (
+            {!exitPreview && step === 0 && (
               <button className="skip-day" type="button" onClick={finishSetup}>
                 Start with a blank day
               </button>
@@ -329,14 +336,17 @@ export function Onboarding({
         </div>
       </main>
       <footer className="setup-footer">
-        {step === 0 ? (
+        {exitPreview ? (
+          'Preview only. Your planner will stay unchanged.'
+        ) : step === 0 ? (
           <button type="button" onClick={onSync}>
             <span>Already using Luup?</span> Sync a device <ArrowRight size={15} />
           </button>
         ) : (
           'Your plan will be saved on this device.'
         )}
-        {step === 0 &&
+        {!exitPreview &&
+          step === 0 &&
           ['http:', 'https:'].includes(location.protocol) &&
           !Capacitor.isNativePlatform() && <Downloads />}
       </footer>

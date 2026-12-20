@@ -138,6 +138,19 @@ export default function App() {
       openDay(today)
     },
   }
+  if (dialog === 'preview-setup')
+    return (
+      <Onboarding
+        today={today}
+        now={now}
+        finish={finish}
+        accent={p.accent}
+        exitPreview={() => {
+          navigate('Me')
+          requestAnimationFrame(() => document.getElementById('preview-setup')?.focus())
+        }}
+      />
+    )
   if (settingUp)
     return (
       <Onboarding
@@ -286,7 +299,13 @@ export default function App() {
           {view === 'Year' && <Year ctx={ctx} year={year} setYear={setYear} />}
           {view === 'Notes' && <Notes key={noteQuery} {...ctx} initialQuery={noteQuery} />}
           {view === 'Me' && (
-            <Me {...ctx} cloud={cloud} setup={() => show('setup')} canSample={canSample} />
+            <Me
+              {...ctx}
+              previewSetup={() => show('preview-setup')}
+              cloud={cloud}
+              setup={() => show('setup')}
+              canSample={canSample}
+            />
           )}
         </main>
         <footer>

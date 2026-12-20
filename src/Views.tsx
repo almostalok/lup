@@ -207,11 +207,12 @@ export function Me({
   today,
   openDay,
   setup,
+  previewSetup,
   saved,
   switchPlanner,
   personalExists,
   canSample,
-}: Context & { cloud: Cloud; setup: () => void; canSample: boolean }) {
+}: Context & { cloud: Cloud; previewSetup: () => void; setup: () => void; canSample: boolean }) {
   const [pending, preview] = useState<Planner | null>(null)
   async function read(file: File) {
     try {
@@ -238,6 +239,11 @@ export function Me({
           Current book
           <input value={p.book} onChange={(e) => update({ book: e.target.value })} />
         </label>
+        {!p.demo && (
+          <button id="preview-setup" className="secondary" onClick={previewSetup}>
+            Preview setup
+          </button>
+        )}
       </section>
       <section>
         <Heading icon={Settings2} title="Daily goals" />
