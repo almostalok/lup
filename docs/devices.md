@@ -2,10 +2,12 @@
 
 Both apps bundle the same planner. Each keeps a local copy, so planning works without a network connection. You need your own Cloudflare Worker and D1 database to sync. Downloading an app alone does not activate sync.
 
-## Install these test builds
+## Install Luup
 
-- **Windows x64** — Extract the complete ZIP into a folder. Open Luup.exe inside it. Keep the files together. This portable build has no publisher signature.
-- **Android** — Transfer the APK to your phone and open it. This is a sideloaded test build signed with the build runner's temporary debug key. It is not a Play Store release. Export a backup before changing builds. A different signing key can require uninstalling the previous build, which clears its local data. Use a stable private release key before wider distribution.
+Download the installer or APK from [GitHub Releases](https://github.com/almostalok/lup/releases/latest). Check the SHA-256 digest against the release checksum file before installing.
+
+- **Windows x64** — Run the per-user installer and open Luup from Start. There is no Windows publisher signature.
+- **Android** — Export your data before upgrading from an old debug APK. The release signing certificate is different, so you may need to uninstall the previous build. Uninstalling erases local data. Keep Play Protect enabled. The release certificate SHA-256 fingerprint is 2FA426E68DD73DAC954EBD12B166C43987CB2729658C5EB0135667C28A71C47C.
 
 ## Connect your planner
 
@@ -39,6 +41,8 @@ D1 writes a revision and 512 KiB chunks in one transaction. The application acce
 
 Run `npm run test:cloud` from the setup computer. This checks anonymous access rejection, an authenticated planner read and a follow-up revision request. It reads the local pairing file and never prints planner contents or writes to D1. It does not test device-to-device updates.
 
+To publish the optional web version, build the frontend and run `node scripts/deploy.mjs --web` on the deployment computer. This registers the web origin with the Worker.
+
 ## Rebuild
 
-Use Node 24 and `npm ci`. Run `npm run windows` on Windows to produce build/Luup-win32-x64. Run `npm run test:windows` to launch the packaged executable in an isolated profile twice. For Android use JDK 21 and Android SDK 36. Run `npm run apk` on Windows, or run `npm run android` followed by `bash gradlew assembleDebug` from the android directory on Linux. The Android APK workflow verifies the APK signature. Run `npm run test:db` to check the Worker with Miniflare and local D1. The Playwright sync test uses isolated profiles. On Windows set LUUP_NATIVE=1 after packaging to use Luup.exe as the desktop client. Set LUUP_APK_ASSETS to the extracted APK assets/public directory to test the Android bundle in the phone-sized browser.
+Use Node 24 and `npm ci`. Run `npm run windows` on Windows to produce build/Luup-win32-x64. Run `npm run test:windows` to launch the packaged executable in an isolated profile twice. For Android use JDK 21 and Android SDK 36. Run `npm run apk` on Windows, or run `npm run android` followed by `bash gradlew assembleDebug` from the android directory on Linux. The release workflow produces an unsigned release APK and a Windows installer. The Windows installer uses Inno Setup 6. Android signing is local. Place a JDK 21 under build/signing/jdk-*/bin and Google apksig 8.13.0 at build/signing/apksig.jar. Run scripts/sign-android.ps1 with -Apk and -Output. Keep the signing key in %LOCALAPPDATA%\LuupSigning private and securely back it up with its password. The password file uses Windows user protection and is not portable. Losing access prevents future in-place upgrades. Run `npm run test:db` to check the Worker with Miniflare and local D1. The Playwright sync test uses isolated profiles. On Windows set LUUP_NATIVE=1 after packaging to use Luup.exe as the desktop client. Set LUUP_APK_ASSETS to the extracted APK assets/public directory to test the Android bundle in the phone-sized browser.

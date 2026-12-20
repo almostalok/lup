@@ -10,7 +10,9 @@ Luup is a planner for Windows, Android and the web for a daily schedule, three p
 
 ## Install and sync
 
-See [Windows and Android setup](docs/devices.md) for installation, migration, cloud configuration, offline behavior and builds. The test packages need a deployed Cloudflare Worker and D1 database before live sync works.
+[Windows installer](https://github.com/almostalok/lup/releases/download/v0.6.0/Luup-Setup-0.6.0.exe) · [Android APK](https://github.com/almostalok/lup/releases/download/v0.6.0/Luup-Android-0.6.0.apk) · [Security review](docs/security.md)
+
+See [Windows and Android setup](docs/devices.md) for installation, migration, cloud configuration, offline behavior and builds. Cloud sync needs a deployed Cloudflare Worker and D1 database.
 
 ## Run locally
 
