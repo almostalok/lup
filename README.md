@@ -1,5 +1,7 @@
 # Luup
 
+[Visit Luup](https://luup-web-e4da1c022b.alokisstudying.workers.dev/) · [Open the planner](https://luup-web-e4da1c022b.alokisstudying.workers.dev/?app)
+
 Luup is a planner for Windows, Android and the web for a daily schedule, three priorities, routines, notes and yearly goals. On first visit, choose your look, daily goals and habits, then add a priority or a timed task. The day preview updates as you go.
 
 ![Luup setup with a personalized sunrise and a live preview](docs/Welcome.png)
@@ -15,6 +17,10 @@ Luup is a planner for Windows, Android and the web for a daily schedule, three p
 In **Me → Device sync**, choose **Show QR code** on a connected computer, then **Scan QR code** on Android. The code works once and expires in two minutes.
 
 See [Windows and Android setup](docs/devices.md) for installation, migration, cloud configuration, offline behavior and builds. Cloud sync needs a deployed Cloudflare Worker and D1 database.
+
+## Web experience
+
+The root page includes three interactive WebGL glass sculptures and a tour of the Today, Week and Year screens. The motion control respects reduced motion preferences. Browsers without WebGL use still renders of the same scenes. The planner at `?app` and both native apps load directly into the planner without loading the landing page artwork.
 
 ## Run locally
 
