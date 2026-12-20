@@ -14,10 +14,17 @@ import {
   Sun,
 } from './icons'
 import { Appearance, type Finish } from './Appearance'
-import { Daybreak } from './Daybreak'
-import { clock, emptyDay, initial, item, label, uid, type Planner } from './model'
+import { Art, Play } from './landing/GlassArt'
+import { accents, clock, emptyDay, initial, item, label, uid, type Planner } from './model'
 import './onboarding.css'
 
+// Preserve the reflections in both the live canvas and the offline stills.
+const hues = [0, -48, -115, 145, -172]
+const titles = [
+  ['Welcome to', 'Luup'],
+  ['Set your', 'goals'],
+  ['Plan your', 'day'],
+]
 const steps = ['Your style', 'Daily goals', 'First day']
 const metrics = [
   { id: 'water', title: 'Water', unit: 'glasses', Icon: Droplet, max: 24, step: 1 },
@@ -43,6 +50,7 @@ export function Onboarding({
   onSample: () => void
   onSync: () => void
 }) {
+  const [paused, pause] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [step, setStep] = useState(0)
   const [name, setName] = useState('')
   const [color, setColor] = useState(accent)
@@ -77,20 +85,34 @@ export function Onboarding({
     <div
       className="app welcome"
       data-finish={surface}
-      style={{ '--accent': color } as React.CSSProperties}
+      data-paused={paused}
+      style={
+        {
+          '--accent': color,
+          '--hue': (hues[accents.indexOf(color)] ?? 0) + 'deg',
+        } as React.CSSProperties
+      }
     >
       <header className="setup-header row">
         <span aria-label="Luup" role="img">
           <Wordmark />
         </span>
+        <button
+          className="setup-motion"
+          aria-label={paused ? 'Enable motion' : 'Pause motion'}
+          title={paused ? 'Enable motion' : 'Pause motion'}
+          onClick={() => pause(!paused)}
+        >
+          <Play pause={!paused} />
+        </button>
         <button className="sample" onClick={onSample}>
           Explore sample <ArrowRight size={15} />
         </button>
       </header>
       <main className="setup-stage">
-        <section className="setup-frame">
+        <div className="setup-frame">
           <div className="day-preview" aria-hidden="true">
-            <Daybreak />
+            <Art index={step} paused={paused} />
             <div className="preview-copy">
               <div className="preview-date">
                 <Sun size={17} />
@@ -125,7 +147,7 @@ export function Onboarding({
                   {metrics.map(({ id, Icon, unit }) => (
                     <div key={id}>
                       <Icon size={19} />
-                      <strong>{targets[id]}</strong>
+                      <strong key={targets[id]}>{targets[id]}</strong>
                       <span>{unit}</span>
                     </div>
                   ))}
@@ -143,8 +165,15 @@ export function Onboarding({
           >
             <div className="setup-progress">
               <div className="row">
+                <span className="setup-kicker">
+                  <span aria-hidden="true">
+                    {[7, 14, 21, 12, 17, 10, 5].map((height, i) => (
+                      <i key={i} style={{ height, animationDelay: -i * 0.16 + 's' }} />
+                    ))}
+                  </span>
+                  {steps[step]}
+                </span>
                 <span>0{step + 1} / 03</span>
-                {steps[step]}
               </div>
               <div aria-hidden="true">
                 {steps.map((title, i) => (
@@ -152,14 +181,17 @@ export function Onboarding({
                 ))}
               </div>
             </div>
-            <div className="setup-body">
+            <div key={step} className="setup-body">
               <h1 ref={heading} tabIndex={-1}>
-                {['Welcome to Luup', 'Set your goals', 'Plan your day'][step]}
-                <span>.</span>
+                {titles[step][0]}{' '}
+                <em>
+                  {titles[step][1]}
+                  <span>.</span>
+                </em>
               </h1>
               {step === 0 && (
                 <>
-                  <p>Choose how your planner looks and what it calls you.</p>
+                  <p>Choose a name and a look for your planner.</p>
                   <label>
                     First name (optional)
                     <input
@@ -180,7 +212,7 @@ export function Onboarding({
               )}
               {step === 1 && (
                 <>
-                  <p>Set a target for each day. You can change these in Me.</p>
+                  <p>Pick daily targets. Adjust them anytime in Me.</p>
                   <div className="setup-targets">
                     {metrics.map(({ id, Icon, title, unit, max, step: delta }) => {
                       const value = targets[id]
@@ -247,7 +279,7 @@ export function Onboarding({
               )}
               {step === 2 && (
                 <>
-                  <p>Add a priority and a task for today, or leave them blank.</p>
+                  <p>Add a priority and a task, or leave them blank.</p>
                   <label>
                     First priority
                     <input
@@ -294,15 +326,15 @@ export function Onboarding({
               </button>
             )}
           </form>
-        </section>
+        </div>
       </main>
       <footer className="setup-footer">
         {step === 0 ? (
           <button type="button" onClick={onSync}>
-            Already using Luup? Sync a device <ArrowRight size={15} />
+            <span>Already using Luup?</span> Sync a device <ArrowRight size={15} />
           </button>
         ) : (
-          'Saved on this device. Connect your other devices in Me.'
+          'Your plan will be saved on this device.'
         )}
         {step === 0 &&
           ['http:', 'https:'].includes(location.protocol) &&
