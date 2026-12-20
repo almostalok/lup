@@ -4,6 +4,6 @@ const config: CapacitorConfig = {
   appName: 'Luup',
   webDir: 'dist',
   backgroundColor: '#111210',
-  android: { allowMixedContent: false }
+  android: { allowMixedContent: false },
 }
 export default config

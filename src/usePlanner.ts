@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { initial, key, type Planner } from './model'
 import { parsePlanner } from './backup'
 
@@ -71,6 +71,18 @@ export function usePlanner(today: string) {
     )
     return () => clearTimeout(timer)
   }, [message, previous])
+  const receive = useCallback(
+    (next: Planner) => {
+      if (!slot || next.demo || last.current !== localStorage.getItem(slot))
+        throw new Error('Local planner changed')
+      const raw = JSON.stringify(next)
+      localStorage.setItem(slot, raw)
+      last.current = raw
+      remember(null)
+      setWorkspace((w) => ({ ...w, p: next }))
+    },
+    [slot],
+  )
   function update(patch: Partial<Planner>) {
     remember(null)
     setWorkspace((w) => ({ ...w, p: { ...w.p, ...patch } }))
@@ -109,6 +121,7 @@ export function usePlanner(today: string) {
   return {
     p,
     personalExists,
+    receive,
     canSample: slot === personal,
     update,
     commit,

@@ -57,10 +57,27 @@ export function parsePlanner(raw: string): Planner {
   if (new Set(ids).size !== ids.length) throw new Error('Duplicate entry identifier')
   return p
 }
-export function downloadPlanner(p: Planner, date: string) {
+export async function downloadPlanner(p: Planner, date: string) {
+  const fileName = 'luup-' + (p.demo ? 'sample-' : '') + date + '.json'
+  if ('Capacitor' in window && (await import('@capacitor/core')).Capacitor.isNativePlatform()) {
+    try {
+      const { Filesystem, Directory, Encoding } = await import('@capacitor/filesystem')
+      const { Share } = await import('@capacitor/share')
+      const file = await Filesystem.writeFile({
+        directory: Directory.Cache,
+        path: fileName,
+        data: JSON.stringify(p),
+        encoding: Encoding.UTF8,
+      })
+      await Share.share({ files: [file.uri], dialogTitle: 'Save a Luup backup' })
+    } catch {
+      window.alert('Backup was not shared. Try exporting again.')
+    }
+    return
+  }
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([JSON.stringify(p)], { type: 'application/json' }))
-  a.download = 'luup-' + (p.demo ? 'sample-' : '') + date + '.json'
+  a.download = fileName
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }

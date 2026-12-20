@@ -1,1 +1,8 @@
-{"name":"luup","productName":"Luup","description":"Luup personal planner","version":"0.4.0","main":"main.cjs","private":true}
+{
+  "name": "luup",
+  "productName": "Luup",
+  "description": "Luup personal planner",
+  "version": "0.4.0",
+  "main": "main.cjs",
+  "private": true
+}

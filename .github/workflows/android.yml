@@ -25,12 +25,17 @@ jobs:
           distribution: temurin
           java-version: '21'
       - run: npm ci
+      - run: npm run test:db
       - run: npm run android
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
       - run: bash gradlew assembleDebug --no-daemon
         working-directory: android
+      - name: Verify Android signature
+        run: |
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$signer" verify --verbose android/app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: Luup-Android

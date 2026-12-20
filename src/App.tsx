@@ -1,3 +1,4 @@
+import { useCloud } from './cloud'
 import { useEffect, useState, useCallback } from 'react'
 import { CalendarDays, FileText, Palette, Sun, Target, User, Wordmark, Find, ArrowRight } from './icons'
 import { Year } from './Year'
@@ -54,6 +55,7 @@ export default function App() {
   const {
     p,
     personalExists,
+    receive,
     canSample,
     update,
     commit,
@@ -64,6 +66,7 @@ export default function App() {
     undo,
     error,
   } = usePlanner(today)
+  const cloud = useCloud(p, error, receive)
   const [view, setView] = useState('Today')
   const [year, setYear] = useState(now.getFullYear() + 1)
   const [dialog, show] = useState(() => (p.demo && !personalExists && showWelcome() ? 'setup' : ''))
@@ -142,6 +145,12 @@ export default function App() {
         now={now}
         finish={finish}
         accent={p.accent}
+        onSync={() => {
+          if (switchPlanner(false)) {
+            navigate('Me')
+            requestAnimationFrame(() => document.querySelector('.sync-panel')?.scrollIntoView())
+          }
+        }}
         onSample={() => {
           try {
             localStorage.setItem(welcomeKey, 'sample')
@@ -276,10 +285,20 @@ export default function App() {
           {view === 'Week' && <Week {...ctx} />}
           {view === 'Year' && <Year ctx={ctx} year={year} setYear={setYear} />}
           {view === 'Notes' && <Notes key={noteQuery} {...ctx} initialQuery={noteQuery} />}
-          {view === 'Me' && <Me {...ctx} setup={() => show('setup')} canSample={canSample} />}
+          {view === 'Me' && (
+            <Me {...ctx} cloud={cloud} setup={() => show('setup')} canSample={canSample} />
+          )}
         </main>
         <footer>
-          <span>{error ? 'Unsaved changes' : p.demo ? 'Sample planner' : 'Stored in this browser'}</span>
+          <span>
+            {error
+              ? 'Unsaved changes'
+              : p.demo
+                ? 'Sample planner'
+                : cloud.user
+                  ? cloud.status
+                  : 'Saved on device'}
+          </span>
           {p.demo ? (
             <button disabled={error} onClick={() => show('setup')}>
               {personalExists ? 'Back to my planner' : 'Start my planner'} <ArrowRight size={15} />
@@ -294,8 +313,8 @@ export default function App() {
       {dialog === 'setup' && personalExists && (
         <Modal title="Return to your planner" close={() => show('')}>
           <p>
-            Sample entries and edits stay in this example. Your personal planner saves separately in this
-            browser.
+            Sample entries and edits stay in this example. Your personal planner saves separately on this
+            device.
           </p>
           <button className="primary" onClick={() => ctx.switchPlanner(false)}>
             Open my planner <ArrowRight />

@@ -3,34 +3,48 @@ const { pathToFileURL } = require('node:url')
 const path = require('node:path')
 const fs = require('node:fs')
 const root = path.join(__dirname, 'dist')
-const policy = "default-src 'self'; connect-src 'self' https://*.supabase.co; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
-protocol.registerSchemesAsPrivileged([{scheme:'luup', privileges:{standard:true, secure:true, supportFetchAPI:true}}])
+const policy =
+  "default-src 'self'; connect-src 'self' https://*.supabase.co; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+protocol.registerSchemesAsPrivileged([
+  { scheme: 'luup', privileges: { standard: true, secure: true, supportFetchAPI: true } },
+])
 if (!app.requestSingleInstanceLock()) app.quit()
 else {
   app.whenReady().then(() => {
     app.setAppUserModelId('app.luup.planner')
-    protocol.handle('luup', async request => {
+    protocol.handle('luup', async (request) => {
       const u = new URL(request.url)
-      if (u.host !== 'app' || !/^\/(assets\/)?[a-zA-Z0-9_.-]+$/.test(u.pathname)) return new Response(null,{status:404})
-      const file = path.resolve(root, '.'+u.pathname)
-      if (!file.startsWith(root+path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return new Response(null,{status:404})
+      if (u.host !== 'app' || !/^\/(assets\/)?[a-zA-Z0-9_.-]+$/.test(u.pathname))
+        return new Response(null, { status: 404 })
+      const file = path.resolve(root, '.' + u.pathname)
+      if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile())
+        return new Response(null, { status: 404 })
       const response = await net.fetch(pathToFileURL(file).href)
       const headers = new Headers(response.headers)
-      headers.set('Content-Security-Policy',policy)
-      return new Response(response.body,{headers,status:response.status})
+      headers.set('Content-Security-Policy', policy)
+      return new Response(response.body, { headers, status: response.status })
     })
-    session.defaultSession.setPermissionRequestHandler((_web,_permission,cb)=>cb(false))
-    session.defaultSession.setPermissionCheckHandler(()=>false)
+    session.defaultSession.setPermissionRequestHandler((_web, _permission, cb) => cb(false))
+    session.defaultSession.setPermissionCheckHandler(() => false)
     const win = new BrowserWindow({
-      width:1400, height:960, minWidth:360, minHeight:520, backgroundColor:'#111210',
-      autoHideMenuBar:true, show:false, webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false}
+      width: 1400,
+      height: 960,
+      minWidth: 360,
+      minHeight: 520,
+      backgroundColor: '#111210',
+      autoHideMenuBar: true,
+      show: false,
+      webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false },
     })
     win.removeMenu()
-    win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
-    win.webContents.on('will-navigate',e=>e.preventDefault())
-    app.on('second-instance',()=>{ if(win.isMinimized()) win.restore(); win.focus() })
-    win.once('ready-to-show',()=>win.show())
+    win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+    win.webContents.on('will-navigate', (e) => e.preventDefault())
+    app.on('second-instance', () => {
+      if (win.isMinimized()) win.restore()
+      win.focus()
+    })
+    win.once('ready-to-show', () => win.show())
     win.loadURL('luup://app/index.html')
   })
-  app.on('window-all-closed',()=>app.quit())
+  app.on('window-all-closed', () => app.quit())
 }

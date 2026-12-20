@@ -72,3 +72,5 @@ export function Wordmark() {
     </svg>
   )
 }
+
+export const Devices = mark('M9 15H2V3h15v3M5 18h4M7 15v3M12 8h6v10h-6zM15 16h.1')

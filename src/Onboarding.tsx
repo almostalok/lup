@@ -31,6 +31,7 @@ export function Onboarding({
   finish,
   onFinish,
   onSample,
+  onSync,
 }: {
   today: string
   now: Date
@@ -38,6 +39,7 @@ export function Onboarding({
   finish: Finish
   onFinish: (draft: Planner, material: Finish) => void
   onSample: () => void
+  onSync: () => void
 }) {
   const [step, setStep] = useState(0)
   const [name, setName] = useState('')
@@ -293,7 +295,13 @@ export function Onboarding({
         </section>
       </main>
       <footer className="setup-footer">
-        Your planner stays in this browser. You can export a backup in Me.
+        {step === 0 ? (
+          <button type="button" onClick={onSync}>
+            Already using Luup? Sync a device <ArrowRight size={15} />
+          </button>
+        ) : (
+          'Saved on this device. Connect your other devices in Me.'
+        )}
       </footer>
     </div>
   )

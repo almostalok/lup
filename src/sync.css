@@ -1,0 +1,52 @@
+.profile .sync-panel {
+  grid-column: 1/-1;
+  gap: 18px;
+}
+.sync-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.sync-grid > div,
+.sync-grid form,
+.sync-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.sync-grid h3 {
+  font-size: clamp(22px, 3vw, 34px);
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  margin: 0;
+}
+.sync-grid p,
+.sync-panel p {
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.sync-copy {
+  padding-block: 15px;
+  border-block-start: 1px solid var(--rule);
+}
+.sync-copy .actions {
+  flex-wrap: wrap;
+}
+.sync-panel button {
+  min-height: 42px;
+}
+@media (max-width: 650px) {
+  .sync-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+body {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+footer {
+  flex-wrap: wrap;
+  gap: 8px;
+}

@@ -1,3 +1,5 @@
+import { SyncPanel } from './SyncPanel'
+import type { Cloud } from './cloud'
 import { useState } from 'react'
 import {
   BookOpen,
@@ -197,6 +199,7 @@ export function Notes({ p, update, openDay, commit, initialQuery }: Context & { 
   )
 }
 export function Me({
+  cloud,
   p,
   update,
   commit,
@@ -208,7 +211,7 @@ export function Me({
   switchPlanner,
   personalExists,
   canSample,
-}: Context & { setup: () => void; canSample: boolean }) {
+}: Context & { cloud: Cloud; setup: () => void; canSample: boolean }) {
   const [pending, preview] = useState<Planner | null>(null)
   async function read(file: File) {
     try {
@@ -245,6 +248,7 @@ export function Me({
               type="number"
               min={1}
               max={name === 'water' ? 24 : 1440}
+              key={p.targets[name]}
               defaultValue={p.targets[name]}
               onBlur={(e) => {
                 const n = e.target.valueAsNumber
@@ -261,8 +265,8 @@ export function Me({
       <section>
         <Heading icon={Download} title="Your data" />
         <p>
-          Entries stay in this browser. Export a copy before clearing site data, changing addresses or
-          switching devices.
+          Export a private copy before clearing app data. Restoring a backup also updates your connected
+          devices.
         </p>
         <button className="primary" onClick={() => downloadPlanner(p, today)}>
           Export backup
@@ -295,6 +299,7 @@ export function Me({
           )
         )}
       </section>
+      {!p.demo && <SyncPanel p={p} saved={saved} cloud={cloud} today={today} />}
       {pending && (
         <Modal title="Restore backup?" close={() => preview(null)}>
           <p>

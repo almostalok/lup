@@ -9,6 +9,8 @@
     "preview": "vite preview",
     "test": "playwright test",
     "format": "prettier --write src tests playwright.config.ts",
+    "test:db": "node scripts/test-db.mjs",
+    "test:windows": "node scripts/test-windows.mjs",
     "windows": "npm run build && node scripts/windows.mjs",
     "android": "npm run build && cap sync android",
     "apk": "npm run android && cd android && gradlew.bat assembleDebug"
@@ -27,6 +29,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@capacitor/cli": "^8.7.1",
+    "@electric-sql/pglite": "^0.6.3",
     "@electron/packager": "^20.3.1",
     "@playwright/test": "^1.56.1",
     "@types/react": "^19.2.0",
