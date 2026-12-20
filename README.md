@@ -1,6 +1,6 @@
 # Luup
 
-Luup is a browser-based planner for a daily schedule, three priorities, routines, notes and yearly goals. On first visit, choose your look, daily goals and habits, then add a priority or a timed task. The day preview updates as you go.
+Luup is a planner for Windows, Android and the web for a daily schedule, three priorities, routines, notes and yearly goals. On first visit, choose your look, daily goals and habits, then add a priority or a timed task. The day preview updates as you go.
 
 ![Luup setup with a personalized sunrise and a live preview](docs/Welcome.png)
 
@@ -8,9 +8,13 @@ Luup is a browser-based planner for a daily schedule, three priorities, routines
 
 ![Today in Luup with sample plans and daily trackers](docs/Today.png)
 
+## Install and sync
+
+See [Windows and Android setup](docs/devices.md) for installation, migration, cloud configuration, offline behavior and builds. The test packages need a Supabase project before live sync works.
+
 ## Run locally
 
-Use Node.js 22.12+ and npm.
+Use Node.js 24 and npm.
 
 ```sh
 git clone https://github.com/almostalok/lup.git
@@ -48,7 +52,7 @@ Type one entry per line in **Clear your head**. Select **Sort it** or press Ctrl
 
 ## Data and privacy
 
-Entries stay in local storage for the current browser profile and site origin. Clearing site data removes them. Changing the protocol, hostname or port opens different storage. There is no account or cloud sync. Avoid simultaneous edits to the same planner.
+Luup saves on this device. Signing into a configured server syncs the personal planner with the same account on other devices. The sample stays local. Cloud sync is optional. Clearing local app data removes any edits that have not yet uploaded.
 
 Choose **Me → Export backup** for a JSON file. The file contains readable personal data. Store it privately. To migrate to a new device or domain, first open your personal planner there, then choose **Me → Restore a backup**. Review the summary and export the existing version before confirming replacement.
 
