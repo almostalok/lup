@@ -1,0 +1,743 @@
+/* The sculpture stays inside the lead card. The working surface never moves. */
+.planner {
+  padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+}
+.planner[data-finish='glass'] {
+  --glow: color-mix(in srgb, var(--accent) 25%, transparent);
+  --edge-light: color-mix(in srgb, var(--accent) 14%, transparent);
+  --muted: #c5bfbc;
+  background: #090909;
+}
+.planner[data-finish='glass']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.planner[data-finish='glass']::before {
+  background:
+    radial-gradient(ellipse 51% 560px at 15% 12%, var(--glow), transparent 87%),
+    radial-gradient(ellipse 45% 640px at 98% 70%, var(--edge-light), transparent 90%);
+}
+.planner[data-finish='glass']::after {
+  background: url('./landing/grain.png');
+  opacity: 0.028;
+}
+.planner[data-finish='glass'] :is(section, nav) {
+  background: linear-gradient(140deg, #ffffff08, transparent 53%), #1b191990;
+  box-shadow:
+    inset 0 1px #fff1,
+    inset 0 -1px #ffffff06,
+    inset 0 0 22px #ffffff05,
+    0 9px 26px #0003;
+  border-color: #ffffff1e;
+}
+.planner[data-finish='glass'] section {
+  isolation: isolate;
+}
+.planner[data-finish='glass'] section:before {
+  --rim: linear-gradient(133deg, #ffffff66, #ffffff08 25%, transparent 53%, #ffffff30 99%);
+  background: var(--rim);
+}
+.planner[data-finish='glass'] :is(.hero, .word, .week-heading, .note-head, .identity) {
+  background: radial-gradient(ellipse at 88% 30%, var(--edge-light), transparent 65%), #19151594;
+}
+.planner[data-finish='glass'] :is(.hero, .word, .week-heading, .note-head, .identity):after {
+  background: linear-gradient(136deg, #ffffff08, transparent 48%, #10090842);
+}
+.planner[data-finish='glass'] :is(.this-day, .check:focus-visible) {
+  border-color: var(--accent);
+}
+.planner[data-finish='glass'] .heading {
+  gap: 10px;
+}
+.planner[data-finish='glass'] .heading > span {
+  background: var(--edge-light);
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  border: 1px solid var(--tint);
+  box-shadow: inset 0 1px 2px #ffffff12;
+  color: var(--accent);
+}
+.planner[data-finish='glass'] .heading > span svg {
+  width: 16px;
+  height: 16px;
+}
+.planner[data-finish='glass'] .heading h2 {
+  font-weight: 570;
+  letter-spacing: -0.028em;
+}
+.planner[data-finish='glass'] :is(.heading .meta, .date-controls button, .week-link small) {
+  font-variant-numeric: tabular-nums;
+}
+.planner[data-finish='glass'] .sample {
+  padding: 9px 12px;
+}
+.planner[data-finish='glass'] .tools {
+  gap: 10px;
+}
+.planner[data-finish='glass'] .tools time {
+  order: -1;
+  font:
+    580 15px Archivo,
+    Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+.planner[data-finish='glass'] .tools .round {
+  background: #ffffff09;
+  box-shadow: inset 0 1px #ffffff13;
+  border-color: #ffffff29;
+}
+.planner[data-finish='glass'] .tools .round:hover {
+  background: #ffffff19;
+}
+.planner[data-finish='glass'] .tools .planner-motion {
+  color: var(--muted);
+}
+.planner[data-finish='glass'] .motion-setting {
+  min-height: 42px;
+}
+.planner[data-finish='glass'] .dialog-content > div:first-child h3 {
+  font-size: 23px;
+  font-weight: 550;
+  letter-spacing: -0.05em;
+}
+.planner[data-finish='glass'] dialog {
+  border-radius: 26px;
+  box-shadow:
+    0 24px 88px #0008,
+    inset 0 1px #fff2;
+}
+.planner[data-finish='glass'] dialog::backdrop {
+  background: #050405b5;
+  backdrop-filter: blur(12px);
+}
+
+.planner[data-finish='glass'] .dialog-content > button.primary {
+  min-height: 44px;
+}
+.planner[data-finish='glass'] :is(input, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.planner[data-finish='glass'] .scene-slot {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+  border-radius: inherit;
+}
+.scene,
+.scene .art-stage {
+  position: absolute;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.scene {
+  width: min(50%, 300px);
+  top: 38%;
+  right: 2%;
+  transform: translateY(-50%);
+  filter: hue-rotate(var(--hue));
+}
+.scene .art-stage {
+  inset: 0;
+}
+.scene .space:before {
+  background: radial-gradient(ellipse closest-side, #f14f1452, transparent);
+}
+.scene[data-still='true'] * {
+  animation-play-state: paused;
+}
+.planner[data-finish='glass'] .hero .scene {
+  top: 35%;
+  right: 4%;
+  width: min(43%, 205px);
+}
+.planner[data-finish='glass'] .hero .scene-slot {
+  mask-image: linear-gradient(to bottom, black 48%, transparent 80%);
+}
+.planner[data-finish='glass'] .hero .big-date,
+.planner[data-finish='glass'] .week-title {
+  text-transform: none;
+  font-stretch: 99%;
+  font-weight: 520;
+  letter-spacing: -0.066em;
+  line-height: 1.02;
+}
+.planner[data-finish='glass'] .big-date {
+  font-size: clamp(49px, 15cqi, 88px);
+  gap: 0.11em;
+}
+.planner[data-finish='glass'] .big-date span,
+.planner[data-finish='glass'] .week-title em,
+.planner[data-finish='glass'] .word .word-input,
+.planner[data-finish='glass'] .profile-name,
+.planner[data-finish='glass'] .note-head h2 {
+  font-family: Newsreader, Georgia, serif;
+  font-style: italic;
+  font-variation-settings: 'opsz' 66;
+  font-weight: 400;
+  letter-spacing: -0.06em;
+  text-transform: none;
+}
+.planner[data-finish='glass'] .big-date span {
+  line-height: 1;
+  font-size: 1.12em;
+  padding-top: 0.11em;
+}
+.planner[data-finish='glass'] .hero .ring {
+  position: absolute;
+  right: var(--pad);
+  bottom: 55px;
+  margin: 0;
+  width: clamp(61px, 17cqi, 86px);
+  padding: 5px;
+  border-radius: 50%;
+  background: #140f0cd9;
+  backdrop-filter: blur(15px);
+  border: 1px solid #ffffff38;
+  box-shadow:
+    0 6px 24px #0004,
+    inset 0 1px #fff2;
+}
+.planner[data-finish='glass'] .hero .ring strong {
+  font-size: clamp(16px, 4.6cqi, 24px);
+}
+.planner[data-finish='glass'] .hero .ring small {
+  font-size: clamp(9px, 2.1cqi, 11px);
+  margin-top: 1px;
+}
+.planner[data-finish='glass'] .hero .greeting {
+  padding-right: calc(clamp(61px, 17cqi, 86px) + 8px);
+}
+.planner[data-finish='glass'] .greeting h3 {
+  font-size: clamp(18px, 4.9cqi, 26px);
+  font-weight: 535;
+  letter-spacing: -0.045em;
+  line-height: 1.13;
+  text-shadow: 0 1px 8px #0a0909;
+}
+.planner[data-finish='glass'] .hero .greeting p {
+  color: #e0dad6;
+  font-weight: 430;
+  font-size: 14px;
+}
+.planner[data-finish='glass'] .hero small {
+  color: #e2ddd9;
+}
+.planner[data-finish='glass'] .date-controls button:nth-child(4) {
+  background: #141313de;
+  padding: 7px 10px;
+  border-radius: 30px;
+  border: 1px solid #ffffff4d;
+}
+.planner[data-finish='glass'] .week-heading .scene {
+  right: 19%;
+  width: clamp(142px, 13vw, 198px);
+  top: 49%;
+}
+.planner[data-finish='glass'] .week-heading {
+  gap: 14px;
+}
+.planner[data-finish='glass'] .week-title {
+  font-size: clamp(41px, 4.45vw, 72px);
+}
+.planner[data-finish='glass'] .week-title em {
+  font-size: 1.1em;
+  color: var(--accent);
+}
+.planner[data-finish='glass'] .week-heading .actions {
+  gap: 10px;
+}
+.planner[data-finish='glass'] .week-heading .round {
+  width: 42px;
+  height: 42px;
+}
+.planner[data-finish='glass'] .word .scene {
+  width: 42%;
+  right: 3%;
+  top: 44%;
+}
+.planner[data-finish='glass'] .word .scene-slot {
+  mask-image: linear-gradient(black 56%, transparent 90%);
+}
+.planner[data-finish='glass'] .word .word-input {
+  font-size: clamp(56px, 6.4vw, 104px);
+  font-stretch: normal;
+  text-overflow: ellipsis;
+  width: 58%;
+  line-height: 1.16;
+  color: var(--ink);
+  padding: 0 0.05em;
+}
+.planner[data-finish='glass'] .word input:not(.word-input) {
+  width: 60%;
+  font-size: 16px;
+  text-overflow: ellipsis;
+}
+.planner[data-finish='glass'] .word input:focus {
+  width: 100%;
+  background: #191716f5;
+  box-shadow: 0 0 0 5px #191716;
+  border-radius: 8px;
+}
+.planner[data-finish='glass'] .word .meta button {
+  border-radius: 50%;
+  background: #161414d9;
+}
+.planner[data-finish='glass'] .word .actions {
+  margin-top: auto;
+}
+.planner[data-finish='glass'] .word .actions p {
+  color: #dad4d0;
+}
+.planner[data-finish='glass'] .note-head .scene {
+  top: 49%;
+  right: 5%;
+  width: clamp(185px, 16vw, 246px);
+}
+.planner[data-finish='glass'] .note-head .heading > span {
+  display: none;
+}
+.planner[data-finish='glass'] .note-head .heading h2 {
+  font-size: clamp(46px, 4vw, 68px);
+  font-weight: 410;
+  line-height: 1.06;
+  letter-spacing: -0.05em;
+}
+.planner[data-finish='glass'] .note-head .meta {
+  margin: 0 0 4px 6px;
+}
+.planner[data-finish='glass'] .note-head .row {
+  width: min(63%, 700px);
+  justify-content: flex-start;
+}
+.planner[data-finish='glass'] .note-head .primary {
+  min-height: 44px;
+  flex: none;
+}
+.planner[data-finish='glass'] .note-head input {
+  background: #151312bc;
+}
+.planner[data-finish='glass'] .identity .scene {
+  top: 67px;
+  width: min(46%, 156px);
+  right: 0;
+}
+.planner[data-finish='glass'] .identity .scene-slot {
+  mask-image: linear-gradient(black 24%, transparent 47%);
+}
+.profile-name {
+  display: none;
+}
+.planner[data-finish='glass'] .profile-name {
+  display: block;
+  font-size: clamp(38px, 3.4vw, 56px);
+  width: 62%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+.profile-name span {
+  color: var(--accent);
+}
+.planner[data-finish='glass'] .identity {
+  gap: 13px;
+}
+.planner[data-finish='glass'] .identity input {
+  background: #151312cc;
+}
+.planner[data-finish='glass'] .this-day .week-link b {
+  color: var(--accent);
+}
+.planner[data-finish='glass'] .week-link b {
+  font-weight: 560;
+  letter-spacing: -0.035em;
+}
+.planner[data-finish='glass'] :is(.week-task, .task, .checkrow, .entries button) {
+  border-color: #ffffff17;
+}
+.planner[data-finish='glass'] .sync-panel h3 {
+  font-weight: 530;
+  letter-spacing: -0.048em;
+}
+.planner[data-finish='glass'] .wheel .shape {
+  filter: drop-shadow(0 0 11px var(--tint));
+}
+.planner[data-finish='glass'] .wheel text {
+  font-size: 14px;
+}
+.planner[data-finish='glass'] .year-dots button {
+  border-radius: 5px;
+}
+.planner[data-finish='glass'] .year-dots button:focus-visible {
+  outline-color: var(--ink);
+}
+.planner[data-finish='glass'] .quick input,
+.planner[data-finish='glass'] .capture textarea {
+  background: #0d0c0c6b;
+}
+.planner[data-finish='glass'] .notes textarea {
+  background: #0e0e0e80;
+  font-size: 16px;
+  line-height: 1.65;
+}
+@media (max-width: 1160px) {
+  .planner[data-finish='glass'] .tools {
+    gap: 6px;
+  }
+  .planner[data-finish='glass'] .sample {
+    padding: 7px;
+  }
+  .planner[data-finish='glass'] .tools time {
+    font-size: 14px;
+    margin: 0;
+  }
+}
+@media (min-width: 781px) and (max-width: 1000px), (max-width: 460px) {
+  .planner[data-finish='glass'] .tools .planner-motion {
+    display: none;
+  }
+}
+@media (max-width: 780px) {
+  .planner[data-finish='glass'] .hero .ring {
+    bottom: 51px;
+  }
+  .planner[data-finish='glass'] .word .word-input {
+    font-size: clamp(44px, 13vw, 74px);
+  }
+  .planner[data-finish='glass'] .word .scene {
+    width: min(42%, 220px);
+  }
+  .planner[data-finish='glass'] .word .actions p {
+    max-width: 200px;
+  }
+  .planner[data-finish='glass'] .word .actions {
+    gap: 10px;
+  }
+  .planner[data-finish='glass'] .week-heading .scene {
+    width: clamp(164px, 34vw, 235px);
+    right: 3%;
+  }
+  .planner[data-finish='glass'] .week-heading > .row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .planner[data-finish='glass'] .week-heading .heading,
+  .planner[data-finish='glass'] .week-heading .row {
+    width: 63%;
+  }
+  .planner[data-finish='glass'] .week-title {
+    font-size: clamp(26px, 5.6vw, 40px);
+  }
+  .planner[data-finish='glass'] .week-heading .round {
+    background: #171514a8;
+  }
+  .planner[data-finish='glass'] .note-head .scene {
+    top: 36px;
+    right: 3%;
+    width: 142px;
+  }
+  .planner[data-finish='glass'] .note-head .scene-slot {
+    mask-image: linear-gradient(black 44%, transparent 73%);
+  }
+  .planner[data-finish='glass'] .note-head .row {
+    width: 100%;
+  }
+  .planner[data-finish='glass'] .note-head input {
+    max-width: none;
+    text-overflow: ellipsis;
+  }
+  .planner[data-finish='glass'] .note-head .heading h2 {
+    font-size: 43px;
+  }
+  .planner[data-finish='glass'] .identity .scene {
+    width: min(46%, 155px);
+    top: 64px;
+  }
+  .planner[data-finish='glass'] .identity .scene-slot {
+    mask-image: linear-gradient(black 22%, transparent 39%);
+  }
+  .planner[data-finish='glass'] .heading button,
+  .planner[data-finish='glass'] .date-controls button {
+    min-width: 34px;
+    min-height: 34px;
+  }
+  .planner[data-finish='glass'] .week-task,
+  .planner[data-finish='glass'] .week-link,
+  .planner[data-finish='glass'] .entries button {
+    min-height: 44px;
+  }
+  .planner[data-finish='glass'] .heading .meta {
+    gap: 4px;
+  }
+  .planner[data-finish='glass'] .heading {
+    gap: 7px;
+  }
+  .planner[data-finish='glass'] .word .meta button {
+    height: 36px;
+    width: 36px;
+  }
+}
+@media (max-width: 490px) {
+  .planner[data-finish='glass'] .tools time {
+    font-size: 13px;
+  }
+  .planner[data-finish='glass'] .week-heading .scene {
+    right: -2%;
+    width: 43%;
+  }
+  .planner[data-finish='glass'] .week-heading .heading,
+  .planner[data-finish='glass'] .week-heading .row {
+    width: 61%;
+  }
+  .planner[data-finish='glass'] .week-title {
+    font-size: clamp(22px, 6.55vw, 31px);
+  }
+  .planner[data-finish='glass'] .note-head .heading h2 {
+    font-size: 38px;
+  }
+  .planner[data-finish='glass'] .note-head .meta {
+    margin-left: 1px;
+  }
+  .planner[data-finish='glass'] .note-head .row {
+    gap: 8px;
+  }
+  .planner[data-finish='glass'] .note-head .primary {
+    padding-inline: 14px;
+  }
+  .planner[data-finish='glass'] .note-head .scene {
+    width: min(40%, 132px);
+    top: 37px;
+  }
+  .planner[data-finish='glass'] .hero .scene {
+    width: min(45%, 165px);
+    right: 2%;
+    top: 33%;
+  }
+  .planner[data-finish='glass'] .hero .ring {
+    right: 12px;
+  }
+  .planner[data-finish='glass'] .hero .date-controls {
+    gap: 0;
+  }
+  .planner[data-finish='glass'] .hero .date-controls button:nth-child(4) {
+    font-size: 11px;
+    padding-inline: 6px;
+  }
+  .planner[data-finish='glass'] .hero .greeting p {
+    font-size: 13px;
+  }
+  .planner[data-finish='glass'] .word .word-input {
+    font-size: 12vw;
+  }
+  .planner[data-finish='glass'] .word input:not(.word-input) {
+    width: 100%;
+    font-size: 16px;
+    padding-block: 3px;
+    text-shadow: 0 2px 3px #0a0909;
+  }
+  .planner[data-finish='glass'] .word .scene-slot {
+    mask-image: linear-gradient(black 48%, transparent 66%);
+  }
+  .planner[data-finish='glass'] .word .actions p {
+    font-size: 12px;
+    max-width: none;
+    flex: 1;
+    min-width: 90px;
+  }
+  .planner[data-finish='glass'] .word .scene {
+    width: 36%;
+    top: 93px;
+    right: 3%;
+  }
+  .planner[data-finish='glass'] .word .meta button {
+    background: #161414;
+  }
+  .planner[data-finish='glass'] .year-dots button {
+    border-radius: 4px;
+  }
+}
+@media (max-width: 365px) {
+  .planner[data-finish='glass'] .heading h2 {
+    font-size: 14px;
+  }
+  .planner[data-finish='glass'] .heading > span {
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+  }
+  .planner[data-finish='glass'] .heading .meta {
+    font-size: 11px;
+  }
+  .planner[data-finish='glass'] .tools {
+    gap: 4px;
+  }
+  .planner[data-finish='glass'] .sample {
+    padding-inline: 5px;
+  }
+  .planner[data-finish='glass'] .hero .date-controls button {
+    min-width: 31px;
+  }
+  .planner[data-finish='glass'] .hero .big-date {
+    font-size: 44px;
+  }
+}
+.planner[data-paused='true'] .scene * {
+  animation: none !important;
+  transition: none !important;
+}
+.planner[data-finish='glass'][data-paused='false'] .scene {
+  transition: filter 0.55s;
+}
+.planner[data-finish='glass'][data-paused='false']
+  :is(
+    .check,
+    .primary,
+    .round,
+    nav button,
+    .weekday-picker button,
+    .segments button:before,
+    .bars i,
+    .progress i
+  ) {
+  transition:
+    background-color 0.2s,
+    box-shadow 0.2s,
+    color 0.18s,
+    transform 0.25s,
+    width 0.4s,
+    height 0.24s;
+}
+.planner[data-finish='glass'][data-paused='false'] :is(.primary, .round, .check):active {
+  transform: scale(0.94);
+}
+@media (hover: hover) {
+  .planner[data-finish='glass'] :is(.week-task, .task-label, .entries button, .checkrow button):hover {
+    color: var(--accent);
+  }
+}
+
+.planner[data-finish='glass'] .note-head.empty {
+  padding-block: clamp(36px, 5.8vw, 94px);
+  gap: 26px;
+}
+.planner[data-finish='glass'] .note-head.empty .scene {
+  width: min(35%, 372px);
+  right: 2%;
+}
+.planner[data-finish='glass'] .note-head.empty h2 {
+  font-size: clamp(57px, 6vw, 92px);
+}
+.planner[data-finish='glass'] .note-head.empty .hint {
+  max-width: 57%;
+  font-size: 16px;
+  line-height: 1.5;
+  margin-top: -20px;
+}
+.planner[data-finish='glass'] .note-head.empty .row {
+  max-width: 60%;
+}
+.planner[data-finish='glass'] .week-heading .heading .meta {
+  margin-left: 2px;
+}
+.planner[data-finish='glass'] .week-heading .heading .meta:before {
+  content: '·';
+}
+
+.planner[data-finish='glass'] .date-controls button:nth-child(4) {
+  color: white;
+}
+.planner[data-finish='glass'] .date-controls button:nth-child(4):hover {
+  background: #161514;
+}
+.planner[data-finish='glass'] .hero .greeting h3 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 780px) {
+  .planner[data-finish='glass'] .note-head.empty {
+    padding: 24px var(--pad) var(--pad);
+    gap: 16px;
+  }
+  .planner[data-finish='glass'] .note-head.empty .scene {
+    width: min(41%, 166px);
+    top: 65px;
+    right: 1%;
+  }
+  .planner[data-finish='glass'] .note-head.empty .scene-slot {
+    mask-image: linear-gradient(black 55%, transparent 79%);
+  }
+  .planner[data-finish='glass'] .note-head.empty h2 {
+    font-size: 46px;
+  }
+  .planner[data-finish='glass'] .note-head.empty .hint {
+    font-size: 14px;
+    max-width: 55%;
+    margin-top: -8px;
+  }
+  .planner[data-finish='glass'] .note-head.empty .row {
+    max-width: 100%;
+  }
+  .planner[data-finish='glass'] .note-head:not(.empty) .heading {
+    min-height: 56px;
+  }
+}
+@media (max-width: 410px) {
+  .planner[data-finish='glass'] .note-head .meta {
+    font-size: 11px;
+  }
+  .planner[data-finish='glass'] .note-head.empty .heading h2 {
+    font-size: 39px;
+  }
+  .planner[data-finish='glass'] .note-head .primary {
+    padding-inline: 11px;
+  }
+}
+@media (min-width: 366px) and (max-width: 460px) {
+  .planner[data-finish='glass'] .bar:not(:has(.sample)) .tools .planner-motion {
+    display: inline-flex;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .planner[data-finish='glass'][data-paused='false'] main section:hover:not(:focus-within):before {
+    background:
+      radial-gradient(165px circle at var(--shine-x, 50%) var(--shine-y, 0), var(--light), transparent),
+      var(--rim);
+  }
+}
+.planner[data-finish='glass'] main section:focus-within:before {
+  background: linear-gradient(140deg, var(--accent), transparent 45%, var(--glow)), var(--rim);
+}
+.planner[data-finish='glass'] .note-head .hint {
+  color: var(--muted);
+}
+.planner[data-finish='glass'] .bar .tools .planner-motion:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.planner[data-finish='glass'] .word .word-input:focus {
+  letter-spacing: -0.045em;
+}
+@media (max-width: 490px) {
+  .planner[data-finish='glass'] .word .actions .primary {
+    padding-inline: 12px;
+    min-height: 44px;
+  }
+  .planner[data-finish='glass'] .word .actions {
+    flex-wrap: nowrap;
+  }
+  .planner[data-finish='glass'] .word .actions p {
+    min-width: 0;
+  }
+}

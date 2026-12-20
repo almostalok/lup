@@ -56,7 +56,7 @@ precision highp float;
 in vec3 N,P;
 in vec2 coord;
 in float occlusion;
-uniform float time;
+uniform float time, ribs;
 uniform int material;
 out vec4 color;
 float bell(float x,float k){return exp(-x*x*k);}
@@ -80,7 +80,7 @@ void main(){
    vec3 du=dFdx(P),dv=dFdy(P);
    vec3 ribDir=normalize(du*dFdy(coord.x)-dv*dFdx(coord.x));
    if(dFdx(coord.y)*dFdy(coord.x)-dFdy(coord.y)*dFdx(coord.x)<0.)ribDir=-ribDir;
-   float a=v*44.+u*22.-time*1.8;
+   float a=(v+.5*u)*ribs-time*1.8;
    float w=1.-smoothstep(.5,3.0,fwidth(a));
    float ridges=sin(a)*w;
    vec3 m=normalize(n+ribDir*(.096*ridges+.017*sin(2.*a)*w));
@@ -168,7 +168,10 @@ export function mountGlass(canvas: HTMLCanvasElement, input: GlassInput) {
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(faces), gl.STATIC_DRAW)
     return { vao, count: faces.length }
   }
-  const loop = grid(360, 112),
+  // Small planner cards need fewer triangles than the fullscreen landing scene.
+  const compact = !!canvas.closest('.scene')
+  gl.uniform1f(location('ribs'), compact ? 24 : 44)
+  const loop = compact ? grid(232, 72) : grid(360, 112),
     ball = grid(48, 32)
   gl.enable(gl.DEPTH_TEST)
   let x = 0,
@@ -189,7 +192,10 @@ export function mountGlass(canvas: HTMLCanvasElement, input: GlassInput) {
   const resize = () => {
     const side = Math.max(
       1,
-      Math.min(1550, Math.ceil(canvas.clientWidth * Math.min(devicePixelRatio, 1.65))),
+      Math.min(
+        1550,
+        Math.ceil(canvas.clientWidth * Math.min(Math.max(devicePixelRatio, compact ? 1.45 : 1), 1.65)),
+      ),
     )
     if (canvas.width !== side || canvas.height !== side) {
       canvas.width = canvas.height = side
@@ -223,7 +229,7 @@ export function mountGlass(canvas: HTMLCanvasElement, input: GlassInput) {
       return
     if (!input.paused) wake()
     const dt = Math.min(0.05, (now - last) / 1000)
-    if (!input.paused && !dirty && dt < 1 / 48) return
+    if (!input.paused && !dirty && dt < (compact && !transition ? 1 / 25 : 1 / 48)) return
     last = now
     dirty = false
     if (index !== input.index && transition === 0) transition = 1

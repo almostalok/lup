@@ -1,3 +1,4 @@
+import { SceneSlot } from './PlannerScene'
 import { useEffect, useRef, useState } from 'react'
 import { Trackers, Reflection } from './Trackers'
 import {
@@ -44,6 +45,7 @@ function DateCard({ date, today, now, p, openDay }: Context) {
     date === today ? 'Good ' + (h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening') : 'Your plan'
   return (
     <section className="hero">
+      <SceneSlot />
       <div className="date-controls">
         <button
           disabled={!isDate(shift(date, -1))}
@@ -81,7 +83,7 @@ function DateCard({ date, today, now, p, openDay }: Context) {
         </Ring>
       </div>
       <div className="greeting">
-        <h3>
+        <h3 title={p.name || undefined}>
           {greeting}
           {p.name ? ', ' + p.name : ''}.
         </h3>

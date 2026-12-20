@@ -1,3 +1,4 @@
+import { SceneSlot } from './PlannerScene'
 import { SyncPanel } from './SyncPanel'
 import type { Cloud } from './cloud'
 import { useState } from 'react'
@@ -42,6 +43,7 @@ export function Week({ p, date, today, openDay, commit }: Context) {
   return (
     <div className="week">
       <section className="week-heading">
+        <SceneSlot />
         <Heading icon={CalendarDays} title="Week plan">
           {label(end, { year: 'numeric' })}
         </Heading>
@@ -119,15 +121,17 @@ export function Notes({ p, update, openDay, commit, initialQuery }: Context & { 
     .sort(([a], [b]) => b.localeCompare(a))
   return (
     <div className="notes">
-      <section className="note-head">
+      <section className={p.notes.length ? 'note-head' : 'note-head empty'}>
+        <SceneSlot />
         <Heading icon={FileText} title="Notes">
-          {p.notes.length} notes
+          {p.notes.length} {p.notes.length === 1 ? 'note' : 'notes'}
         </Heading>
+        {!p.notes.length && <p className="hint">Capture an idea or look back through your journal.</p>}
         <div className="row">
           <input
             type="search"
             aria-label="Search notes"
-            placeholder="Search notes and journal"
+            placeholder="Search notes"
             value={text}
             onChange={(e) => search(e.target.value)}
           />
@@ -224,8 +228,13 @@ export function Me({
   }
   return (
     <div className="profile">
-      <section>
+      <section className="identity">
+        <SceneSlot />
         <Heading icon={User} title="Me" />
+        <div className="profile-name" title={p.name} aria-hidden="true">
+          {p.name.trim() || 'My planner'}
+          <span>.</span>
+        </div>
         <label>
           First name
           <input

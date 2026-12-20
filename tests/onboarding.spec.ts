@@ -135,7 +135,8 @@ test('motion settings and glass scenes follow the setup steps on a phone', async
   await tap(page, 'Back')
   await expect(page.getByRole('button', { name: 'Already using Luup? Sync a device' })).toBeInViewport()
   await tap(page, 'Start with a blank day')
-  await expect(page.locator('.art-stage')).toHaveCount(0)
+  await expect(page.locator('.welcome')).toHaveCount(0)
+  await expect(page.locator('.planner .scene')).toHaveAttribute('data-still', 'true')
 })
 
 test('existing users can replay setup without writing any draft values', async ({ page }) => {

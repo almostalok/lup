@@ -14,12 +14,11 @@ import {
   Sun,
 } from './icons'
 import { Appearance, type Finish } from './Appearance'
-import { Art, Play } from './landing/GlassArt'
-import { accents, clock, emptyDay, initial, item, label, uid, type Planner } from './model'
+import { glassHue, MotionButton, type Motion } from './PlannerScene'
+import { Art } from './landing/GlassArt'
+import { clock, emptyDay, initial, item, label, uid, type Planner } from './model'
 import './onboarding.css'
 
-// Preserve the reflections in both the live canvas and the offline stills.
-const hues = [0, -48, -115, 145, -172]
 const titles = [
   ['Welcome to', 'Luup'],
   ['Set your', 'goals'],
@@ -40,12 +39,14 @@ export function Onboarding({
   finish,
   onFinish,
   onSample,
+  motion,
   onSync,
   exitPreview,
 }: {
   today: string
   now: Date
   accent: string
+  motion: Motion
   finish: Finish
 } & (
   | { exitPreview: () => void; onSync?: never; onSample?: never; onFinish?: never }
@@ -56,7 +57,7 @@ export function Onboarding({
       onSync: () => void
     }
 )) {
-  const [paused, pause] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const { paused } = motion
   const [step, setStep] = useState(0)
   const [name, setName] = useState('')
   const [color, setColor] = useState(accent)
@@ -96,7 +97,7 @@ export function Onboarding({
       style={
         {
           '--accent': color,
-          '--hue': (hues[accents.indexOf(color)] ?? 0) + 'deg',
+          '--hue': glassHue(color),
         } as React.CSSProperties
       }
     >
@@ -104,14 +105,7 @@ export function Onboarding({
         <span aria-label="Luup" role="img">
           <Wordmark />
         </span>
-        <button
-          className="setup-motion"
-          aria-label={paused ? 'Enable motion' : 'Pause motion'}
-          title={paused ? 'Enable motion' : 'Pause motion'}
-          onClick={() => pause(!paused)}
-        >
-          <Play pause={!paused} />
-        </button>
+        <MotionButton className="setup-motion" motion={motion} />
         <button className="sample" onClick={exitPreview ?? onSample}>
           {exitPreview ? 'Exit preview' : 'Explore sample'} <ArrowRight size={15} />
         </button>

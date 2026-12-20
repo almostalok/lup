@@ -1,6 +1,9 @@
 import { test, expect } from '@playwright/test'
 
-test('bundles the font and planner graphics locally', async ({ page, baseURL }) => {
+test('bundles graphics locally and keeps animated backgrounds off working controls', async ({
+  page,
+  baseURL,
+}) => {
   const requests: string[] = []
   const failures: string[] = []
   page.on('pageerror', (error) => failures.push(error.message))
@@ -21,7 +24,7 @@ test('bundles the font and planner graphics locally', async ({ page, baseURL }) 
     expect(await page.evaluate(() => document.fonts.check('15px Archivo'))).toBe(true)
     expect(
       await page
-        .locator('main *')
+        .locator('main *:not(section, .scene-slot, .scene-slot *)')
         .evaluateAll(
           (nodes) =>
             nodes.filter(

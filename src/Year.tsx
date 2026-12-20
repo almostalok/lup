@@ -1,3 +1,4 @@
+import { SceneSlot } from './PlannerScene'
 import { memo, useState } from 'react'
 import { CalendarDays, ChevronLeft, ChevronRight, Plus, Grid3X3, Radar, Flag, Target } from './icons'
 import { item, emptyDay, emptyReview, shift, type Context, type Review } from './model'
@@ -122,6 +123,7 @@ export function Year({
   return (
     <div className="year">
       <section className="word">
+        <SceneSlot />
         <Heading icon={Flag} title={'My word for ' + year}>
           <button disabled={year <= 1001} aria-label="Previous year" onClick={() => setYear(year - 1)}>
             <ChevronLeft size={16} />

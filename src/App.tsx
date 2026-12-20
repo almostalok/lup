@@ -1,3 +1,4 @@
+import { PlannerScene, glassHue, useMotion, MotionButton } from './PlannerScene'
 import { useCloud } from './cloud'
 import { useEffect, useState, useCallback } from 'react'
 import { CalendarDays, FileText, Palette, Sun, Target, User, Wordmark, Find, ArrowRight } from './icons'
@@ -39,6 +40,7 @@ function loadFinish(): Finish {
     : 'glass'
 }
 export default function App() {
+  const motion = useMotion()
   const [finish, setFinish] = useState<Finish>(loadFinish)
   function chooseFinish(next: Finish) {
     setFinish(next)
@@ -141,6 +143,7 @@ export default function App() {
   if (dialog === 'preview-setup')
     return (
       <Onboarding
+        motion={motion}
         today={today}
         now={now}
         finish={finish}
@@ -154,6 +157,7 @@ export default function App() {
   if (settingUp)
     return (
       <Onboarding
+        motion={motion}
         today={today}
         now={now}
         finish={finish}
@@ -229,7 +233,13 @@ export default function App() {
         ]
       : []
   return (
-    <div className="app" data-finish={finish} style={{ '--accent': p.accent } as React.CSSProperties}>
+    <div
+      className="app planner"
+      data-view={view}
+      data-paused={motion.paused}
+      data-finish={finish}
+      style={{ '--accent': p.accent, '--hue': glassHue(p.accent) } as React.CSSProperties}
+    >
       <div className="shell">
         <header className="bar">
           <div className="brand-group">
@@ -262,6 +272,7 @@ export default function App() {
             ))}
           </nav>
           <div className="tools">
+            {finish === 'glass' && <MotionButton className="round planner-motion" motion={motion} />}
             <time title="Current local time" dateTime={now.toISOString()}>
               {now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })}
             </time>
@@ -293,20 +304,22 @@ export default function App() {
           </p>
         )}
         <main>
-          <h1 className="sr-only">Luup {view} planner</h1>
-          {view === 'Today' && <Daily {...ctx} />}
-          {view === 'Week' && <Week {...ctx} />}
-          {view === 'Year' && <Year ctx={ctx} year={year} setYear={setYear} />}
-          {view === 'Notes' && <Notes key={noteQuery} {...ctx} initialQuery={noteQuery} />}
-          {view === 'Me' && (
-            <Me
-              {...ctx}
-              previewSetup={() => show('preview-setup')}
-              cloud={cloud}
-              setup={() => show('setup')}
-              canSample={canSample}
-            />
-          )}
+          <PlannerScene enabled={finish === 'glass'} view={view} paused={motion.paused}>
+            <h1 className="sr-only">Luup {view} planner</h1>
+            {view === 'Today' && <Daily {...ctx} />}
+            {view === 'Week' && <Week {...ctx} />}
+            {view === 'Year' && <Year ctx={ctx} year={year} setYear={setYear} />}
+            {view === 'Notes' && <Notes key={noteQuery} {...ctx} initialQuery={noteQuery} />}
+            {view === 'Me' && (
+              <Me
+                {...ctx}
+                previewSetup={() => show('preview-setup')}
+                cloud={cloud}
+                setup={() => show('setup')}
+                canSample={canSample}
+              />
+            )}
+          </PlannerScene>
         </main>
         <footer>
           <span>
@@ -372,6 +385,9 @@ export default function App() {
             accent={p.accent}
             chooseAccent={(accent) => update({ accent })}
           />
+          {finish === 'glass' && (
+            <MotionButton className="secondary motion-setting" motion={motion} describe />
+          )}
           <button className="primary" onClick={() => show('')}>
             Done
           </button>
