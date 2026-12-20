@@ -18,3 +18,4 @@ wrangler.local.json
 *.pfx
 *.pem
 pairing-code.txt
+wrangler.web.local.json

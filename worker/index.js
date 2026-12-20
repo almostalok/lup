@@ -1,22 +1,56 @@
+import { parsePlanner } from '../src/backup.ts'
 const headers = {
-  'Access-Control-Allow-Origin': '*',
+  Vary: 'Origin',
+  'X-Content-Type-Options': 'nosniff',
   'Access-Control-Allow-Headers': 'authorization,content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Cache-Control': 'no-store',
 }
-const reply = (body, status = 200) => Response.json(body, { headers, status })
+
 const enc = new TextEncoder()
 export default {
   async fetch(request, env) {
-    if (request.method === 'OPTIONS') return new Response(null, { headers })
+    const origin = request.headers.get('Origin')
+    const native = ['https://localhost', 'luup://app', 'http://127.0.0.1:5175', 'http://127.0.0.1:4180']
+    if (origin && !native.includes(origin) && origin !== env.WEB_ORIGIN)
+      return new Response(null, { status: 403, headers })
+    const h = origin ? { ...headers, 'Access-Control-Allow-Origin': origin } : headers
+    const reply = (body, status = 200) => Response.json(body, { headers: h, status })
+    if (request.method === 'OPTIONS') return new Response(null, { headers: h })
     const path = new URL(request.url).pathname
     if (request.method !== 'POST' || !['/read', '/write'].includes(path)) return reply(null, 404)
     const token = request.headers.get('authorization')?.match(/^Bearer ([a-f0-9]{64})$/)?.[1]
     if (!token || !env.KEY_HASH) return reply(null, 401)
     const digest = await crypto.subtle.digest('SHA-256', enc.encode(token))
     const hash = Array.from(new Uint8Array(digest), (x) => x.toString(16).padStart(2, '0')).join('')
-    if (hash !== env.KEY_HASH) return reply(null, 401)
-    const body = await request.json().catch(() => null)
+    if (
+      env.KEY_HASH.length !== 64 ||
+      !crypto.subtle.timingSafeEqual(enc.encode(hash), enc.encode(env.KEY_HASH))
+    )
+      return reply(null, 401)
+    const limit = path === '/read' ? 1024 : 4194304 + 256
+    if (Number(request.headers.get('content-length')) > limit) return reply(null, 413)
+    const reader = request.body?.getReader()
+    if (!reader) return reply(null, 400)
+    const decoder = new TextDecoder()
+    let total = 0,
+      text = ''
+    while (true) {
+      const { value, done } = await reader.read()
+      if (done) break
+      total += value.byteLength
+      if (total > limit) {
+        await reader.cancel()
+        return reply(null, 413)
+      }
+      text += decoder.decode(value, { stream: true })
+    }
+    let body
+    try {
+      body = JSON.parse(text + decoder.decode())
+    } catch {
+      return reply(null, 400)
+    }
     if (!Number.isSafeInteger(body?.revision) || body.revision < 0) return reply(null, 400)
     const db = env.DB
     if (path === '/read') {
@@ -33,7 +67,12 @@ export default {
       return reply({ revision, planner: JSON.parse(raw) })
     }
     if (body.planner?.demo !== false) return reply(null, 400)
-    const data = enc.encode(JSON.stringify(body.planner))
+    let data
+    try {
+      data = enc.encode(JSON.stringify(parsePlanner(JSON.stringify(body.planner))))
+    } catch {
+      return reply(null, 400)
+    }
     if (data.length > 4194304) return reply(null, 413)
     const batch = crypto.randomUUID()
     // A stale writer cannot delete or insert chunks because its batch id never becomes current.

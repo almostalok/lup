@@ -1,16 +1,23 @@
+import { build } from 'esbuild'
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare'
 import { createHash, randomBytes } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 export async function fixture() {
   const key = randomBytes(32).toString('hex')
+  const bundle = await build({
+    entryPoints: ['worker/index.js'],
+    bundle: true,
+    format: 'esm',
+    write: false,
+  })
   const mf = new Miniflare(
     convertV4MiniflareOptions({
       workers: [
         {
           name: 'luup',
           modules: true,
-          scriptPath: 'worker/index.js',
+          script: bundle.outputFiles[0].text,
           compatibilityDate: '2025-10-01',
           d1Databases: ['DB'],
           bindings: { KEY_HASH: createHash('sha256').update(key).digest('hex') },
@@ -33,12 +40,35 @@ if (import.meta.main) {
       })
     assert.equal((await req('read', 0, null, 'wrong')).status, 401)
     assert.equal((await req('write', 0, { demo: true })).status, 400)
-    const planner = { demo: false, name: 'My planner', line: '日'.repeat(720000) }
+    assert.equal((await req('write', 0, { demo: false })).status, 400)
+    assert.equal((await req('read', 0, 'x'.repeat(1200))).status, 413)
+    assert.equal(
+      (
+        await mf.dispatchFetch('https://local/read', {
+          method: 'OPTIONS',
+          headers: { Origin: 'https://untrusted.invalid' },
+        })
+      ).status,
+      403,
+    )
+    const empty = {
+      name: '',
+      accent: '#ff743f',
+      days: {},
+      habits: [],
+      list: [],
+      notes: [],
+      targets: { water: 8, move: 30, pages: 20 },
+      book: '',
+      years: {},
+      demo: false,
+    }
+    const planner = { ...empty, name: 'My planner', notes: [{ id: 'one', body: '日'.repeat(720000) }] }
     assert.equal(await (await req('write', 0, planner)).json(), 1)
     assert.deepEqual(await (await req('read', 0)).json(), { revision: 1, planner })
     assert.deepEqual(await (await req('read', 1)).json(), { revision: 1 })
     const updates = await Promise.all(
-      ['one', 'two'].map(async (name) => (await req('write', 1, { demo: false, name })).json()),
+      ['one', 'two'].map(async (name) => (await req('write', 1, { ...empty, name })).json()),
     )
     assert.deepEqual([...updates].sort(), [0, 2])
     assert.equal((await (await req('read', 1)).json()).planner.name, ['one', 'two'][updates.indexOf(2)])

@@ -16,6 +16,7 @@ const stateDir = join(process.env.LOCALAPPDATA || homedir(), 'LuupSync')
 const stateFile = join(stateDir, 'deployment.json')
 const codeFile = join(stateDir, 'pairing-code.txt')
 const config = 'wrangler.local.json'
+const webConfig = 'wrangler.web.local.json'
 const deviceLogin = process.argv.includes('--device')
 if (deviceLogin || process.argv.includes('--login')) {
   const login = spawnSync(
@@ -50,6 +51,26 @@ if (process.argv.includes('--rotate')) {
   state.key = randomBytes(32).toString('hex')
   save()
 }
+if (process.argv.includes('--web')) {
+  const siteName = state.name.replace('luup-', 'luup-web-')
+  writeFileSync(
+    webConfig,
+    JSON.stringify({
+      name: siteName,
+      compatibility_date: '2025-10-01',
+      workers_dev: true,
+      preview_urls: false,
+      assets: { directory: './dist' },
+    }),
+  )
+  const output = cf('deploy', '--config', webConfig)
+  const origin = output.match(/https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev/i)?.[0]
+  if (!origin || new URL(origin).hostname.split('.')[0] !== siteName)
+    throw Error('Verify web deployment in Cloudflare')
+  state.webOrigin = origin
+  save()
+  console.log('Landing page:', origin)
+}
 writeFileSync(
   config,
   JSON.stringify({
@@ -58,7 +79,10 @@ writeFileSync(
     compatibility_date: '2025-10-01',
     workers_dev: true,
     preview_urls: false,
-    vars: { KEY_HASH: createHash('sha256').update(state.key).digest('hex') },
+    vars: {
+      ...(state.webOrigin ? { WEB_ORIGIN: state.webOrigin } : {}),
+      KEY_HASH: createHash('sha256').update(state.key).digest('hex'),
+    },
     d1_databases: [{ binding: 'DB', database_name: state.name, database_id: state.id }],
   }),
 )
