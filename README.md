@@ -12,7 +12,7 @@ Luup is a planner for Windows, Android and the web for a daily schedule, three p
 
 ## Install and sync
 
-[Windows installer](https://github.com/almostalok/lup/releases/download/v0.7.0/Luup-Setup-0.7.0.exe) · [Android APK](https://github.com/almostalok/lup/releases/download/v0.7.0/Luup-Android-0.7.0.apk) · [Security review](docs/security.md)
+[Windows installer](https://github.com/almostalok/lup/releases/download/v0.8.0/Luup-Setup-0.8.0.exe) · [Android APK](https://github.com/almostalok/lup/releases/download/v0.8.0/Luup-Android-0.8.0.apk) · [Security review](docs/security.md)
 
 In **Me → Device sync**, choose **Show QR code** on a connected computer, then **Scan QR code** on Android. The code works once and expires in two minutes.
 

@@ -101,10 +101,10 @@ test('a second setup cannot replace a planner completed in another tab', async (
 })
 
 test('links to the matching Windows installer and Android APK', async ({ page }) => {
-  const base = 'https://github.com/almostalok/lup/releases/download/v0.7.0/'
+  const base = 'https://github.com/almostalok/lup/releases/download/v0.8.0/'
   for (const [name, file] of [
-    ['Windows installer', 'Luup-Setup-0.7.0.exe'],
-    ['Android APK', 'Luup-Android-0.7.0.apk'],
+    ['Windows installer', 'Luup-Setup-0.8.0.exe'],
+    ['Android APK', 'Luup-Android-0.8.0.apk'],
   ]) {
     const link = page.getByRole('link', { name })
     await expect(link).toHaveAttribute('href', base + file)
