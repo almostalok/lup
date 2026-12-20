@@ -28,6 +28,6 @@ The review covered three onboarding steps, the five planner views, the sample an
 
 ## Limits and launch checks
 
-Each app has separate local storage. Optional account sync is described in [Device setup](devices.md). Browser tests exercise two isolated clients against a simulated server. A separate database test checks access controls. Live hosted sync and physical Android testing remain outstanding. Voice entry depends on the browser’s recognition service and microphone permission. Live audio was not tested.
+Each app has separate local storage. Optional Cloudflare sync is described in [Device setup](devices.md). Browser tests exercise two isolated clients against a local Worker and D1 database. A separate database test checks access controls. Live hosted sync and physical Android testing remain outstanding. Voice entry depends on the browser’s recognition service and microphone permission. Live audio was not tested.
 
 Automated checks cover selected states. Physical iOS and Android testing, Safari and Firefox testing, and screen-reader review remain useful before wider distribution. After choosing a host, verify HTTPS, response headers and the final site address. No public deployment is part of this build.

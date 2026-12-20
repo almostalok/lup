@@ -1,6 +1,6 @@
 # Luup for Windows and Android
 
-Both apps bundle the same planner. Each keeps a local copy, so planning works without a network connection. You need a configured Supabase project and an account to sync. Downloading an app alone does not activate sync.
+Both apps bundle the same planner. Each keeps a local copy, so planning works without a network connection. You need your own Cloudflare Worker and D1 database to sync. Downloading an app alone does not activate sync.
 
 ## Install these test builds
 
@@ -10,26 +10,29 @@ Both apps bundle the same planner. Each keeps a local copy, so planning works wi
 ## Connect your planner
 
 1. Start on the device with your existing plan. If that is the web version, use **Me → Export backup** there. Open a personal planner in Windows, then choose **Me → Restore a backup** and review the summary. Browser storage is separate from desktop and phone storage.
-2. Open **Me → Device sync**. If you see **Connect server**, enter the project URL and publishable key from your trusted Luup operator. A build configured at compile time skips this step.
-3. Create an account, confirm your email if prompted, then sign in. Signing in uploads your personal planner if the account has no planner yet. Wait for **Synced**. Do not use a shared computer for private entries.
-4. On a new device, choose **Already using Luup? Sync a device** on the welcome screen. Connect to the same server and sign in with the same account. A blank planner receives your existing data. If both copies already contain different data, export both and choose the one you want to keep.
-5. Make an edit and wait for **Synced** before closing the app. The other device can be switched off. It checks for changes on reopening, when connectivity returns, and about every 15 seconds while visible. Choose **Sync now** to check immediately. No background process runs while the app is closed.
+2. Provision the Worker once using the instructions below. Under **Me → Device sync**, paste the private pairing code and choose **Pair device**. The first device uploads its planner if D1 is empty. Wait for **Synced**.
+3. On your second device choose **Already using Luup? Sync a device** or open **Me**. Paste the same code. If the device is blank it receives the existing data. Export both copies before resolving conflicting versions.
+4. Make an edit and wait for **Synced** before closing the app. The other device can be switched off. It checks for changes on reopening, when connectivity returns, and about every 15 seconds while visible. Choose **Sync now** to check immediately. No background process runs while the app is closed.
 
 Offline edits stay on the device until a successful upload. Independent edits merge by field and item ID. If edits conflict, **Me → Device sync** lets you export both complete copies and confirm which one to keep. Choosing a copy replaces the other planner as a whole. Equal counter values are treated as the same edit. Use one device at a time for counters. Appearance finish stays local. Accent, goals, notes, tasks, reading, habits, years and daily records sync.
 
-Disconnecting signs this device out and leaves readable local entries on it. It does not erase the cloud account. Keep backups private. Sync stores the latest planner, not a history of past versions.
+Disconnect removes the pairing code from the current device and keeps your local planner. The remote copy remains until you remove the database. Export private backups regularly.
 
-## Provision one hosted project
+## Set up Cloudflare
 
-The operator does this once. A fresh Supabase project with email and password sign-in enabled is required.
+On Windows open **Set up Luup Cloud.cmd** from the project folder. Alternatively run the following in the repository root with Node 24 and an active Cloudflare account. If prompted, register your workers.dev subdomain in the Cloudflare dashboard first.
 
-1. Run [the migration](../supabase/migrations/202612200001_luup.sql) once in the project's SQL editor. It sets up a planner table, account-specific row policies and two revision-checked RPCs.
-2. Set a valid confirmation redirect and configure email delivery for the intended users. The app uses password sign-in after email confirmation.
-3. Use only the project URL and **publishable** key with the apps. Never put a secret or service role key into a client build. To preconfigure both builds, supply VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in the build environment. The Android workflow uses matching GitHub Actions repository variables. Without those variables the same binaries can be configured from **Me**.
-4. Verify a personal entry on two devices, then test with an unrelated account on a clean profile. The second account must not see the first account's entries.
+```powershell
+npm ci
+node scripts/deploy.mjs --login
+```
 
-The database limits a planner to 4 MiB of JSON text. Local capacity also depends on available device storage and includes a second copy for merging. A signed-in user can access their own cloud data. The database administrator can read it as well. There is no end-to-end encryption. Export before clearing app storage.
+Authorize Wrangler in the browser. The script creates a dedicated database and Worker, applies the schema and checks a read from the deployed endpoint. On Windows the code is saved in **%LOCALAPPDATA%\LuupSync\pairing-code.txt**. Keep this file and deployment.json private. Use a password manager to transfer the code. The script never needs to embed it in the apps.
+
+A deployment serves one personal planner. Anyone who has the code can read and replace that planner. The code stays in local app storage and the server checks its SHA-256 digest. Only pair trusted devices. D1 stores readable planner content. This is not end-to-end encryption. After a device loss, run `node scripts/deploy.mjs --rotate` on the original setup PC and reconnect your remaining devices. Running the script with no options reuses the saved deployment. Keep a secure copy of deployment.json.
+
+D1 writes a revision and 512 KiB chunks in one transaction. The application accepts up to 4 MiB per planner before local storage and provider limits. Save backups before clearing any device or rotating keys.
 
 ## Rebuild
 
-Use Node 24 and `npm ci`. Run `npm run windows` on Windows to produce build/Luup-win32-x64. Run `npm run test:windows` to launch the packaged executable in an isolated profile twice. For Android use JDK 21 and Android SDK 36. Run `npm run apk` on Windows, or run `npm run android` followed by `bash gradlew assembleDebug` from the android directory on Linux. The Android APK workflow verifies the APK signature. Run `npm run test:db` to exercise the migration on temporary PostgreSQL data with simulated account IDs. The Playwright sync test uses two isolated browser contexts and mocked HTTP responses.
+Use Node 24 and `npm ci`. Run `npm run windows` on Windows to produce build/Luup-win32-x64. Run `npm run test:windows` to launch the packaged executable in an isolated profile twice. For Android use JDK 21 and Android SDK 36. Run `npm run apk` on Windows, or run `npm run android` followed by `bash gradlew assembleDebug` from the android directory on Linux. The Android APK workflow verifies the APK signature. Run `npm run test:db` to check the Worker with Miniflare and local D1. The Playwright sync test uses isolated profiles. On Windows set LUUP_NATIVE=1 after packaging to use Luup.exe as the desktop client. Set LUUP_APK_ASSETS to the extracted APK assets/public directory to test the Android bundle in the phone-sized browser.

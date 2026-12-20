@@ -1,4 +1,8 @@
 import { test, expect, type Page } from '@playwright/test'
+import { _electron as electron } from '@playwright/test'
+import { mkdtemp } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 import { fixture } from '../scripts/test-db.mjs'
 import AxeBuilder from '@axe-core/playwright'
 const click = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click()
@@ -7,6 +11,16 @@ test('Windows and Android share a versioned planner, reconcile offline changes a
   baseURL,
 }) => {
   test.setTimeout(65000)
+  const desktop =
+    process.env.LUUP_NATIVE === '1'
+      ? await electron.launch({
+          executablePath: path.resolve('build/Luup-win32-x64/Luup.exe'),
+          args: [
+            '--user-data-dir=' + (await mkdtemp(path.join(tmpdir(), 'Luup-pair-'))),
+            '--disable-gpu',
+          ],
+        })
+      : null
   const { mf, key } = await fixture()
   const host = 'https://luup-test.local.workers.dev'
   const read = async () =>
@@ -21,8 +35,10 @@ test('Windows and Android share a versioned planner, reconcile offline changes a
     ).planner
   try {
     const open = async (width: number) => {
-      const context = await browser.newContext({ viewport: { width, height: 900 } })
-      const page = await context.newPage()
+      const native = width === 1300 && desktop
+      const page = native
+        ? await native.firstWindow()
+        : await (await browser.newContext({ viewport: { width, height: 900 } })).newPage()
       await page.route(host + '/**', async (route) => {
         const r = route.request()
         const response = await mf.dispatchFetch(r.url(), {
@@ -36,12 +52,21 @@ test('Windows and Android share a versioned planner, reconcile offline changes a
           body: await response.text(),
         })
       })
-      await page.goto(baseURL!)
+      if (width === 360 && process.env.LUUP_APK_ASSETS) {
+        const dir = path.resolve(process.env.LUUP_APK_ASSETS)
+        await page.route('https://localhost/**', (route) => {
+          const file = new URL(route.request().url()).pathname
+          if (!/^\/(assets\/)?[a-z0-9_.-]+$/i.test(file) || file.includes('..')) return route.abort()
+          return route.fulfill({ path: path.join(dir, file.slice(1)) })
+        })
+        await page.goto('https://localhost/index.html')
+      } else if (!native) await page.goto(baseURL!)
       await click(page, 'Already using Luup? Sync a device')
       await page.getByLabel('Pairing code').fill(host.slice(8) + ':' + key)
       await click(page, 'Pair device')
       await expect(page.locator('.sync-panel h3')).toHaveText('Synced', { timeout: 8000 })
-      expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(width)
+      if (!native)
+        expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(width)
       return page
     }
     const pc = await open(1300)
@@ -78,9 +103,10 @@ test('Windows and Android share a versioned planner, reconcile offline changes a
     await click(phone, 'Me')
     await expect(book(phone)).toHaveValue('Private')
     expect((await read())?.book).toBe('The Hobbit')
-    await pc.context().close()
+    if (!desktop) await pc.context().close()
     await phone.context().close()
   } finally {
+    await desktop?.close()
     await mf.dispose()
   }
 })

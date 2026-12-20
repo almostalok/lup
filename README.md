@@ -10,7 +10,7 @@ Luup is a planner for Windows, Android and the web for a daily schedule, three p
 
 ## Install and sync
 
-See [Windows and Android setup](docs/devices.md) for installation, migration, cloud configuration, offline behavior and builds. The test packages need a Supabase project before live sync works.
+See [Windows and Android setup](docs/devices.md) for installation, migration, cloud configuration, offline behavior and builds. The test packages need a deployed Cloudflare Worker and D1 database before live sync works.
 
 ## Run locally
 
@@ -52,7 +52,7 @@ Type one entry per line in **Clear your head**. Select **Sort it** or press Ctrl
 
 ## Data and privacy
 
-Luup saves on this device. Signing into a configured server syncs the personal planner with the same account on other devices. The sample stays local. Cloud sync is optional. Clearing local app data removes any edits that have not yet uploaded.
+Luup saves on this device. Pairing with a private code syncs the personal planner across your devices. The sample stays local. Cloud sync is optional. Clearing local app data removes any edits that have not yet uploaded.
 
 Choose **Me → Export backup** for a JSON file. The file contains readable personal data. Store it privately. To migrate to a new device or domain, first open your personal planner there, then choose **Me → Restore a backup**. Review the summary and export the existing version before confirming replacement.
 
