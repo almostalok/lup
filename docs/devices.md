@@ -27,11 +27,17 @@ npm ci
 node scripts/deploy.mjs --login
 ```
 
+If the browser callback times out, run `node scripts/deploy.mjs --device`. Open the displayed Cloudflare URL in your preferred browser and enter the temporary code from the terminal. Keep the terminal open until approval completes.
+
 Authorize Wrangler in the browser. The script creates a dedicated database and Worker, applies the schema and checks a read from the deployed endpoint. On Windows the code is saved in **%LOCALAPPDATA%\LuupSync\pairing-code.txt**. Keep this file and deployment.json private. Use a password manager to transfer the code. The script never needs to embed it in the apps.
 
 A deployment serves one personal planner. Anyone who has the code can read and replace that planner. The code stays in local app storage and the server checks its SHA-256 digest. Only pair trusted devices. D1 stores readable planner content. This is not end-to-end encryption. After a device loss, run `node scripts/deploy.mjs --rotate` on the original setup PC and reconnect your remaining devices. Running the script with no options reuses the saved deployment. Keep a secure copy of deployment.json.
 
 D1 writes a revision and 512 KiB chunks in one transaction. The application accepts up to 4 MiB per planner before local storage and provider limits. Save backups before clearing any device or rotating keys.
+
+## Check a live deployment
+
+Run `npm run test:cloud` from the setup computer. This checks anonymous access rejection, an authenticated planner read and a follow-up revision request. It reads the local pairing file and never prints planner contents or writes to D1. It does not test device-to-device updates.
 
 ## Rebuild
 
