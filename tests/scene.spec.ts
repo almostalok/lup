@@ -66,3 +66,20 @@ test('compact layouts keep planner controls clear of the artwork', async ({ page
     await expect(add).toBeInViewport()
   }
 })
+
+test('automatic idle stops motion until interaction without changing preferences', async ({ page }) => {
+  const art = page.locator('.scene .art-stage')
+  await expect(art).toHaveAttribute('data-sleeping', 'true', { timeout: 12500 })
+  await expect(art.locator('.orbit')).toHaveCSS('animation-play-state', 'paused')
+  await page.mouse.move(120, 145)
+  await expect(art).toHaveAttribute('data-sleeping', 'false')
+  await expect(page.locator('.planner')).toHaveAttribute('data-paused', 'false')
+})
+test('no matches can be cleared without losing the note', async ({ page }) => {
+  await click(page, 'Notes')
+  await click(page, 'New note')
+  await page.getByLabel('Note text').fill('An idea')
+  await page.getByLabel('Search notes').fill('xyz')
+  await click(page, 'Clear search')
+  await expect(page.getByLabel('Note text')).toHaveValue('An idea')
+})
