@@ -299,3 +299,36 @@
   border-bottom: 1px solid var(--rule);
   padding-bottom: 5px;
 }
+
+.notes-empty {
+  grid-column: 1/-1;
+  padding: 10px;
+}
+.notes-empty button {
+  color: var(--accent);
+  padding: 8px;
+}
+@media (max-width: 780px) {
+  .planner .quick button {
+    width: 42px;
+    height: 100%;
+  }
+  .planner .quick input {
+    padding-right: 48px;
+  }
+  .planner .delete {
+    min-width: 34px;
+    height: 40px;
+  }
+  .planner .week-link,
+  .planner .task-label,
+  .planner .habit-name {
+    min-height: 40px;
+  }
+  .planner :is(button, input, textarea) {
+    scroll-margin-block: 18px;
+  }
+  .planner button {
+    touch-action: manipulation;
+  }
+}

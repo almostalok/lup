@@ -101,7 +101,8 @@ export function useCloud(p: Planner, disabled: boolean, replace: (next: Planner)
         const remote =
           revision === 0 ? null : validate(revision === known ? base?.planner : data.planner)
         let merged: Planner | null = local
-        if (remote && !same(local, remote)) {
+        const identical = same(local, remote)
+        if (remote && !identical) {
           merged = base
             ? reconcile(base.planner, local, remote)
             : same(local, initial('', false))
@@ -123,7 +124,7 @@ export function useCloud(p: Planner, disabled: boolean, replace: (next: Planner)
           return
         }
         setChoice(null)
-        if (same(remote, local)) {
+        if (identical) {
           if (revision !== known)
             localStorage.setItem(cache, JSON.stringify({ revision, planner: local }))
           setStatus('Synced')
@@ -165,18 +166,24 @@ export function useCloud(p: Planner, disabled: boolean, replace: (next: Planner)
     }
     const run = () => void sync()
     kick.current = run
-    run()
-    const timer = window.setInterval(run, 15000)
-    window.addEventListener('online', run)
-    window.addEventListener('offline', run)
-    document.addEventListener('visibilitychange', run)
+    let timer = 0
+    function schedule() {
+      window.clearInterval(timer)
+      if (!current()) return
+      run()
+      if (navigator.onLine) timer = window.setInterval(run, 15000)
+    }
+    schedule()
+    window.addEventListener('online', schedule)
+    window.addEventListener('offline', schedule)
+    document.addEventListener('visibilitychange', schedule)
     return () => {
       stop = true
       kick.current = () => {}
       window.clearInterval(timer)
-      window.removeEventListener('online', run)
-      window.removeEventListener('offline', run)
-      document.removeEventListener('visibilitychange', run)
+      window.removeEventListener('online', schedule)
+      window.removeEventListener('offline', schedule)
+      document.removeEventListener('visibilitychange', schedule)
     }
   }, [active, owner, cache, tick, replace])
 

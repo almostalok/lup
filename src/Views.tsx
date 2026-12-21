@@ -1,7 +1,7 @@
 import { SceneSlot } from './PlannerScene'
 import { SyncPanel } from './SyncPanel'
 import type { Cloud } from './cloud'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   BookOpen,
   CalendarDays,
@@ -114,11 +114,15 @@ export function Week({ p, date, today, openDay, commit }: Context) {
 export function Notes({ p, update, openDay, commit, initialQuery }: Context & { initialQuery: string }) {
   const [text, search] = useState(initialQuery)
   const [remove, setRemove] = useState('')
-  const match = (s: string) => s.toLowerCase().includes(text.trim().toLowerCase())
-  const notes = p.notes.filter((n) => match(n.body))
-  const entries = Object.entries(p.days)
-    .filter(([, d]) => d.line && match(d.line))
-    .sort(([a], [b]) => b.localeCompare(a))
+  const query = text.trim().toLowerCase()
+  const notes = query ? p.notes.filter((n) => n.body.toLowerCase().includes(query)) : p.notes
+  const entries = useMemo(
+    () =>
+      Object.entries(p.days)
+        .filter(([, d]) => d.line && (!query || d.line.toLowerCase().includes(query)))
+        .sort(([a], [b]) => b.localeCompare(a)),
+    [p.days, query],
+  )
   return (
     <div className="notes">
       <section className={p.notes.length ? 'note-head' : 'note-head empty'}>
@@ -150,6 +154,11 @@ export function Notes({ p, update, openDay, commit, initialQuery }: Context & { 
           </button>
         </div>
       </section>
+      {query && !notes.length && (
+        <p className="notes-empty" role="status">
+          No matching notes. <button onClick={() => search('')}>Clear search</button>
+        </p>
+      )}
       {notes.map((n) => (
         <section key={n.id}>
           <Heading icon={NotebookPen} title="Note">

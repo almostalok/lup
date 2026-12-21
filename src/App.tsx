@@ -79,6 +79,7 @@ export default function App() {
     let timer: number
     function refreshClock() {
       window.clearTimeout(timer)
+      if (document.hidden) return
       const current = new Date()
       setNow(current)
       timer = window.setTimeout(refreshClock, 60000 - (current.getTime() % 60000))
