@@ -84,3 +84,14 @@ npm test
 In PowerShell, use `$env:LUP_BROWSER='msedge'` before running tests to use an installed Edge browser. Set `$env:LUP_PRODUCTION='1'` after building to run against a preview at `/lup/` on port 4180. Set `$env:LUP_SCREENSHOTS='1'` to refresh the sample screenshots during testing.
 
 [Design, UX and release audit](docs/audit.md) · [Archivo font license](public/Archivo-OFL.txt)
+
+## Automatic updates
+
+Install 0.10.0 or later once over your existing copy. Windows checks on launch and every six hours and installs on normal quit. Android checks on launch or resume after six hours and can restart during installation. Android may require granting Luup installation access or confirming an update. Downloads use the current connection, including mobile data. No background service runs when Luup is closed.
+
+### Publishing stable updates
+
+1. Increment all app versions and the Android versionCode. Build release candidates from the same commit. Run `node --test scripts/updater.test.cjs`.
+2. Sign the APK with the existing Android release key via scripts/sign-android.ps1. Keep the name Luup-Android-X.Y.Z.apk.
+3. On the signing PC run `./scripts/sign-update.ps1 -Installer ./build/Luup-Setup-X.Y.Z.exe` against the final installer. This creates a detached .exe.sig using the Windows user-protected key in %LOCALAPPDATA%/LuupSigning/update.dpapi. Keep the signing keys backed up securely outside Git. The updater signature is independent of Windows Authenticode.
+4. Upload the installer, its .exe.sig, the signed APK and checksums to a draft GitHub release tagged vX.Y.Z. Verify GitHub asset SHA-256 digests before publishing as latest. Branch pushes and prereleases do not trigger client installs. A missing signature prevents Windows installation.
