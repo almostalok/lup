@@ -2,7 +2,7 @@ name: Build release candidates
 on:
   workflow_dispatch:
   push:
-    branches: [release/0.9.1]
+    branches: [release/0.10.0]
     paths:
       - 'android/**'
       - 'src/**'

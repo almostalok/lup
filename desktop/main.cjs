@@ -49,6 +49,9 @@ else {
       win.focus()
     })
     win.once('ready-to-show', () => win.show())
+    if (app.isPackaged && process.platform === 'win32' && !app.commandLine.hasSwitch('user-data-dir')) {
+      require('./updater.cjs').start(app)
+    }
     win.loadURL('luup://app/index.html')
   })
   app.on('window-all-closed', () => app.quit())

@@ -1,7 +1,7 @@
 [Setup]
 AppId=app.luup.planner
 AppName=Luup
-AppVersion=0.9.1
+AppVersion=0.10.0
 AppPublisher=almostalok
 AppPublisherURL=https://github.com/almostalok/lup
 DefaultDirName={localappdata}\Programs\Luup
@@ -11,7 +11,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 UninstallDisplayIcon={app}\Luup.exe
 SetupIconFile=luup.ico
 OutputDir=..\build
-OutputBaseFilename=Luup-Setup-0.9.1
+OutputBaseFilename=Luup-Setup-0.10.0
 Compression=lzma2/fast
 SolidCompression=yes
 WizardStyle=modern
@@ -23,3 +23,10 @@ Name: "{autoprograms}\Luup"; Filename: "{app}\Luup.exe"; WorkingDir: "{app}"; Co
 Name: "{autodesktop}\Luup"; Filename: "{app}\Luup.exe"; WorkingDir: "{app}"; Comment: "Luup"; AppUserModelID: "app.luup.planner"
 [Run]
 Filename: "{app}\Luup.exe"; Description: "Open Luup"; Flags: postinstall nowait skipifsilent
+
+[Code]
+function InitializeSetup(): Boolean;
+begin
+  if ExpandConstant('{param:LuupUpdate|0}') = '1' then Sleep(2500);
+  Result := True;
+end;
