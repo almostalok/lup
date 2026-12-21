@@ -565,8 +565,6 @@ sub {
   flex: 1;
   max-height: 540px;
   overflow: auto;
-  scrollbar-width: thin;
-  scrollbar-color: #676860 transparent;
   padding: 0 4px 3px;
 }
 .agenda > p {

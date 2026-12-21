@@ -3,8 +3,6 @@
   --caption-space: max(152px, calc(100vw - env(titlebar-area-width, 100vw) + 12px));
   --header-height: 78px;
   scroll-padding-top: calc(var(--header-height) + 10px);
-  scrollbar-width: thin;
-  scrollbar-color: #736b66 #100f0e;
 }
 .windows :is(.bar, .setup-header) {
   position: sticky;
