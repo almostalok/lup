@@ -17,24 +17,32 @@ vec3 curve(float u){
  if(shape==2) return vec3(.445*(sin(u)+2.*sin(2.*u)),.445*(cos(u)-2.*cos(2.*u)),.45*sin(3.*u));
  return vec3(1.29*cos(u),.73*sin(2.*u),.50*sin(u));
 }
-vec3 surface(float u,float v){
- vec3 c=curve(u);
- vec3 t=normalize(curve(u+.002)-curve(u-.002));
- vec3 a=normalize(cross(t,vec3(0,0,1))), b=cross(a,t);
- float twist=u*1.5+time*.22;
- vec2 section=spin(twist)*vec2(cos(v)*.47,sin(v)*.348);
- if(shape==1)section*=1.13;
- if(shape==2)section*=.74;
- return c+section.x*a+section.y*b;
+// Analytic curve derivative avoids resampling the centreline for each normal.
+vec3 tangent(float u){
+ if(shape==1) return vec3(-1.1*sin(u),1.08*cos(u),1.44*cos(3.*u+time*.36));
+ if(shape==2) return vec3(.445*(cos(u)+4.*cos(2.*u)),.445*(-sin(u)+4.*sin(2.*u)),1.35*cos(3.*u));
+ return vec3(-1.29*sin(u),1.46*cos(2.*u),.50*cos(u));
+}
+mat3 frameAt(float u){
+ vec3 t=normalize(tangent(u));
+ vec3 a=normalize(cross(t,vec3(0,0,1)));
+ return mat3(a,cross(a,t),curve(u));
 }
 void main(){
  float u=uv.x*2.*pi, v=uv.y*2.*pi;
  coord=vec2(u,v);
  vec3 p,n;
  if(orb.w==0.){
-   p=surface(u,v);
-   n=normalize(cross(surface(u+.001,v)-surface(u-.001,v),surface(u,v+.001)-surface(u,v-.001)));
-   if(dot(n,p-curve(u))<0.)n=-n;
+   float radius=shape==1?1.13:(shape==2?.74:1.);
+   mat2 twist=spin(u*1.5+time*.22);
+   vec2 offset=twist*(vec2(cos(v)*.47,sin(v)*.348)*radius);
+   mat3 basis=frameAt(u);
+   p=basis*vec3(offset,1.);
+   vec3 dv=basis*vec3(twist*vec2(-sin(v)*.47,cos(v)*.348),0.);
+   vec3 du=(frameAt(u+.002)-frameAt(u-.002))*vec3(offset,1.)
+           +basis*vec3(-offset.y,offset.x,0.)*.006;
+   n=normalize(cross(du,dv));
+   if(dot(n,p-basis[2])<0.)n=-n;
    float z=pose.z;
    p.yz=spin(pose.x)*p.yz;n.yz=spin(pose.x)*n.yz;
    p.xz=spin(pose.y)*p.xz;n.xz=spin(pose.y)*n.xz;
@@ -171,8 +179,8 @@ export function mountGlass(canvas: HTMLCanvasElement, input: GlassInput) {
   // Small planner cards need fewer triangles than the fullscreen landing scene.
   const compact = !!canvas.closest('.scene')
   gl.uniform1f(location('ribs'), compact ? 24 : 44)
-  const loop = compact ? grid(232, 72) : grid(360, 112),
-    ball = grid(48, 32)
+  const loop = compact ? grid(160, 48) : grid(288, 80),
+    ball = compact ? grid(24, 16) : grid(36, 24)
   gl.enable(gl.DEPTH_TEST)
   let x = 0,
     y = 0,
@@ -193,8 +201,11 @@ export function mountGlass(canvas: HTMLCanvasElement, input: GlassInput) {
     const side = Math.max(
       1,
       Math.min(
-        1550,
-        Math.ceil(canvas.clientWidth * Math.min(Math.max(devicePixelRatio, compact ? 1.45 : 1), 1.65)),
+        compact ? 480 : 1152,
+        Math.ceil(
+          canvas.clientWidth *
+            Math.min(Math.max(devicePixelRatio, compact ? 1.25 : 1), compact ? 1.4 : 1.5),
+        ),
       ),
     )
     if (canvas.width !== side || canvas.height !== side) {
@@ -210,6 +221,7 @@ export function mountGlass(canvas: HTMLCanvasElement, input: GlassInput) {
   }
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting
+    canvas.closest('.art-stage')?.toggleAttribute('data-away', !visible)
     dirty = true
     wake()
   })
@@ -218,6 +230,14 @@ export function mountGlass(canvas: HTMLCanvasElement, input: GlassInput) {
   sizeObserver.observe(canvas)
   resize()
   window.addEventListener('pointermove', mouse)
+  const points = [
+    [-1.18, 0.88, 0.33, 0.126, 1],
+    [1.29, -0.76, 0.86, 0.191, 1],
+    [-0.32, -1.56, 0.75, 0.063, 2],
+    [1.49, 0.44, -0.32, 0.051, 2],
+    [-1.52, 0.38, -0.6, 0.034, 2],
+  ]
+  let nextFrame = 0
   const render = (now: number) => {
     frame = 0
     if (
@@ -228,8 +248,14 @@ export function mountGlass(canvas: HTMLCanvasElement, input: GlassInput) {
     )
       return
     if (!input.paused) wake()
-    const dt = Math.min(0.05, (now - last) / 1000)
-    if (!input.paused && !dirty && dt < (compact && !transition ? 1 / 25 : 1 / 48)) return
+    // Keep a deadline instead of dropping the fractional part of each refresh.
+    // A fast burst follows gestures and scene changes, then settle to 30 Hz.
+    const fast = transition > 0 || index !== input.index || Math.abs(tx - x) + Math.abs(ty - y) > 0.08
+    const interval = 1000 / (fast ? 60 : 30)
+    if (!input.paused && !dirty && index === input.index && now + 1 < nextFrame) return
+    const dt = dirty || now - last > 250 ? 1 / 60 : Math.min(0.066, (now - last) / 1000)
+    nextFrame =
+      dirty || now - nextFrame > interval || now + 1 < nextFrame ? now + interval : nextFrame + interval
     last = now
     dirty = false
     if (index !== input.index && transition === 0) transition = 1
@@ -239,8 +265,9 @@ export function mountGlass(canvas: HTMLCanvasElement, input: GlassInput) {
     }
     if (!input.paused) {
       t += dt
-      x += (tx - x) * 0.045
-      y += (ty - y) * 0.045
+      const ease = 1 - Math.exp(-4 * dt)
+      x += (tx - x) * ease
+      y += (ty - y) * ease
     }
     const turn = Math.sin(transition * Math.PI)
     const base = [0.65, -0.22, 0.43][index]
@@ -259,13 +286,6 @@ export function mountGlass(canvas: HTMLCanvasElement, input: GlassInput) {
     gl.bindVertexArray(loop.vao)
     gl.drawElements(gl.TRIANGLES, loop.count, gl.UNSIGNED_SHORT, 0)
     gl.bindVertexArray(ball.vao)
-    const points = [
-      [-1.18, 0.88, 0.33, 0.126, 1],
-      [1.29, -0.76, 0.86, 0.191, 1],
-      [-0.32, -1.56, 0.75, 0.063, 2],
-      [1.49, 0.44, -0.32, 0.051, 2],
-      [-1.52, 0.38, -0.6, 0.034, 2],
-    ]
     points.forEach(([cx, cy, z, r, m], i) => {
       gl.uniform4f(
         orb,
@@ -298,5 +318,6 @@ export function mountGlass(canvas: HTMLCanvasElement, input: GlassInput) {
     gl.deleteVertexArray(ball.vao)
     stages.forEach((s) => gl.deleteShader(s))
     gl.deleteProgram(program)
+    if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext()
   }
 }

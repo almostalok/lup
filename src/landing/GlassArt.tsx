@@ -18,12 +18,44 @@ export function Art({ index, paused }: { index: number; paused: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
   // A reduced-motion first visit needs only the offline render.
   const [active, activate] = useState(!paused)
-  const input = useRef<GlassInput>({ index, paused })
+  const [sleeping, sleep] = useState(false)
+  const stopped = paused || sleeping
+  useEffect(() => {
+    if (paused) return
+    let timer = 0,
+      last = 0
+    let prevX = NaN,
+      prevY = NaN
+    function activity(event?: Event) {
+      if (event instanceof PointerEvent && event.type === 'pointermove') {
+        if (event.clientX === prevX && event.clientY === prevY) return
+        prevX = event.clientX
+        prevY = event.clientY
+      }
+      const now = performance.now()
+      if (timer && now - last < 500) return
+      last = now
+      clearTimeout(timer)
+      sleep(false)
+      timer = window.setTimeout(() => {
+        timer = 0
+        sleep(true)
+      }, 9000)
+    }
+    const events = ['pointerdown', 'pointermove', 'keydown', 'scroll', 'visibilitychange']
+    activity()
+    for (const name of events) document.addEventListener(name, activity, { passive: true })
+    return () => {
+      clearTimeout(timer)
+      for (const name of events) document.removeEventListener(name, activity)
+    }
+  }, [paused, index])
+  const input = useRef<GlassInput>({ index, paused: stopped })
   useEffect(() => {
     if (!paused) activate(true)
-    Object.assign(input.current, { index, paused })
+    Object.assign(input.current, { index, paused: stopped })
     input.current.wake?.()
-  }, [index, paused])
+  }, [index, paused, stopped])
   useEffect(() => {
     if (!active) return
     const canvas = ref.current!
@@ -34,7 +66,7 @@ export function Art({ index, paused }: { index: number; paused: boolean }) {
     }
   }, [active])
   return (
-    <div className="art-stage" aria-hidden="true">
+    <div className="art-stage" data-sleeping={sleeping} aria-hidden="true">
       <div className="space">
         <svg viewBox="0 0 900 900" className="orbit">
           <g fill="none" stroke="currentColor" strokeWidth=".8">

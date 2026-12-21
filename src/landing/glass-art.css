@@ -77,3 +77,11 @@ canvas[data-ready='true'] + .glass-static {
 .render-2 {
   background-image: url('./loop2.webp');
 }
+
+.art-stage:is([data-sleeping='true'], [data-away]) :is(.orbit, .art-bob),
+:is(.welcome, .intro):has(.art-stage[data-sleeping='true']) :is(.setup-kicker, .rhythm) i {
+  animation-play-state: paused;
+}
+.art-stage canvas[data-ready='true'] + .glass-static {
+  background-image: none;
+}
