@@ -24,12 +24,12 @@ test('landing has an accessible tour, download links and an independent planner 
   await page.getByText('How do I sync my devices?').click()
   await expect(page.locator('details[open] p')).toContainText('QR code')
   for (const [name, file] of [
-    ['Windows installer', 'Luup-Setup-0.9.0.exe'],
-    ['Android APK', 'Luup-Android-0.9.0.apk'],
+    ['Windows installer', 'Luup-Setup-0.9.1.exe'],
+    ['Android APK', 'Luup-Android-0.9.1.apk'],
   ]) {
     await expect(page.getByRole('link', { name })).toHaveAttribute(
       'href',
-      'https://github.com/almostalok/lup/releases/download/v0.9.0/' + file,
+      'https://github.com/almostalok/lup/releases/download/v0.9.1/' + file,
     )
   }
   await page.getByRole('link', { name: 'Open planner' }).click()

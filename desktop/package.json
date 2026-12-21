@@ -2,7 +2,7 @@
   "name": "luup",
   "productName": "Luup",
   "description": "Luup personal planner",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "main": "main.cjs",
   "private": true
 }
