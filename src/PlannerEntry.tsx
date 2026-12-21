@@ -3,4 +3,12 @@ import App from './App'
 import './glass.css'
 import './sync.css'
 import './planner-glass.css'
+import './windows.css'
+
+if (location.protocol === 'luup:') {
+  document.documentElement.classList.add('windows')
+  document.title = 'Luup'
+  const update = () => document.documentElement.classList.toggle('scrolled', window.scrollY > 1)
+  window.addEventListener('scroll', update, { passive: true })
+}
 export default App

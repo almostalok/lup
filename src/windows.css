@@ -1,0 +1,89 @@
+/* The transparent Windows caption overlay owns the top-right controls. */
+.windows {
+  --caption-space: max(152px, calc(100vw - env(titlebar-area-width, 100vw) + 12px));
+  --header-height: 78px;
+  scroll-padding-top: calc(var(--header-height) + 10px);
+  scrollbar-width: thin;
+  scrollbar-color: #736b66 #100f0e;
+}
+.windows :is(.bar, .setup-header) {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  -webkit-app-region: drag;
+  user-select: none;
+  margin-block: 0;
+  padding-top: 0;
+  padding-right: max(0px, calc(var(--caption-space) - (100vw - 100%) / 2));
+  min-height: var(--header-height);
+}
+.windows .app .bar {
+  min-height: var(--header-height);
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  column-gap: 14px;
+}
+.windows :is(.bar, .setup-header)::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc((100% - 100vw) / 2);
+  z-index: -1;
+}
+.windows.scrolled :is(.bar, .setup-header)::before {
+  background: #100e0def;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 1px #ffffff14;
+}
+.windows :is(.bar, .setup-header) :is(nav, button) {
+  -webkit-app-region: no-drag;
+}
+.windows:has(dialog[open]) :is(.bar, .setup-header) {
+  -webkit-app-region: no-drag;
+}
+.windows .app .tools {
+  padding-right: 4px;
+}
+.windows .welcome {
+  overflow: clip;
+}
+@media (max-width: 1200px) {
+  .windows {
+    --header-height: 120px;
+  }
+  .windows .app .bar {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 58px 54px;
+    padding-right: 0;
+    margin-bottom: 8px;
+  }
+  .windows .app .tools {
+    margin-right: var(--caption-space);
+  }
+  .windows .app nav {
+    grid-area: 2/1/3/3;
+    justify-self: center;
+    width: min(100%, 590px);
+  }
+  .windows .app nav button {
+    flex: 1;
+    padding-inline: 2px;
+  }
+}
+@media (max-width: 610px) {
+  .windows {
+    --header-height: 170px;
+  }
+  .windows .app .bar,
+  .windows .setup-header {
+    padding: 52px 0 0;
+  }
+  .windows .app .tools {
+    margin-right: 0;
+    padding: 0;
+  }
+  .windows .setup-header {
+    min-height: 104px;
+  }
+  .windows .app .bar {
+    column-gap: 0;
+  }
+}

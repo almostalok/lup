@@ -31,11 +31,15 @@ else {
       height: 960,
       minWidth: 360,
       minHeight: 520,
-      backgroundColor: '#111210',
+      title: 'Luup',
+      titleBarStyle: 'hidden',
+      titleBarOverlay: { color: '#00000000', symbolColor: '#fffaf5', height: 52 },
+      backgroundColor: '#090909',
       autoHideMenuBar: true,
       show: false,
       webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false },
     })
+    win.on('page-title-updated', (event) => event.preventDefault())
     win.removeMenu()
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
     win.webContents.on('will-attach-webview', (e) => e.preventDefault())
