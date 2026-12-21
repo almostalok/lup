@@ -18,7 +18,7 @@ await packager({
   overwrite: true,
   asar: true,
   prune: false,
-  win32metadata: { ProductName: 'Luup', FileDescription: 'Luup planner' },
+  win32metadata: { ProductName: 'Luup', FileDescription: 'Luup' },
 })
 
 if (process.argv.includes('--release')) {

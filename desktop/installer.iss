@@ -19,6 +19,7 @@ DisableProgramGroupPage=yes
 [Files]
 Source: "..\build\Luup-win32-x64\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 [Icons]
-Name: "{autoprograms}\Luup"; Filename: "{app}\Luup.exe"; AppUserModelID: "app.luup.planner"
+Name: "{autoprograms}\Luup"; Filename: "{app}\Luup.exe"; WorkingDir: "{app}"; Comment: "Luup"; AppUserModelID: "app.luup.planner"
+Name: "{autodesktop}\Luup"; Filename: "{app}\Luup.exe"; WorkingDir: "{app}"; Comment: "Luup"; AppUserModelID: "app.luup.planner"
 [Run]
 Filename: "{app}\Luup.exe"; Description: "Open Luup"; Flags: postinstall nowait skipifsilent
