@@ -1,7 +1,7 @@
 [Setup]
 AppId=app.luup.planner
 AppName=Luup
-AppVersion=0.11.1
+AppVersion=0.12.0
 AppPublisher=almostalok
 AppPublisherURL=https://github.com/almostalok/lup
 DefaultDirName={localappdata}\Programs\Luup
@@ -11,7 +11,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 UninstallDisplayIcon={app}\Luup.exe
 SetupIconFile=luup.ico
 OutputDir=..\build
-OutputBaseFilename=Luup-Setup-0.11.1
+OutputBaseFilename=Luup-Setup-0.12.0
 Compression=lzma2/fast
 SolidCompression=yes
 WizardStyle=modern

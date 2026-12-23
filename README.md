@@ -12,13 +12,21 @@ Today, Week, Year, Notes and Me share a single 3D scene. It pauses when you focu
 
 ![Today in Luup with sample plans and daily trackers](docs/Today.png)
 
+## Make Today your own
+
+Choose **Edit dashboard**. Drag a title handle to reorder widgets or use the arrow keys while the handle is focused. Drag the lower corner to change the minimum height and desktop width. Phones keep a single column. Use **Edit** to swap, hide or resize a widget with sliders. **New card** creates a persistent text pad, checklist or counter in one of six colors. **Reset** restores the default layout and keeps custom cards in **Add widget**.
+
+In **Notes → Idea board**, place sticky notes and text, sketch with **Draw**, or copy a note onto the canvas. Drag the top of a card to move it and its lower corner to resize. Select an item, choose **Connect**, then select another item. Repeat to remove the connection. Drag empty space to pan and tap the zoom percentage to reset the view.
+
 ## Install and sync
 
 [Install on iPhone](https://luup-web-e4da1c022b.alokisstudying.workers.dev/?ios) · [Platform downloads, pairing and home screen setup](docs/platforms.md)
 
-[Windows installer](https://github.com/almostalok/lup/releases/download/v0.11.1/Luup-Setup-0.11.1.exe) · [Android APK](https://github.com/almostalok/lup/releases/download/v0.11.1/Luup-Android-0.11.1.apk) · [Security review](docs/security.md)
+[Windows installer](https://github.com/almostalok/lup/releases/download/v0.12.0/Luup-Setup-0.12.0.exe) · [Android APK](https://github.com/almostalok/lup/releases/download/v0.12.0/Luup-Android-0.12.0.apk) · [Security review](docs/security.md)
 
-In **Me → Device sync**, choose **Show QR code** on a connected computer, then **Scan QR code** on Android. The code works once and expires in two minutes.
+In **Me → Device sync**, choose **Show QR code** on a connected device. On Android choose **Scan QR code**. In the iPhone Home Screen app choose **Scan QR with camera** and take a photo of the QR, or choose a saved image. Each code works once and expires in two minutes. Generate a fresh code for each device.
+
+Update every device before customizing a shared planner. Layouts, cards and the idea board travel with backups and sync. Older builds cannot upload changes once the cloud planner contains a custom workspace.
 
 See [Windows and Android setup](docs/devices.md) for installation, migration, cloud configuration, offline behavior and builds. Cloud sync needs a deployed Cloudflare Worker and D1 database.
 
@@ -89,7 +97,7 @@ In PowerShell, use `$env:LUP_BROWSER='msedge'` before running tests to use an in
 
 ## Automatic updates
 
-Install 0.11.1 or later once over your existing copy. Windows checks on launch and every six hours and installs on normal quit. Android checks on launch or resume after six hours and can restart during installation. Android may require granting Luup installation access or confirming an update. Downloads use the current connection, including mobile data. No background service runs when Luup is closed.
+Install 0.12.0 or later once over your existing copy. Windows checks on launch and every six hours and installs on normal quit. Android checks on launch or resume after six hours and can restart during installation. Android may require granting Luup installation access or confirming an update. Downloads use the current connection, including mobile data. No background service runs when Luup is closed.
 
 ### Publishing stable updates
 
