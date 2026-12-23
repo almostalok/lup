@@ -1,0 +1,9 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+ android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+ android:background="@drawable/todo_card" android:padding="12dp">
+ <TextView android:id="@+id/todo_header" android:layout_width="match_parent" android:layout_height="38dp"
+  android:text="Luup  ·  To-do list" android:textStyle="bold" android:textSize="17sp" android:textColor="#ff8656" android:gravity="center_vertical"/>
+ <LinearLayout android:id="@+id/todo_rows" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical"/>
+ <TextView android:id="@+id/todo_add" android:layout_width="match_parent" android:layout_height="39dp"
+  android:text="＋  Add to list" android:gravity="center_vertical" android:textColor="#ff986e" android:textSize="15sp"/>
+</LinearLayout>

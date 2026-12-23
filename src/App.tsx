@@ -1,3 +1,4 @@
+import { useWidget } from './widget'
 import { PlannerScene, glassHue, useMotion, MotionButton } from './PlannerScene'
 import { useCloud } from './cloud'
 import { useEffect, useState, useCallback } from 'react'
@@ -122,6 +123,7 @@ export default function App() {
     },
     [today, navigate],
   )
+  useWidget(p, error, update, () => openDay(today))
   const day = p.days[date] ?? emptyDay()
   const ctx: Context = {
     p,
