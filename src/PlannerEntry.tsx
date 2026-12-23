@@ -5,7 +5,7 @@ import './sync.css'
 import './planner-glass.css'
 import './windows.css'
 
-if (location.protocol === 'luup:') {
+if (location.protocol === 'luup:' && navigator.platform.startsWith('Win')) {
   document.documentElement.classList.add('windows')
   document.title = 'Luup'
   const update = () => document.documentElement.classList.toggle('scrolled', window.scrollY > 1)

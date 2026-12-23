@@ -1,4 +1,4 @@
-import { createInvite } from './pairing'
+import { createInvite, redeem } from './pairing'
 /// <reference types="vite/client" />
 import { useEffect, useRef, useState } from 'react'
 import { initial, type Planner } from './model'
@@ -188,6 +188,13 @@ export function useCloud(p: Planner, disabled: boolean, replace: (next: Planner)
   }, [active, owner, cache, tick, replace])
 
   async function pair(code: string) {
+    if (code.trim().startsWith('luup:pair:v1:')) {
+      try {
+        code = (await redeem(code.trim())).code
+      } catch {
+        return 'This one-time code is invalid or expired. Show a new QR and try again.'
+      }
+    }
     const device = parse(code)
     if (!device) return 'Paste the entire Luup pairing code.'
     try {

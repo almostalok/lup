@@ -4,7 +4,7 @@ const path = require('node:path')
 const fs = require('node:fs')
 const root = path.join(__dirname, 'dist')
 const policy =
-  "default-src 'self'; connect-src 'self' https://*.workers.dev; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+  "default-src 'self'; img-src 'self' blob:; connect-src 'self' https://*.workers.dev; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 protocol.registerSchemesAsPrivileged([
   { scheme: 'luup', privileges: { standard: true, secure: true, supportFetchAPI: true } },
 ])
@@ -26,18 +26,43 @@ else {
     })
     session.defaultSession.setPermissionRequestHandler((_web, _permission, cb) => cb(false))
     session.defaultSession.setPermissionCheckHandler(() => false)
+    if (process.platform === 'win32' && process.env.LOCALAPPDATA) {
+      const { ipcMain } = require('electron')
+      const codePath = path.join(process.env.LOCALAPPDATA, 'LuupSync', 'pairing-code.txt')
+      for (const action of ['setup-available', 'setup-connect']) {
+        ipcMain.handle(action, (event) => {
+          if (
+            event.sender !== win.webContents ||
+            event.senderFrame !== win.webContents.mainFrame ||
+            event.senderFrame.url !== 'luup://app/index.html'
+          )
+            return null
+          if (action === 'setup-available') return fs.existsSync(codePath)
+          return fs.readFileSync(codePath, 'utf8').trim()
+        })
+      }
+    }
     const win = new BrowserWindow({
       width: 1400,
       height: 960,
       minWidth: 360,
       minHeight: 520,
       title: 'Luup',
-      titleBarStyle: 'hidden',
-      titleBarOverlay: { color: '#00000000', symbolColor: '#fffaf5', height: 52 },
+      ...(process.platform === 'win32'
+        ? {
+            titleBarStyle: 'hidden',
+            titleBarOverlay: { color: '#00000000', symbolColor: '#fffaf5', height: 52 },
+          }
+        : {}),
       backgroundColor: '#090909',
       autoHideMenuBar: true,
       show: false,
-      webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false },
+      webPreferences: {
+        preload: path.join(__dirname, 'preload.cjs'),
+        sandbox: true,
+        contextIsolation: true,
+        nodeIntegration: false,
+      },
     })
     win.on('page-title-updated', (event) => event.preventDefault())
     win.removeMenu()

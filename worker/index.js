@@ -11,7 +11,7 @@ const enc = new TextEncoder()
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin')
-    const native = ['https://localhost', 'luup://app', 'http://127.0.0.1:5175', 'http://127.0.0.1:4180']
+    const native = ['capacitor://localhost', 'https://localhost', 'luup://app', 'http://127.0.0.1:5175', 'http://127.0.0.1:4180']
     if (origin && !native.includes(origin) && origin !== env.WEB_ORIGIN)
       return new Response(null, { status: 403, headers })
     const h = origin ? { ...headers, 'Access-Control-Allow-Origin': origin } : headers

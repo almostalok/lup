@@ -1,13 +1,18 @@
 import { ShowQR, ScanButton } from './PairDevices'
 import { initial } from './model'
 import { same } from './merge'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { downloadPlanner } from './backup'
 import { type Cloud } from './cloud'
 import { Heading, Modal } from './ui'
 import { Devices } from './icons'
 import type { Planner } from './model'
 
+declare global {
+  interface Window {
+    luupSetup?: { available(): Promise<boolean>; connect(): Promise<string> }
+  }
+}
 export function SyncPanel({
   cloud: c,
   today,
@@ -19,6 +24,13 @@ export function SyncPanel({
   saved: boolean
   p: Planner
 }) {
+  const [configured, configure] = useState(false)
+  useEffect(() => {
+    void window.luupSetup
+      ?.available()
+      .then(configure)
+      .catch(() => {})
+  }, [])
   const [busy, wait] = useState(false)
   const [notice, say] = useState('')
   const [decision, ask] = useState<{
@@ -37,7 +49,7 @@ export function SyncPanel({
           <p>
             {c.user
               ? c.user
-              : 'Connect your computer first, then scan its QR code on Android. Offline edits sync when you reconnect.'}
+              : 'Connect the first device with your private Cloudflare setup. On another device, scan its QR or paste its one-time code.'}
           </p>
           {c.user && <p>Disconnecting keeps this planner on this device.</p>}
         </div>
@@ -54,6 +66,28 @@ export function SyncPanel({
               }
             }}
           >
+            {configured && (
+              <>
+                <button
+                  type="button"
+                  className="primary"
+                  disabled={busy || !saved}
+                  onClick={async () => {
+                    wait(true)
+                    try {
+                      say(await c.pair(await window.luupSetup!.connect()))
+                    } catch {
+                      say('Could not open the saved setup. Paste your private code below.')
+                    } finally {
+                      wait(false)
+                    }
+                  }}
+                >
+                  Connect this PC
+                </button>
+                <p>Use the private Luup Cloud setup saved on this PC. Sync can upload this planner.</p>
+              </>
+            )}
             <ScanButton
               cloud={c}
               busy={busy || !saved}
@@ -78,7 +112,7 @@ export function SyncPanel({
           </form>
         ) : (
           <div>
-            {!c.choice && <ShowQR cloud={c} disabled={busy || !saved} />}
+            {!c.choice && <ShowQR cloud={c} disabled={busy || !saved || c.status !== 'Synced'} />}
             {c.choice ? (
               <>
                 <p>

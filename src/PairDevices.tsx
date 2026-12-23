@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { Capacitor, registerPlugin } from '@capacitor/core'
 import type { Cloud } from './cloud'
@@ -20,12 +20,38 @@ export function ScanButton({
   hasData: boolean
 }) {
   const [pending, setPending] = useState<{ host: string; code: string } | null>(null)
-  if (Capacitor.getPlatform() !== 'android') return null
-  async function scan() {
+  const android = Capacitor.getPlatform() === 'android'
+  const file = useRef<HTMLInputElement>(null)
+  async function fromImage(image: File) {
+    if (image.size > 16000000) throw Error()
+    const url = URL.createObjectURL(image)
+    try {
+      const picture = new Image()
+      picture.src = url
+      await picture.decode()
+      const ratio = Math.min(1, 1700 / Math.max(picture.width, picture.height))
+      const canvas = document.createElement('canvas')
+      canvas.width = picture.width * ratio
+      canvas.height = picture.height * ratio
+      const ctx = canvas.getContext('2d')!
+      ctx.drawImage(picture, 0, 0, canvas.width, canvas.height)
+      const { default: read } = await import('jsqr')
+      const result = read(
+        ctx.getImageData(0, 0, canvas.width, canvas.height).data,
+        canvas.width,
+        canvas.height,
+      )
+      if (!result) throw Error()
+      return { value: result.data }
+    } finally {
+      URL.revokeObjectURL(url)
+    }
+  }
+  async function scan(image?: File) {
     wait(true)
     say('')
     try {
-      const { value } = await scanner.scan()
+      const { value } = image ? await fromImage(image) : await scanner.scan()
       if (!value) return
       if (!value.startsWith('luup:pair:v1:')) {
         say('Scan the QR shown in Luup on your computer.')
@@ -39,17 +65,48 @@ export function ScanButton({
         say('This QR is unavailable. Check your connection and show a new QR on your computer.')
       }
     } catch {
-      say('Scanner unavailable. Check Google Play services or enter the pairing code below.')
+      say(
+        image
+          ? 'No readable QR found. Try a clearer photo or paste the one-time code.'
+          : 'Scanner unavailable. Use a QR photo or paste the one-time code.',
+      )
     } finally {
       wait(false)
     }
   }
   return (
     <>
-      <button className="primary" type="button" disabled={busy} onClick={scan}>
+      <input
+        hidden
+        style={{ display: 'none' }}
+        ref={file}
+        type="file"
+        accept="image/*"
+        onChange={(e) => {
+          const image = e.target.files?.[0]
+          e.target.value = ''
+          if (image) void scan(image)
+        }}
+      />
+      <button
+        className="primary"
+        type="button"
+        disabled={busy}
+        onClick={() => (android ? void scan() : file.current?.click())}
+      >
         <Devices />
-        Scan QR code
+        {android ? 'Scan QR code' : 'Scan QR from photo'}
       </button>
+      {android && (
+        <button
+          type="button"
+          className="secondary"
+          disabled={busy}
+          onClick={() => file.current?.click()}
+        >
+          Scan QR from photo
+        </button>
+      )}
       <p>On your computer, open Me → Device sync → Show QR code. Scan only your own screen.</p>
       {pending && (
         <Modal title="Connect this planner?" close={() => setPending(null)}>
@@ -80,7 +137,7 @@ export function ScanButton({
 }
 export function ShowQR({ cloud, disabled }: { cloud: Cloud; disabled: boolean }) {
   const [open, show] = useState(false)
-  if (Capacitor.isNativePlatform()) return null
+
   return (
     <>
       <button className="secondary" disabled={disabled} onClick={() => show(true)}>
@@ -156,7 +213,7 @@ function PairDialog({ cloud, close }: { cloud: Cloud; close: () => void }) {
       {invite ? (
         <div className="qr-panel">
           <p>
-            In Luup on Android, open <strong>Me → Device sync → Scan QR code</strong>.
+            On another device, open <strong>Me → Device sync → Scan QR</strong> or use a QR photo.
           </p>
           <QRCodeSVG
             value={invite.qr}
@@ -169,6 +226,16 @@ function PairDialog({ cloud, close }: { cloud: Cloud; close: () => void }) {
             One scan · {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')} left
           </strong>
           <small>{cloud.user}</small>
+          <details>
+            <summary>One-time pairing code</summary>
+            <input
+              aria-label="One-time code"
+              readOnly
+              value={invite.qr}
+              onFocus={(e) => e.currentTarget.select()}
+            />
+            <p>Select and copy this code to your other device. It expires with this QR.</p>
+          </details>
           <p>Keep this screen private. Scanning grants access to your planner.</p>
         </div>
       ) : (
