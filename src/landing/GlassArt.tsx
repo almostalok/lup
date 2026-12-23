@@ -14,7 +14,15 @@ export function Play({ pause = false }: { pause?: boolean }) {
   )
 }
 
-export function Art({ index, paused }: { index: number; paused: boolean }) {
+export function Art({
+  index,
+  paused,
+  children,
+}: {
+  index: number
+  paused: boolean
+  children?: React.ReactNode
+}) {
   const ref = useRef<HTMLCanvasElement>(null)
   // A reduced-motion first visit needs only the offline render.
   const [active, activate] = useState(!paused)
@@ -22,12 +30,14 @@ export function Art({ index, paused }: { index: number; paused: boolean }) {
   const stopped = paused || sleeping
   useEffect(() => {
     if (paused) return
+    const stage = ref.current?.closest('.art-stage')
+    const landing = !!stage?.closest('.landing')
     let timer = 0,
       last = 0
     let prevX = NaN,
       prevY = NaN
     function activity(event?: Event) {
-      if (document.hidden || ref.current?.closest('.art-stage')?.hasAttribute('data-away')) return
+      if (document.hidden || stage?.hasAttribute('data-away')) return
       if (event instanceof PointerEvent && event.type === 'pointermove') {
         if (event.clientX === prevX && event.clientY === prevY) return
         prevX = event.clientX
@@ -38,10 +48,13 @@ export function Art({ index, paused }: { index: number; paused: boolean }) {
       last = now
       clearTimeout(timer)
       sleep(false)
-      timer = window.setTimeout(() => {
-        timer = 0
-        sleep(true)
-      }, 9000)
+      timer = window.setTimeout(
+        () => {
+          timer = 0
+          sleep(true)
+        },
+        landing ? 4600 : 9000,
+      )
     }
     const events = ['pointerdown', 'pointermove', 'keydown', 'scroll', 'visibilitychange']
     const visible = new IntersectionObserver(([entry]) => {
@@ -72,8 +85,9 @@ export function Art({ index, paused }: { index: number; paused: boolean }) {
     }
   }, [active])
   return (
-    <div className="art-stage" data-sleeping={sleeping} aria-hidden="true">
-      <div className="space">
+    <div className="art-stage" data-sleeping={sleeping} aria-hidden={children ? undefined : true}>
+      {children}
+      <div className="space" aria-hidden="true">
         <svg viewBox="0 0 900 900" className="orbit">
           <g fill="none" stroke="currentColor" strokeWidth=".8">
             <ellipse

@@ -161,6 +161,7 @@
   height: clamp(340px, 65cqw, 520px);
 }
 .demo-grid {
+  container-type: size;
   --curve: cubic-bezier(0.22, 0.89, 0.26, 1);
   --g: clamp(4px, 1cqw, 8px);
 }
@@ -168,22 +169,22 @@
   position: absolute;
   left: 0;
   top: 0;
+  translate: var(--tx, 0px) var(--ty, 0px);
   width: var(--split);
   height: var(--row);
   padding: var(--g);
   transition:
-    left 0.55s var(--curve),
-    top 0.55s var(--curve),
+    translate 0.5s var(--curve),
     width 0.5s var(--curve),
     height 0.5s var(--curve),
     transform 0.36s var(--curve);
 }
 .demo-widget[data-column='1'] {
-  left: var(--split);
+  --tx: calc(100cqw - 100%);
   width: calc(100% - var(--split));
 }
 .demo-widget[data-row='1'] {
-  top: var(--row);
+  --ty: calc(100cqh - 100%);
   height: calc(100% - var(--row));
 }
 .widget-face {
@@ -232,19 +233,6 @@
 }
 .demo-widget[data-lift='true'] .widget-face {
   border-color: var(--accent);
-}
-.studio-frame::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border-radius: inherit;
-  background: linear-gradient(113deg, transparent 35%, #ffe1d013 47%, transparent 55%);
-  background-size: 240% 100%;
-  background-position: calc(50% + var(--slope, 0) * 110%) 0;
-}
-.landing[data-paused='true'] .studio-frame::after {
-  display: none;
 }
 .landing .demo-grip,
 .landing .grow-demo {
@@ -450,6 +438,7 @@
   justify-content: space-between;
 }
 .demo-plane {
+  container-type: size;
   background:
     radial-gradient(circle, #ffebdc38 1px, transparent 1.45px) 0 0 / 19px 19px,
     linear-gradient(125deg, #291c17, #101010 75%);
@@ -466,22 +455,20 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  transform: rotate(var(--tilt));
+  transform: translate(var(--x), var(--y)) rotate(var(--tilt));
   border-radius: 5px 5px 20px 5px;
   box-shadow:
     inset 0 1px 1px #fffa,
     0 12px 22px #0005;
   transition:
-    left 0.62s cubic-bezier(0.2, 0.81, 0.22, 1),
-    top 0.62s cubic-bezier(0.2, 0.81, 0.22, 1),
-    background 0.3s,
-    transform 0.3s;
+    background-color 0.3s,
+    transform 0.62s cubic-bezier(0.2, 0.81, 0.22, 1);
 }
 .demo-paper[data-picked='true'] {
   z-index: 4;
 }
 .demo-paper[data-lift='true'] {
-  transform: rotate(0) scale(1.03);
+  transform: translate(var(--x), var(--y)) scale(1.03);
 }
 .landing .demo-paper .demo-grip {
   position: static;
@@ -514,33 +501,24 @@
 .demo-paper textarea:focus-visible {
   outline: 0;
 }
-.demo-wires,
-.demo-sketch {
+.demo-wires {
   position: absolute;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
-.demo-sketch {
-  width: 21%;
-  height: 25%;
-  bottom: 16%;
-  right: 8%;
-}
+
 .demo-wires path {
   transition: d 0.62s cubic-bezier(0.2, 0.81, 0.22, 1);
 }
 .demo-plane:has([data-lift='true']) path {
   transition: none;
 }
-.seen .demo-wires path,
-.seen .demo-sketch path {
+.seen .demo-wires path {
   stroke-dasharray: 1 1;
   animation: trace 0.95s 0.34s ease-out backwards;
 }
-.seen .demo-sketch path {
-  animation-delay: 0.76s;
-}
+
 @keyframes trace {
   from {
     stroke-dashoffset: 1;
@@ -642,38 +620,18 @@
 .devices[data-phase='linked'] .phone img {
   animation: change-view 0.58s;
 }
-.devices[data-phase='linked']::after {
-  content: '';
-  position: absolute;
-  inset: 20%;
-  border-radius: 50%;
-  border: 2px solid #ff8f56;
-  animation: paired-wave 0.95s ease-out forwards;
-  pointer-events: none;
-  opacity: 0;
-}
-@keyframes paired-wave {
-  from {
-    transform: scale(0.45);
-    opacity: 0.96;
-  }
-  to {
-    transform: scale(1.95);
-    opacity: 0;
-  }
-}
 @keyframes laser {
   from {
-    top: 34%;
+    transform: translateY(-16cqh);
   }
   to {
-    top: 66%;
+    transform: translateY(16cqh);
   }
 }
 @keyframes phone-scan {
   35%,
   74% {
-    transform: translate(-95%, -14%) rotateY(-4deg) rotateZ(0deg) scale(1.06);
+    transform: translate(-170%, -7%) rotateY(-4deg) rotateZ(0deg) scale(1.06);
   }
 }
 .pair-control {
@@ -780,9 +738,7 @@
   .demo-widget[data-column='1'] {
     width: 50%;
   }
-  .demo-widget[data-column='1'] {
-    left: 50%;
-  }
+
   .demo-widget .widget-face {
     padding: 12px 8px;
   }

@@ -1,5 +1,6 @@
 import { useState, useRef, type PointerEvent, type CSSProperties } from 'react'
 import { Check, Clock3, Droplet, Moon, Plus, Minus, NotebookPen, Pencil, Devices } from '../icons'
+import { Thread, CameraSketch, Print } from './Threads'
 import { QRCodeSVG } from 'qrcode.react'
 
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(n, hi))
@@ -128,6 +129,7 @@ export function DashboardDemo() {
   }
   return (
     <section className="story wrap" id="features" aria-labelledby="daily-title">
+      <Thread reverse />
       <div className="story-copy reveal">
         <div className="kicker">Custom dashboard</div>
         <h2 id="daily-title">
@@ -359,9 +361,9 @@ export function DashboardDemo() {
 
 const papers = ['#ffdf86', '#a0e4c5', '#ffad86', '#c6b2ff']
 const notes = [
-  { x: 7, y: 10, text: 'Photo walk\nSunday at 7', color: 0 },
-  { x: 59, y: 17, text: 'Find reflections after the rain', color: 1 },
-  { x: 18, y: 60, text: 'Print six frames for a tiny zine', color: 2 },
+  { x: 6, y: 8, text: 'Photo walk\nSunday at 7', color: 0 },
+  { x: 58, y: 23, text: 'Puddles & neon signs', color: 1 },
+  { x: 16, y: 60, text: 'Six frames. One tiny zine.', color: 2 },
 ]
 export function BoardDemo() {
   const [items, set] = useState(notes)
@@ -384,28 +386,32 @@ export function BoardDemo() {
   }
   return (
     <section className="story wrap board-story" id="board" aria-labelledby="board-title">
+      <Thread />
       <div className="story-copy reveal">
         <div className="kicker">Idea board</div>
         <h2 id="board-title">
-          A place to
+          From a walk
           <br />
-          <em>think out loud.</em>
+          <em>to a photo zine.</em>
         </h2>
-        <p>Sketch, link sticky notes and bring your writing from Notes onto one canvas.</p>
+        <p>
+          Turn a Sunday photo walk into a little book. Edit a note, add a shot idea or rearrange the
+          sequence.
+        </p>
         <button
           className="story-action"
           onClick={() => {
             const layout = arranged
               ? [
-                  [7, 10],
-                  [59, 17],
-                  [18, 60],
+                  [6, 8],
+                  [58, 23],
+                  [16, 60],
                   [63, 63],
                 ]
               : [
-                  [59, 5],
-                  [5, 30],
-                  [57, 59],
+                  [57, 6],
+                  [5, 22],
+                  [55, 60],
                   [6, 63],
                 ]
             set(items.map((n, i) => ({ ...n, x: layout[i][0], y: layout[i][1] })))
@@ -419,7 +425,7 @@ export function BoardDemo() {
       <div className="demo-stage board-demo reveal">
         <div className="studio-frame">
           <div className="demo-toolbar">
-            <strong>Idea board</strong>
+            <strong>Sunday walk</strong>
             <button
               className="demo-add"
               disabled={items.length === 4}
@@ -441,7 +447,14 @@ export function BoardDemo() {
               }}
             />
           </div>
-          <div className="demo-plane" ref={plane}>
+          <div
+            className="demo-plane"
+            ref={plane}
+            data-arranged={arranged}
+            data-extra={items.length === 4}
+          >
+            <CameraSketch />
+            <Print />
             <svg
               className="demo-wires"
               viewBox="0 0 100 100"
@@ -466,21 +479,7 @@ export function BoardDemo() {
                 )
               })}
             </svg>
-            <svg
-              className="demo-sketch"
-              viewBox="0 0 120 100"
-              fill="none"
-              stroke="#ff8956"
-              strokeWidth="4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path
-                pathLength="1"
-                d="M10 77q33-3 52-30c20-31-14-40-19-16S84 59 108 14m-27 6 29-9-1 28"
-              />
-            </svg>
+
             {positions.map((n, i) => (
               <div
                 key={i}
@@ -489,9 +488,9 @@ export function BoardDemo() {
                 data-picked={selected === i}
                 style={
                   {
-                    left: n.x + '%',
-                    top: n.y + '%',
-                    background: papers[n.color],
+                    '--x': n.x + 'cqw',
+                    '--y': n.y + 'cqh',
+                    backgroundColor: papers[n.color],
                     '--tilt': [-5, 5, -2, 4][i] + 'deg',
                   } as CSSProperties
                 }
@@ -544,14 +543,22 @@ export function PairPreview({ phone = false }: { phone?: boolean }) {
           bgColor="#fff9f0"
         />
       </div>
-      {!phone && <strong>Pair device</strong>}
+      {phone ? (
+        <>
+          <span className="sensor" /> <span className="shutter" />
+        </>
+      ) : (
+        <strong>Pair device</strong>
+      )}
     </div>
   )
 }
 export function PairControl({
   phase,
+  done,
   onScan,
 }: {
+  done: boolean
   phase: 'ready' | 'scan' | 'linked'
   onScan: () => void
 }) {
@@ -563,7 +570,9 @@ export function PairControl({
       </button>
       <span role="status">
         {phase === 'linked'
-          ? 'Paired in demo. Try the task.'
+          ? done
+            ? 'Task completed on both devices.'
+            : 'Paired in demo. Try the task.'
           : phase === 'scan'
             ? 'Linking demo devices…'
             : 'Demo only · no camera needed'}

@@ -10,11 +10,13 @@ import {
   releaseNotes,
 } from '../downloads'
 import { useEffect, useRef, useState, type TouchEvent } from 'react'
-import { ArrowRight, Wordmark, Download, Plus, X, CalendarDays, Sun, Target } from '../icons'
+import { Check, ArrowRight, Wordmark, Download, Plus, X, CalendarDays, Sun, Target } from '../icons'
 import { Art, Play } from './GlassArt'
 import { DashboardDemo, BoardDemo, PairControl, PairPreview } from './Showcase'
 import './landing.css'
 import './showcase.css'
+import { Thread, Signal, drawThread } from './Threads'
+import './motion.css'
 
 const day = new URL('./day.webp', import.meta.url).href
 const week = new URL('./week.webp', import.meta.url).href
@@ -169,10 +171,10 @@ const faq = [
   ],
 ]
 const sections = [
+  ['Views', 'views'],
   ['Dashboard', 'features'],
   ['Idea board', 'board'],
   ['Sync', 'sync'],
-  ['Views', 'views'],
   ['FAQ', 'faq'],
 ]
 function Logo() {
@@ -189,30 +191,51 @@ function Open() {
     </a>
   )
 }
-function Banner() {
+function Banner({ paused, toggle }: { paused: boolean; toggle: () => void }) {
   const [menu, setMenu] = useState(false)
   const [active, mark] = useState('top')
   useEffect(() => {
-    function update() {
-      let id = 'top'
-      for (const [, key] of sections)
-        if ((document.getElementById(key)?.getBoundingClientRect().top ?? Infinity) < innerHeight * 0.45)
-          id = key
-      mark(id)
+    const parts = sections.map(([, id]) => document.getElementById(id)!)
+    let track: IntersectionObserver
+    function resize() {
+      track?.disconnect()
+      track = new IntersectionObserver(
+        () => {
+          const active = parts
+            .filter((el) => el.getBoundingClientRect().top <= innerHeight * 0.46 + 1)
+            .at(-1)
+          mark(active?.id ?? 'top')
+        },
+        {
+          rootMargin:
+            '-' +
+            Math.floor(innerHeight * 0.45) +
+            'px 0px -' +
+            Math.floor(innerHeight * 0.54) +
+            'px 0px',
+        },
+      )
+      for (const part of parts) track.observe(part)
     }
+    resize()
+    addEventListener('resize', resize)
     const escape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setMenu(false)
     }
-    addEventListener('scroll', update, { passive: true })
     addEventListener('keydown', escape)
-    update()
     return () => {
-      removeEventListener('scroll', update)
+      track.disconnect()
+      removeEventListener('resize', resize)
       removeEventListener('keydown', escape)
     }
   }, [])
   return (
-    <header className={'mast' + (menu ? ' menu-open' : '')}>
+    <header
+      onBlur={(e) => {
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) setMenu(false)
+      }}
+      className={'mast' + (menu ? ' menu-open' : '')}
+    >
       <div className="wrap">
         <Logo />
         <nav aria-label="Page sections" id="site-sections">
@@ -227,7 +250,17 @@ function Banner() {
             </a>
           ))}
         </nav>
-        <Open />
+        <div className="mast-actions">
+          <button
+            className="motion-toggle"
+            onClick={toggle}
+            aria-label={paused ? 'Enable motion' : 'Pause motion'}
+            title={paused ? 'Enable motion' : 'Pause motion'}
+          >
+            <Play pause={!paused} />
+          </button>
+          <Open />
+        </div>
         <button
           aria-controls="site-sections"
           aria-label={menu ? 'Close menu' : 'Open menu'}
@@ -251,15 +284,28 @@ function Tour({ paused }: { paused: boolean }) {
   const [selected, select] = useState(0)
   const [visible, show] = useState(false)
   const tour = useRef<HTMLElement>(null)
+  const [near, load] = useState(false)
+  const [expanded, enlarge] = useState(false)
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => show(entry.isIntersecting))
     observer.observe(tour.current!)
+    const preload = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          load(true)
+          preload.disconnect()
+        }
+      },
+      { rootMargin: '180px' },
+    )
+    preload.observe(tour.current!.querySelector('.preview')!)
     const hide = () => {
       if (document.hidden) play(false)
     }
     document.addEventListener('visibilitychange', hide)
     return () => {
       observer.disconnect()
+      preload.disconnect()
       document.removeEventListener('visibilitychange', hide)
     }
   }, [])
@@ -284,6 +330,7 @@ function Tour({ paused }: { paused: boolean }) {
   })
   return (
     <section ref={tour} id="views" className="feature wrap">
+      <Thread />
       <div className="center-intro reveal">
         <div className="kicker">Inside Luup</div>
         <h2>
@@ -327,19 +374,24 @@ function Tour({ paused }: { paused: boolean }) {
           aria-label={'Enlarge ' + pane.label + ' preview'}
           onClick={() => {
             play(false)
+            enlarge(true)
             lightbox.current?.showModal()
           }}
         >
-          <picture key={pane.label}>
-            <source media="(max-width: 600px)" srcSet={screens[selected]} width="390" height="844" />
-            <img
-              src={pane.image}
-              width="1360"
-              height="980"
-              alt={'Luup ' + pane.label + ' view with example tasks, goals and routines'}
-              loading="lazy"
-            />
-          </picture>
+          {near ? (
+            <picture key={pane.label}>
+              <source media="(max-width: 600px)" srcSet={screens[selected]} width="390" height="844" />
+              <img
+                src={pane.image}
+                width="1360"
+                height="980"
+                alt={'Luup ' + pane.label + ' view with example tasks, goals and routines'}
+                loading="lazy"
+              />
+            </picture>
+          ) : (
+            <span className="view-placeholder" />
+          )}
           <span className="sheen" />
           <span className="zoom" aria-hidden="true">
             <svg
@@ -357,6 +409,7 @@ function Tour({ paused }: { paused: boolean }) {
       </div>
       <dialog
         className="lightbox"
+        onClose={() => enlarge(false)}
         ref={lightbox}
         aria-label={pane.label + ' preview'}
         onClick={(e) => {
@@ -366,10 +419,12 @@ function Tour({ paused }: { paused: boolean }) {
         <button aria-label="Close preview" onClick={() => lightbox.current?.close()}>
           <X />
         </button>
-        <picture>
-          <source media="(max-width: 600px)" srcSet={screens[selected]} />
-          <img src={pane.image} alt={'Luup ' + pane.label + ' view'} loading="lazy" />
-        </picture>
+        {expanded && (
+          <picture>
+            <source media="(max-width: 600px)" srcSet={screens[selected]} />
+            <img src={pane.image} alt={'Luup ' + pane.label + ' view'} loading="lazy" />
+          </picture>
+        )}
       </dialog>
       <a className="text-link" href="?app">
         Try the planner <ArrowRight />
@@ -395,17 +450,33 @@ function Sync({ paused }: { paused: boolean }) {
   const [done, setDone] = useState(false)
   return (
     <section className="sync-story wrap" id="sync">
+      <Thread reverse />
       <div className="devices" data-done={done} data-phase={phase}>
-        {[1, 2, 3, 4, 5].map((n) => (
-          <i key={n} style={{ '--n': n } as React.CSSProperties} />
-        ))}
+        <Signal done={done} />
         <div className="mini-screen">
           <img src={desktopPair[Number(done)]} loading="lazy" width="1440" height="900" alt="" />
-          {phase !== 'linked' && <PairPreview />}
+          {phase !== 'linked' ? (
+            <PairPreview />
+          ) : (
+            done && (
+              <div className="task-receipt" aria-hidden="true">
+                <Check />
+                Send the pitch
+              </div>
+            )
+          )}
         </div>
         <div className="phone">
           <img src={done ? synced : mobile} loading="lazy" width="390" height="844" alt="" />
-          {phase !== 'linked' && <PairPreview phone />}
+          {phase !== 'linked' ? (
+            <PairPreview phone />
+          ) : (
+            done && (
+              <div className="task-delivered" aria-hidden="true">
+                <Check />
+              </div>
+            )
+          )}
         </div>
         <button
           type="button"
@@ -421,18 +492,18 @@ function Sync({ paused }: { paused: boolean }) {
           <small>{done ? 'Synced' : 'Try it'}</small>
         </button>
       </div>
-      <div className="reveal">
+      <div className="reveal sync-copy">
         <div className="kicker">QR pairing</div>
         <h2>
-          One scan.
+          On your desk.
           <br />
-          <em>In sync.</em>
+          <em>In your pocket.</em>
         </h2>
         <p>
-          Show a one-time QR code in Me → Device sync. Scan it in Luup on your phone, then check off a
-          task on either device.
+          Scan the code from Me → Device sync with Luup on your phone. In the demo, tap “Send the pitch”
+          to see both screens update.
         </p>
-        <PairControl phase={phase} onScan={simulate} />
+        <PairControl phase={phase} onScan={simulate} done={done} />
         <p className="fine">Optional sync uses your own Cloudflare Worker.</p>
         <Film />
         <a className="text-link" href={repo + '/blob/main/docs/platforms.md'}>
@@ -532,19 +603,21 @@ export default function Landing() {
   const page = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const root = page.current!
-    const moving = Array.from(root.querySelectorAll<HTMLElement>('.preview,.devices,.demo-stage'))
+    const clips = new Map<Element, () => void>()
+    const moving = new Set<HTMLElement>()
+    const lead = root.querySelector<HTMLElement>('.lead')!
     let frame = 0
     function scroll() {
       if (!frame) frame = requestAnimationFrame(paint)
     }
     function paint() {
       frame = 0
-      const boxes = moving.map((el) => el.getBoundingClientRect())
+      const boxes = Array.from(moving, (el) => [el, el.getBoundingClientRect()] as const)
       const amount = Math.min(1, Math.max(0, scrollY / innerHeight))
-      root.style.setProperty('--drift', paused ? '0' : String(amount))
+      if (!paused && lead.style.getPropertyValue('--drift') !== String(amount))
+        lead.style.setProperty('--drift', String(amount))
       root.classList.toggle('scrolled', scrollY > 46)
-      for (const [i, el] of moving.entries()) {
-        const box = boxes[i]
+      for (const [el, box] of boxes) {
         if (!paused && (box.top > innerHeight || box.bottom < 0)) continue
         const slope = Math.min(
           1,
@@ -555,16 +628,43 @@ export default function Landing() {
     }
     const observer = new IntersectionObserver((entries) =>
       entries.forEach((e) => {
+        if (e.target.classList.contains('story-thread')) {
+          clips.get(e.target)?.()
+          clips.delete(e.target)
+          if (
+            !paused &&
+            e.isIntersecting &&
+            !e.target.classList.contains('seen') &&
+            typeof Element.prototype.animate === 'function'
+          )
+            clips.set(e.target, drawThread(e.target))
+        }
+        if (
+          !paused &&
+          e.target instanceof HTMLElement &&
+          e.target.matches('.preview,.devices,.demo-stage')
+        ) {
+          if (e.isIntersecting) moving.add(e.target)
+          else moving.delete(e.target)
+          scroll()
+        }
         e.target.classList.toggle('in-view', e.isIntersecting)
         if (e.isIntersecting) e.target.classList.add('seen')
       }),
     )
-    root.querySelectorAll('.reveal,.get,.devices,.intro,.preview').forEach((el) => observer.observe(el))
+    root
+      .querySelectorAll('.reveal,.get,.devices,.intro,.preview,.story-thread')
+      .forEach((el) => observer.observe(el))
     scroll()
     addEventListener('scroll', scroll, { passive: true })
     addEventListener('resize', scroll)
     return () => {
+      clips.forEach((stop) => stop())
       cancelAnimationFrame(frame)
+      lead.style.removeProperty('--drift')
+      root
+        .querySelectorAll<HTMLElement>('.preview,.devices,.demo-stage')
+        .forEach((el) => el.style.removeProperty('--slope'))
       observer.disconnect()
       removeEventListener('scroll', scroll)
       removeEventListener('resize', scroll)
@@ -576,11 +676,22 @@ export default function Landing() {
   }, [])
   return (
     <div className="landing" ref={page} data-paused={paused}>
-      <Banner />
+      <Banner paused={paused} toggle={() => pause(!paused)} />
       <main>
         <section id="top" className="intro">
           <div className="wrap lead" {...swipe}>
-            <Art index={index} paused={paused} />
+            <Art index={index} paused={paused}>
+              <button
+                className="sculpture-target"
+                aria-label="Next scene"
+                title="Change sculpture"
+                onClick={() => choose((index + 1) % 3)}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight')
+                    choose((index + (e.key === 'ArrowLeft' ? 2 : 1)) % 3)
+                }}
+              />
+            </Art>
             <div className="orbit-task" key={'task' + index} aria-hidden="true">
               <svg viewBox="0 0 24 24" width="23" height="23">
                 <circle cx="12" cy="12" r="11" fill="var(--accent)" />
@@ -621,7 +732,7 @@ export default function Landing() {
                   <Download size={19} />
                   {appleMobile ? 'Install Luup' : 'Download Luup'}
                 </a>
-                <a className="watch" href="#features">
+                <a className="watch" href="#views">
                   <span>
                     <Play />
                   </span>
@@ -631,40 +742,18 @@ export default function Landing() {
             </div>
           </div>
           <div className="wrap baseline">
-            <a className="explore" href="#features">
+            <a className="explore" href="#views">
               <ArrowRight size={17} />
               Scroll to explore
             </a>
-            <div className="transport">
-              <button
-                className="motion"
-                onClick={() => pause(!paused)}
-                aria-label={paused ? 'Enable motion' : 'Pause motion'}
-                title={paused ? 'Enable motion' : 'Pause motion'}
-              >
-                <Play pause={!paused} />
-              </button>
-              <span className="count">
-                0{index + 1}
-                <i>
-                  <b style={{ transform: 'translateX(' + index * 100 + '%)' }} />
-                </i>
-                <span>03</span>
-              </span>
-              <button aria-label="Previous scene" onClick={() => choose((index + 2) % 3)}>
-                <ArrowRight size={17} />
-              </button>
-              <button aria-label="Next scene" onClick={() => choose((index + 1) % 3)}>
-                <ArrowRight size={17} />
-              </button>
-            </div>
           </div>
         </section>
+        <Tour paused={paused} />
         <DashboardDemo />
         <BoardDemo />
         <Sync paused={paused} />
-        <Tour paused={paused} />
         <section className="faq wrap" id="faq">
+          <Thread />
           <div className="reveal">
             <div className="kicker">FAQ</div>
             <h2>
