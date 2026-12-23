@@ -1,3 +1,4 @@
+import { Board } from './Board'
 import { SceneSlot } from './PlannerScene'
 import { SyncPanel } from './SyncPanel'
 import type { Cloud } from './cloud'
@@ -111,7 +112,9 @@ export function Week({ p, date, today, openDay, commit }: Context) {
     </div>
   )
 }
-export function Notes({ p, update, openDay, commit, initialQuery }: Context & { initialQuery: string }) {
+export function Notes(ctx: Context & { initialQuery: string }) {
+  const { p, update, openDay, commit, initialQuery } = ctx
+  const [board, showBoard] = useState(false)
   const [text, search] = useState(initialQuery)
   const [remove, setRemove] = useState('')
   const query = text.trim().toLowerCase()
@@ -125,88 +128,106 @@ export function Notes({ p, update, openDay, commit, initialQuery }: Context & { 
   )
   return (
     <div className="notes">
-      <section className={p.notes.length ? 'note-head' : 'note-head empty'}>
-        <SceneSlot />
-        <Heading icon={FileText} title="Notes">
-          {p.notes.length} {p.notes.length === 1 ? 'note' : 'notes'}
-        </Heading>
-        {!p.notes.length && <p className="hint">Capture an idea or look back through your journal.</p>}
-        <div className="row">
-          <input
-            type="search"
-            aria-label="Search notes"
-            placeholder="Search notes"
-            value={text}
-            onChange={(e) => search(e.target.value)}
-          />
-          <button
-            className="primary"
-            onClick={() => {
-              search('')
-              update({ notes: [{ id: uid(), body: '' }, ...p.notes] })
-              requestAnimationFrame(() =>
-                document.querySelector<HTMLTextAreaElement>('.notes textarea')?.focus(),
-              )
-            }}
-          >
-            <Plus size={16} />
-            New note
-          </button>
-        </div>
-      </section>
-      {query && !notes.length && (
-        <p className="notes-empty" role="status">
-          No matching notes. <button onClick={() => search('')}>Clear search</button>
-        </p>
-      )}
-      {notes.map((n) => (
-        <section key={n.id}>
-          <Heading icon={NotebookPen} title="Note">
-            <button aria-label="Delete note" onClick={() => setRemove(n.id)}>
-              <Trash2 size={16} />
-            </button>
-          </Heading>
-          <textarea
-            aria-label="Note text"
-            rows={7}
-            placeholder="Start writing…"
-            value={n.body}
-            onChange={(e) =>
-              update({ notes: p.notes.map((x) => (x === n ? { ...n, body: e.target.value } : x)) })
-            }
-          />
-        </section>
-      ))}
-      <section className="entries">
-        <Heading icon={BookOpen} title="One line a day">
-          {entries.length} entries
-        </Heading>
-        {entries.map(([d, day]) => (
-          <button className="row" key={d} onClick={() => openDay(d)}>
-            <small>{d}</small>
-            {day.line}
-            <ChevronRight size={14} />
-          </button>
-        ))}
-        {!entries.length && (
-          <p>{text ? 'No matching journal entries.' : 'Your daily reflections will appear here.'}</p>
-        )}
-      </section>
-      {remove && (
-        <Modal title="Delete this note?" close={() => setRemove('')}>
-          <div className="row">
-            <button onClick={() => setRemove('')}>Cancel</button>
-            <button
-              className="primary"
-              onClick={() => {
-                commit({ notes: p.notes.filter((n) => n.id !== remove) }, 'Note deleted')
-                setRemove('')
-              }}
-            >
-              Delete
-            </button>
-          </div>
-        </Modal>
+      <div className="note-switch studio-actions">
+        <button aria-pressed={!board} onClick={() => showBoard(false)}>
+          <FileText />
+          Notes list
+        </button>
+        <button aria-pressed={board} onClick={() => showBoard(true)}>
+          <Grid3X3 />
+          Idea board
+        </button>
+      </div>
+      {board ? (
+        <Board ctx={ctx} />
+      ) : (
+        <>
+          <section className={p.notes.length ? 'note-head' : 'note-head empty'}>
+            <SceneSlot />
+            <Heading icon={FileText} title="Notes">
+              {p.notes.length} {p.notes.length === 1 ? 'note' : 'notes'}
+            </Heading>
+            {!p.notes.length && (
+              <p className="hint">Capture an idea or look back through your journal.</p>
+            )}
+            <div className="row">
+              <input
+                type="search"
+                aria-label="Search notes"
+                placeholder="Search notes"
+                value={text}
+                onChange={(e) => search(e.target.value)}
+              />
+              <button
+                className="primary"
+                onClick={() => {
+                  search('')
+                  update({ notes: [{ id: uid(), body: '' }, ...p.notes] })
+                  requestAnimationFrame(() =>
+                    document.querySelector<HTMLTextAreaElement>('.notes textarea')?.focus(),
+                  )
+                }}
+              >
+                <Plus size={16} />
+                New note
+              </button>
+            </div>
+          </section>
+          {query && !notes.length && (
+            <p className="notes-empty" role="status">
+              No matching notes. <button onClick={() => search('')}>Clear search</button>
+            </p>
+          )}
+          {notes.map((n) => (
+            <section key={n.id}>
+              <Heading icon={NotebookPen} title="Note">
+                <button aria-label="Delete note" onClick={() => setRemove(n.id)}>
+                  <Trash2 size={16} />
+                </button>
+              </Heading>
+              <textarea
+                aria-label="Note text"
+                rows={7}
+                placeholder="Start writing…"
+                value={n.body}
+                onChange={(e) =>
+                  update({ notes: p.notes.map((x) => (x === n ? { ...n, body: e.target.value } : x)) })
+                }
+              />
+            </section>
+          ))}
+          <section className="entries">
+            <Heading icon={BookOpen} title="One line a day">
+              {entries.length} entries
+            </Heading>
+            {entries.map(([d, day]) => (
+              <button className="row" key={d} onClick={() => openDay(d)}>
+                <small>{d}</small>
+                {day.line}
+                <ChevronRight size={14} />
+              </button>
+            ))}
+            {!entries.length && (
+              <p>{text ? 'No matching journal entries.' : 'Your daily reflections will appear here.'}</p>
+            )}
+          </section>
+          {remove && (
+            <Modal title="Delete this note?" close={() => setRemove('')}>
+              <div className="row">
+                <button onClick={() => setRemove('')}>Cancel</button>
+                <button
+                  className="primary"
+                  onClick={() => {
+                    commit({ notes: p.notes.filter((n) => n.id !== remove) }, 'Note deleted')
+                    setRemove('')
+                  }}
+                >
+                  Delete
+                </button>
+              </div>
+            </Modal>
+          )}
+        </>
       )}
     </div>
   )

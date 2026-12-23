@@ -1,6 +1,7 @@
 import { SceneSlot } from './PlannerScene'
 import { useEffect, useRef, useState } from 'react'
-import { Trackers, Reflection } from './Trackers'
+import { Dashboard } from './Dashboard'
+import { Water, Sleep, Move, Habits, Reading, Streaks, Journal } from './Trackers'
 import {
   ArrowRight,
   AudioLines,
@@ -417,37 +418,52 @@ function Plan({ date, today, now, p, commit, change, day }: Context) {
 export function Daily(ctx: Context) {
   const { p, day, change, update } = ctx
   return (
-    <div className="dashboard">
-      <DateCard {...ctx} />
-      <Capture key={'capture-' + ctx.date} {...ctx} />
-      <section className="top">
-        <Heading icon={Priority} title="Top 3">
-          {day.priorities.filter((t) => t.done).length}/3
-        </Heading>
-        <Checklist
-          items={day.priorities}
-          save={(priorities) => change({ priorities })}
-          onRemove={(priorities) =>
-            ctx.commit({ days: { ...p.days, [ctx.date]: { ...day, priorities } } }, 'Priority removed')
-          }
-          limit={3}
-          placeholder="Add a priority"
-        />
-      </section>
-      <Plan key={ctx.date} {...ctx} />
-      <Trackers {...ctx} />
-      <section className="list">
-        <Heading icon={List} title="The list">
-          {p.list.filter((t) => !t.done).length} open
-        </Heading>
-        <Checklist
-          onRemove={(list) => ctx.commit({ list }, 'List item removed')}
-          items={p.list}
-          save={(list) => update({ list })}
-          placeholder="Add to list"
-        />
-      </section>
-      <Reflection {...ctx} />
-    </div>
+    <Dashboard
+      ctx={ctx}
+      widgets={{
+        hero: <DateCard {...ctx} />,
+        capture: <Capture key={ctx.date} {...ctx} />,
+        top: (
+          <section className="top">
+            <Heading icon={Priority} title="Top 3">
+              {day.priorities.filter((t) => t.done).length}/3
+            </Heading>
+            <Checklist
+              items={day.priorities}
+              save={(priorities) => change({ priorities })}
+              onRemove={(priorities) =>
+                ctx.commit(
+                  { days: { ...p.days, [ctx.date]: { ...day, priorities } } },
+                  'Priority removed',
+                )
+              }
+              limit={3}
+              placeholder="Add a priority"
+            />
+          </section>
+        ),
+        plan: <Plan key={ctx.date} {...ctx} />,
+        water: <Water {...ctx} />,
+        sleep: <Sleep {...ctx} />,
+        move: <Move {...ctx} />,
+        habits: <Habits {...ctx} />,
+        reading: <Reading {...ctx} />,
+        list: (
+          <section className="list">
+            <Heading icon={List} title="The list">
+              {p.list.filter((t) => !t.done).length} open
+            </Heading>
+            <Checklist
+              onRemove={(list) => ctx.commit({ list }, 'List item removed')}
+              items={p.list}
+              save={(list) => update({ list })}
+              placeholder="Add to list"
+            />
+          </section>
+        ),
+        streaks: <Streaks {...ctx} />,
+        journal: <Journal {...ctx} />,
+      }}
+    />
   )
 }

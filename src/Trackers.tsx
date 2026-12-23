@@ -39,7 +39,7 @@ function Stepper({
   )
 }
 const weekDates = (date: string) => Array.from({ length: 7 }, (_, i) => shift(date, i - 6))
-function Water({ p, day, change }: Context) {
+export function Water({ p, day, change }: Context) {
   const goal = p.targets.water,
     level = Math.min(1, day.water / goal)
   return (
@@ -121,7 +121,7 @@ function Water({ p, day, change }: Context) {
     </section>
   )
 }
-function Sleep({ p, date, day, change, openDay }: Context) {
+export function Sleep({ p, date, day, change, openDay }: Context) {
   const dates = weekDates(date),
     values = dates.map((d) => p.days[d]?.sleep || 0)
   const avg = total(values) / (values.filter(Boolean).length || 1)
@@ -159,7 +159,7 @@ function Sleep({ p, date, day, change, openDay }: Context) {
     </section>
   )
 }
-function Move({ p, day, change }: Context) {
+export function Move({ p, day, change }: Context) {
   const minutes = total(day.move)
   return (
     <section className="move">
@@ -189,7 +189,7 @@ function Move({ p, day, change }: Context) {
     </section>
   )
 }
-function Habits({ p, update, date, day, change, commit }: Context) {
+export function Habits({ p, update, date, day, change, commit }: Context) {
   const [editing, edit] = useState<Habit | null>(null)
   const habits = p.habits.filter((h) => due(h, date))
   const done = habits.filter((h) => day.checked.includes(h.id)).length
@@ -312,7 +312,7 @@ function Habits({ p, update, date, day, change, commit }: Context) {
     </section>
   )
 }
-function Reading({ p, day, change, update }: Context) {
+export function Reading({ p, day, change, update }: Context) {
   return (
     <section className="reading">
       <Heading icon={BookOpen} title="Reading" />
@@ -361,55 +361,42 @@ function Reading({ p, day, change, update }: Context) {
     </section>
   )
 }
-export function Trackers(ctx: Context) {
+export function Streaks({ p, date }: Context) {
   return (
-    <>
-      <Water {...ctx} />
-      <Sleep {...ctx} />
-      <Move {...ctx} />
-      <Habits {...ctx} />
-      <Reading {...ctx} />
-    </>
+    <section className="streaks">
+      <Heading icon={Flame} title="Streaks" />
+      {!p.habits.length && <p>Your habit streaks will appear here.</p>}
+      {p.habits
+        .filter((h) => date >= h.start)
+        .map((h) => ({ ...h, count: streak(p, date, h.id) }))
+        .sort((a, b) => b.count - a.count)
+        .map((h) => (
+          <div className="row" key={h.id}>
+            <span>{h.title}</span>
+            <small>
+              <Flame size={14} />
+              {h.count}d
+            </small>
+          </div>
+        ))}
+    </section>
   )
 }
-export function Reflection({ p, date, day, change, saved }: Context) {
+export function Journal({ date, day, change, saved }: Context) {
   return (
-    <>
-      <section className="streaks">
-        <Heading icon={Flame} title="Streaks" />
-        {!p.habits.length && <p>Your habit streaks will appear here.</p>}
-        {p.habits
-          .filter((h) => date >= h.start)
-          .map((h) => ({ ...h, count: streak(p, date, h.id) }))
-          .sort((a, b) => b.count - a.count)
-          .map((h) => (
-            <div className="row" key={h.id}>
-              <span>{h.title}</span>
-              <small>
-                <Flame size={14} />
-                {h.count}d
-              </small>
-            </div>
-          ))}
-      </section>
-      <section className="journal">
-        <Heading icon={Pencil} title="One line a day">
-          {label(date, { month: 'short', day: 'numeric' })}
-        </Heading>
-        <textarea
-          aria-label="One line a day"
-          placeholder="What do you want to remember?"
-          value={day.line}
-          onChange={(e) => change({ line: e.target.value })}
-        />
-        <p>
-          {day.line
-            ? saved
-              ? 'Saved on this device'
-              : 'Unsaved changes'
-            : 'A small moment from today.'}
-        </p>
-      </section>
-    </>
+    <section className="journal">
+      <Heading icon={Pencil} title="One line a day">
+        {label(date, { month: 'short', day: 'numeric' })}
+      </Heading>
+      <textarea
+        aria-label="One line a day"
+        placeholder="What do you want to remember?"
+        value={day.line}
+        onChange={(e) => change({ line: e.target.value })}
+      />
+      <p>
+        {day.line ? (saved ? 'Saved on this device' : 'Unsaved changes') : 'A small moment from today.'}
+      </p>
+    </section>
   )
 }

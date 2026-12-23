@@ -1,6 +1,6 @@
 import jsQR from 'jsqr'
 import { PNG } from 'pngjs'
-import { test, expect, type Page } from '@playwright/test'
+import { webkit, devices, test, expect, type Page } from '@playwright/test'
 import { _electron as electron } from '@playwright/test'
 import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -8,11 +8,12 @@ import path from 'node:path'
 import { fixture } from '../scripts/test-db.mjs'
 import AxeBuilder from '@axe-core/playwright'
 const click = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click()
-test('Windows and Android share a versioned planner, reconcile offline changes and flag conflicts', async ({
+test('Windows, iPhone and Android share a versioned planner, reconcile offline changes and flag conflicts', async ({
   browser,
   baseURL,
 }) => {
-  test.setTimeout(65000)
+  test.setTimeout(110000)
+  const safari = process.env.LUUP_WEBKIT ? await webkit.launch({ channel: undefined }) : null
   const desktop =
     process.env.LUUP_NATIVE === '1'
       ? await electron.launch({
@@ -106,7 +107,10 @@ test('Windows and Android share a versioned planner, reconcile offline changes a
     )
     for (const mode of ['photo', 'manual']) {
       await click(pc, 'Show QR code')
-      const target = await browser.newPage({ viewport: { width: 390, height: 844 } })
+      const ios = mode === 'photo' && safari
+      const target = ios
+        ? await ios.newPage({ ...devices['iPhone 13'] })
+        : await browser.newPage({ viewport: { width: 390, height: 844 } })
       await target.route(host + '/**', async (route) => {
         const r = route.request()
         const response = await mf.dispatchFetch(r.url(), {
@@ -120,11 +124,13 @@ test('Windows and Android share a versioned planner, reconcile offline changes a
           body: await response.text(),
         })
       })
+      if (ios)
+        await target.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }))
       await target.goto(baseURL! + '?app')
       await click(target, 'Already using Luup? Sync a device')
       if (mode === 'photo') {
         await target
-          .locator('.sync-panel input[type=file]')
+          .locator(ios ? '.sync-panel input[capture]' : '.sync-panel input[type=file]:not([capture])')
           .setInputFiles({
             name: 'qr.png',
             mimeType: 'image/png',
@@ -138,6 +144,44 @@ test('Windows and Android share a versioned planner, reconcile offline changes a
       await expect(name(target)).toHaveValue('Morgan')
       await expect(target.locator('.sync-panel h3')).toHaveText('Synced')
       await click(pc, 'Close')
+      if (mode === 'photo') {
+        await click(pc, 'Notes')
+        await click(pc, 'Idea board')
+        await click(pc, 'Sticky note')
+        await pc.getByLabel('Sticky note text').fill('Desktop idea')
+        await expect.poll(async () => (await read()).workspace.board[0]?.body).toBe('Desktop idea')
+        await click(pc, 'Me')
+        for (const client of [phone, target]) {
+          await click(client, 'Sync now')
+          await expect(client.locator('.sync-panel h3')).toHaveText('Synced')
+          await click(client, 'Notes')
+          await click(client, 'Idea board')
+          await expect(client.getByLabel('Sticky note text')).toHaveValue('Desktop idea', {
+            timeout: 9000,
+          })
+        }
+        await click(phone, 'Today')
+        await click(phone, 'Edit dashboard')
+        await click(phone, 'New card')
+        await phone.getByLabel('Card title').fill('Android card')
+        await click(phone, 'Save card')
+        await click(phone, 'Finish editing')
+        await click(phone, 'Me')
+        await expect.poll(async () => (await read()).workspace.cards[0]?.title).toBe('Android card')
+        await click(target, 'Me')
+        await click(target, 'Sync now')
+        await click(target, 'Today')
+        await target.getByLabel('Android card', { exact: true }).fill('Edited on iPhone')
+        await expect.poll(async () => (await read()).workspace.cards[0]?.body).toBe('Edited on iPhone')
+        for (const client of [pc, phone]) {
+          await click(client, 'Sync now')
+          await click(client, 'Today')
+          await expect(client.getByLabel('Android card', { exact: true })).toHaveValue(
+            'Edited on iPhone',
+          )
+          await click(client, 'Me')
+        }
+      }
       await target.close()
     }
     await phone.context().setOffline(true)
@@ -167,6 +211,7 @@ test('Windows and Android share a versioned planner, reconcile offline changes a
     if (!desktop) await pc.context().close()
     await phone.context().close()
   } finally {
+    await safari?.close()
     await desktop?.close()
     await mf.dispose()
   }
