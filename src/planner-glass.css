@@ -741,3 +741,71 @@
     min-width: 0;
   }
 }
+
+@media (max-width: 780px) and (prefers-reduced-motion: no-preference) {
+  .planner[data-finish='glass'][data-paused='false'] nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+    isolation: isolate;
+  }
+  .planner[data-finish='glass'][data-paused='false'] nav:after {
+    content: '';
+    position: absolute;
+    inset: 4px auto 4px 4px;
+    width: calc((100% - 8px) / 5);
+    background: #fffaf5;
+    border-radius: inherit;
+    box-shadow:
+      inset 0 -2px 4px #47323025,
+      0 3px 9px #0004;
+    transform: translateX(calc(var(--tab) * 100%));
+    transition: transform 0.32s cubic-bezier(0.2, 0.76, 0.23, 1);
+    z-index: -1;
+  }
+  .planner[data-finish='glass'][data-paused='false'] nav button.active {
+    background: none;
+    box-shadow: none;
+  }
+  .planner[data-finish='glass'][data-paused='false'] nav button.active svg {
+    animation: luup-selected 0.32s ease-out;
+  }
+  .planner[data-finish='glass'][data-paused='false'] .check.done svg {
+    animation: luup-selected 0.24s ease-out;
+  }
+  @keyframes luup-selected {
+    0% {
+      transform: scale(0.76);
+    }
+    55% {
+      transform: scale(1.14);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  .planner[data-finish='glass'][data-paused='false'] main > :not(.sr-only):not(dialog) {
+    animation: luup-tab 0.25s ease-out;
+  }
+  @keyframes luup-tab {
+    from {
+      opacity: 0.7;
+      translate: 0 7px;
+    }
+  }
+}
+@media (max-width: 780px) {
+  .planner .check {
+    position: relative;
+  }
+  .planner .check:after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+  }
+  .planner input:not([type='checkbox']),
+  .planner textarea {
+    font-size: max(16px, 1em);
+  }
+}

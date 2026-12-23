@@ -27,6 +27,7 @@ export function Art({ index, paused }: { index: number; paused: boolean }) {
     let prevX = NaN,
       prevY = NaN
     function activity(event?: Event) {
+      if (document.hidden || ref.current?.closest('.art-stage')?.hasAttribute('data-away')) return
       if (event instanceof PointerEvent && event.type === 'pointermove') {
         if (event.clientX === prevX && event.clientY === prevY) return
         prevX = event.clientX
@@ -43,9 +44,14 @@ export function Art({ index, paused }: { index: number; paused: boolean }) {
       }, 9000)
     }
     const events = ['pointerdown', 'pointermove', 'keydown', 'scroll', 'visibilitychange']
+    const visible = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) activity()
+    })
+    visible.observe(ref.current!)
     activity()
     for (const name of events) document.addEventListener(name, activity, { passive: true })
     return () => {
+      visible.disconnect()
       clearTimeout(timer)
       for (const name of events) document.removeEventListener(name, activity)
     }

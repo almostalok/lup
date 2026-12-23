@@ -261,7 +261,10 @@ export default function App() {
               </button>
             )}
           </div>
-          <nav aria-label="Planner">
+          <nav
+            aria-label="Planner"
+            style={{ '--tab': tabs.findIndex((t) => t.name === view) } as React.CSSProperties}
+          >
             {tabs.map(({ name, Icon }) => (
               <button
                 key={name}

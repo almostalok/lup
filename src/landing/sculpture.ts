@@ -179,8 +179,9 @@ export function mountGlass(canvas: HTMLCanvasElement, input: GlassInput) {
   // Small planner cards need fewer triangles than the fullscreen landing scene.
   const compact = !!canvas.closest('.scene')
   gl.uniform1f(location('ribs'), compact ? 24 : 44)
-  const loop = compact ? grid(160, 48) : grid(288, 80),
-    ball = compact ? grid(24, 16) : grid(36, 24)
+  const small = !compact && matchMedia('(max-width: 850px)').matches
+  const loop = compact ? grid(160, 48) : small ? grid(208, 60) : grid(288, 80),
+    ball = compact || small ? grid(24, 16) : grid(36, 24)
   gl.enable(gl.DEPTH_TEST)
   let x = 0,
     y = 0,
@@ -201,7 +202,7 @@ export function mountGlass(canvas: HTMLCanvasElement, input: GlassInput) {
     const side = Math.max(
       1,
       Math.min(
-        compact ? 480 : 1152,
+        compact ? 480 : small ? 686 : 1152,
         Math.ceil(
           canvas.clientWidth *
             Math.min(Math.max(devicePixelRatio, compact ? 1.25 : 1), compact ? 1.4 : 1.5),
@@ -216,6 +217,7 @@ export function mountGlass(canvas: HTMLCanvasElement, input: GlassInput) {
     wake()
   }
   const mouse = (e: PointerEvent) => {
+    if (!visible || input.paused) return
     tx = (e.clientX / innerWidth - 0.5) * 2
     ty = (e.clientY / innerHeight - 0.5) * 2
   }
@@ -229,7 +231,8 @@ export function mountGlass(canvas: HTMLCanvasElement, input: GlassInput) {
   const sizeObserver = new ResizeObserver(resize)
   sizeObserver.observe(canvas)
   resize()
-  window.addEventListener('pointermove', mouse)
+  window.addEventListener('pointermove', mouse, { passive: true })
+  window.addEventListener('pointerdown', mouse, { passive: true })
   const points = [
     [-1.18, 0.88, 0.33, 0.126, 1],
     [1.29, -0.76, 0.86, 0.191, 1],
@@ -312,6 +315,7 @@ export function mountGlass(canvas: HTMLCanvasElement, input: GlassInput) {
     observer.disconnect()
     sizeObserver.disconnect()
     window.removeEventListener('pointermove', mouse)
+    window.removeEventListener('pointerdown', mouse)
     canvas.removeEventListener('webglcontextlost', lost)
     buffers.forEach((b) => gl.deleteBuffer(b))
     gl.deleteVertexArray(loop.vao)
