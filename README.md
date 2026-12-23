@@ -32,7 +32,7 @@ See [Windows and Android setup](docs/devices.md) for installation, migration, cl
 
 ## Web experience
 
-The root page includes three interactive WebGL glass sculptures and a tour of the Today, Week and Year screens. The motion control respects reduced motion preferences. Browsers without WebGL use still renders of the same scenes. The planner at `?app` and both native apps load directly into the planner without opening the marketing page.
+The root page includes interactive glass sculptures, a dashboard sandbox, a connected sticky-note board, a QR pairing simulation and a tour of the Today, Week and Year screens. Try the demos with touch, mouse or keyboard. Changes stay on the page until you reset or reload it. The QR simulation has no pairing credentials and never uses a camera. The motion control respects reduced motion preferences. Browsers without WebGL use still renders of the same scenes. The planner at `?app` and both native apps load directly into the planner without opening the marketing page.
 
 ## Run locally
 
