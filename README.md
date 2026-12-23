@@ -14,7 +14,7 @@ Today, Week, Year, Notes and Me share a single 3D scene. It pauses when you focu
 
 ## Install and sync
 
-[Platform downloads, pairing and home screen setup](docs/platforms.md)
+[Install on iPhone](https://luup-web-e4da1c022b.alokisstudying.workers.dev/?ios) · [Platform downloads, pairing and home screen setup](docs/platforms.md)
 
 [Windows installer](https://github.com/almostalok/lup/releases/download/v0.11.1/Luup-Setup-0.11.1.exe) · [Android APK](https://github.com/almostalok/lup/releases/download/v0.11.1/Luup-Android-0.11.1.apk) · [Security review](docs/security.md)
 

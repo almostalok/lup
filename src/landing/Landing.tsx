@@ -1,3 +1,4 @@
+import { appleMobile } from '../ios'
 import {
   macArm,
   macIntel,
@@ -414,7 +415,7 @@ function GetLuup() {
   const ua = navigator.userAgent
   const device = /Android/i.test(ua)
     ? 'android'
-    : /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+    : appleMobile
       ? 'ios'
       : /Windows/.test(ua)
         ? 'windows'
@@ -463,8 +464,8 @@ function GetLuup() {
             <a className="cta glass-cta" href={linux}>
               Linux · x64 DEB
             </a>
-            <a className="cta glass-cta" href="?app">
-              iPhone · Open in Safari
+            <a className="cta glass-cta" href="?ios">
+              iPhone · Install Luup
             </a>
           </div>
           <a className="text-link" href="?app">
@@ -585,9 +586,9 @@ export default function Landing() {
                 <p>{current.text}</p>
               </div>
               <div className="hero-actions">
-                <a className="cta" href="#download">
+                <a className="cta" href={appleMobile ? '?ios' : '#download'}>
                   <Download size={19} />
-                  Download Luup
+                  {appleMobile ? 'Install Luup' : 'Download Luup'}
                 </a>
                 <a className="watch" href="#tour" onClick={() => begin((n) => n + 1)}>
                   <span>

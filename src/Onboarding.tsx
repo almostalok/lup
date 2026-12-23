@@ -1,3 +1,4 @@
+import { appleMobile, standalone } from './ios'
 import { windowsInstaller, androidApk } from './downloads'
 import { Capacitor } from '@capacitor/core'
 import { useEffect, useRef, useState } from 'react'
@@ -342,13 +343,22 @@ export function Onboarding({
         {!exitPreview &&
           step === 0 &&
           ['http:', 'https:'].includes(location.protocol) &&
-          !Capacitor.isNativePlatform() && <Downloads />}
+          !Capacitor.isNativePlatform() &&
+          !standalone && <Downloads />}
       </footer>
     </div>
   )
 }
 
 function Downloads() {
+  if (appleMobile)
+    return (
+      <div className="downloads">
+        <a href="?ios">
+          Add Luup to Home Screen <ArrowRight size={16} />
+        </a>
+      </div>
+    )
   return (
     <div role="group" className="downloads" aria-label="Download Luup">
       <a href={windowsInstaller}>
