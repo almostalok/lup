@@ -73,8 +73,8 @@
 }
 .dashboard-tools[data-edit='true'] {
   position: sticky;
-  top: 8px;
-  z-index: 5;
+  top: calc(var(--header-height, 0px) + 8px);
+  z-index: 4;
   background: var(--card);
   padding: 6px;
   border-radius: 24px;
@@ -126,6 +126,9 @@
 }
 .tile-tools + section {
   padding-bottom: 40px;
+}
+.planner[data-finish='glass'] .tile-tools + .hero .ring {
+  bottom: 80px;
 }
 .tile .resize {
   position: absolute;

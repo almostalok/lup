@@ -78,3 +78,19 @@ test('Sticky notes, handwriting, links and text persist on the board', async ({ 
   expect(await p.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(360)
   if (process.env.LUUP_SHOTS) await p.screenshot({ path: 'build/mobile12.png' })
 })
+
+test('Editing keeps the date and the Windows caption unobstructed', async ({ page: p }) => {
+  await p.setViewportSize({ width: 412, height: 840 })
+  await tap(p, 'Edit dashboard')
+  const ring = await p.locator('.hero .ring').boundingBox()
+  const month = await p.locator('.hero > .row small').last().boundingBox()
+  expect(ring!.y + ring!.height).toBeLessThanOrEqual(month!.y)
+  await p.setViewportSize({ width: 1270, height: 820 })
+  await p.evaluate(() => {
+    document.documentElement.classList.add('windows')
+    window.scrollTo(0, 500)
+  })
+  await expect
+    .poll(async () => (await p.locator('.dashboard-tools').boundingBox())!.y)
+    .toBeGreaterThanOrEqual(78)
+})
