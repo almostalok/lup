@@ -104,6 +104,42 @@ test('Windows and Android share a versioned planner, reconcile offline changes a
     expect((await new AxeBuilder({ page: phone }).include('.sync-panel').analyze()).violations).toEqual(
       [],
     )
+    for (const mode of ['photo', 'manual']) {
+      await click(pc, 'Show QR code')
+      const target = await browser.newPage({ viewport: { width: 390, height: 844 } })
+      await target.route(host + '/**', async (route) => {
+        const r = route.request()
+        const response = await mf.dispatchFetch(r.url(), {
+          method: r.method(),
+          headers: r.headers(),
+          body: r.postData() || undefined,
+        })
+        await route.fulfill({
+          status: response.status,
+          headers: Object.fromEntries(response.headers),
+          body: await response.text(),
+        })
+      })
+      await target.goto(baseURL! + '?app')
+      await click(target, 'Already using Luup? Sync a device')
+      if (mode === 'photo') {
+        await target
+          .locator('.sync-panel input[type=file]')
+          .setInputFiles({
+            name: 'qr.png',
+            mimeType: 'image/png',
+            buffer: await pc.locator('.qr-panel svg').screenshot(),
+          })
+      } else {
+        await pc.locator('.qr-panel summary').click()
+        await target.getByLabel('Pairing code').fill(await pc.getByLabel('One-time code').inputValue())
+        await click(target, 'Pair device')
+      }
+      await expect(name(target)).toHaveValue('Morgan')
+      await expect(target.locator('.sync-panel h3')).toHaveText('Synced')
+      await click(pc, 'Close')
+      await target.close()
+    }
     await phone.context().setOffline(true)
     await book(phone).fill('Dune')
     await name(pc).fill('Jo')

@@ -14,6 +14,8 @@ Today, Week, Year, Notes and Me share a single 3D scene. It pauses when you focu
 
 ## Install and sync
 
+[Platform downloads, pairing and home screen setup](docs/platforms.md)
+
 [Windows installer](https://github.com/almostalok/lup/releases/download/v0.11.0/Luup-Setup-0.11.0.exe) · [Android APK](https://github.com/almostalok/lup/releases/download/v0.11.0/Luup-Android-0.11.0.apk) · [Security review](docs/security.md)
 
 In **Me → Device sync**, choose **Show QR code** on a connected computer, then **Scan QR code** on Android. The code works once and expires in two minutes.

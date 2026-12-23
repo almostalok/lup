@@ -65,7 +65,7 @@ const faq = [
   ],
   [
     'How do I sync my devices?',
-    'Sync is optional and uses a private Cloudflare Worker. Connect your computer with the saved setup or private code. In Me → Device sync, show a QR and scan it or enter the one-time code on the other device. Only scan a code from your own screen.',
+    'Sync is optional and uses a private Cloudflare Worker. Connect your computer with the saved setup or private code. In Me → Device sync, show a QR code and scan it or enter the one-time code on the other device. Only scan a code from your own screen.',
   ],
   [
     'Does Luup work offline?',
