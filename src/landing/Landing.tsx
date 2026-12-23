@@ -12,7 +12,9 @@ import {
 import { useEffect, useRef, useState, type TouchEvent } from 'react'
 import { ArrowRight, Wordmark, Download, Plus, X, CalendarDays, Sun, Target } from '../icons'
 import { Art, Play } from './GlassArt'
+import { DashboardDemo, BoardDemo, PairControl, PairPreview } from './Showcase'
 import './landing.css'
+import './showcase.css'
 
 const day = new URL('./day.webp', import.meta.url).href
 const week = new URL('./week.webp', import.meta.url).href
@@ -99,7 +101,7 @@ const slides = [
   {
     lead: 'Find your',
     end: 'rhythm',
-    text: 'Plan your day, track habits, and pick up on any device. Your planner works offline, too.',
+    text: 'Build your dashboard, map ideas on a board and pair your devices with a QR code.',
   },
   {
     lead: 'Make it',
@@ -134,6 +136,14 @@ const views = [
 ]
 const faq = [
   [
+    'Can I change my dashboard?',
+    'In Today, choose Edit dashboard to move, resize, swap or hide any of the twelve widgets. Create your own text cards, checklists and counters. Phones stack cards in one column.',
+  ],
+  [
+    'Where do I find the Idea Board?',
+    'Open Notes and choose Idea board. Add a sticky note, type, draw or copy an existing note onto the canvas. Select an item, choose Connect and pick a second item to link them.',
+  ],
+  [
     'Can I use Luup without an account?',
     'Yes. Open the web planner or install an app and start planning on that device. Your personal planner and the example planner stay separate.',
   ],
@@ -143,7 +153,7 @@ const faq = [
   ],
   [
     'How do I sync my devices?',
-    'Sync is optional and uses a private Cloudflare Worker. Connect your computer with the saved setup or private code. In Me → Device sync, show a QR code and scan it or enter the one-time code on the other device. Only scan a code from your own screen.',
+    'Sync is optional and uses a private Cloudflare Worker. Connect your computer with the saved setup or private code. In Me → Device sync, show a QR code and scan it or enter the one-time code on the other device. Use a fresh QR code for each device. On iPhone, use Scan QR with camera from the Home Screen app. Only scan a code from your own screen.',
   ],
   [
     'Does Luup work offline?',
@@ -159,9 +169,10 @@ const faq = [
   ],
 ]
 const sections = [
-  ['Overview', 'top'],
-  ['Features', 'features'],
+  ['Dashboard', 'features'],
+  ['Idea board', 'board'],
   ['Sync', 'sync'],
+  ['Views', 'views'],
   ['FAQ', 'faq'],
 ]
 function Logo() {
@@ -236,7 +247,7 @@ function Banner() {
     </header>
   )
 }
-function Tour({ paused, start }: { paused: boolean; start: number }) {
+function Tour({ paused }: { paused: boolean }) {
   const [selected, select] = useState(0)
   const [visible, show] = useState(false)
   const tour = useRef<HTMLElement>(null)
@@ -255,12 +266,6 @@ function Tour({ paused, start }: { paused: boolean; start: number }) {
   const [playing, play] = useState(false)
   const lightbox = useRef<HTMLDialogElement>(null)
   useEffect(() => {
-    if (start) {
-      select(0)
-      play(!paused)
-    }
-  }, [start])
-  useEffect(() => {
     if (paused) {
       play(false)
       return
@@ -278,7 +283,7 @@ function Tour({ paused, start }: { paused: boolean; start: number }) {
     select((n) => (n + direction + views.length) % views.length)
   })
   return (
-    <section ref={tour} id="features" className="feature wrap">
+    <section ref={tour} id="views" className="feature wrap">
       <div className="center-intro reveal">
         <div className="kicker">Inside Luup</div>
         <h2>
@@ -372,36 +377,62 @@ function Tour({ paused, start }: { paused: boolean; start: number }) {
     </section>
   )
 }
-function Sync() {
+function Sync({ paused }: { paused: boolean }) {
+  const [phase, change] = useState<'ready' | 'scan' | 'linked'>('ready')
+  useEffect(() => {
+    if (phase !== 'scan') return
+    if (paused) {
+      change('linked')
+      return
+    }
+    const timer = window.setTimeout(() => change('linked'), 1450)
+    return () => clearTimeout(timer)
+  }, [phase, paused])
+  function simulate() {
+    setDone(false)
+    change(phase === 'linked' ? 'ready' : paused ? 'linked' : 'scan')
+  }
   const [done, setDone] = useState(false)
   return (
     <section className="sync-story wrap" id="sync">
-      <div className="devices" data-done={done}>
+      <div className="devices" data-done={done} data-phase={phase}>
         {[1, 2, 3, 4, 5].map((n) => (
           <i key={n} style={{ '--n': n } as React.CSSProperties} />
         ))}
         <div className="mini-screen">
           <img src={desktopPair[Number(done)]} loading="lazy" width="1440" height="900" alt="" />
+          {phase !== 'linked' && <PairPreview />}
         </div>
         <div className="phone">
           <img src={done ? synced : mobile} loading="lazy" width="390" height="844" alt="" />
+          {phase !== 'linked' && <PairPreview phone />}
         </div>
-        <button type="button" className="sync-task" aria-pressed={done} onClick={() => setDone(!done)}>
+        <button
+          type="button"
+          className="sync-task"
+          aria-pressed={done}
+          disabled={phase === 'scan'}
+          onClick={() => {
+            change('linked')
+            setDone(!done)
+          }}
+        >
           <span aria-hidden="true">{done ? '✓' : ''}</span>Send the pitch
           <small>{done ? 'Synced' : 'Try it'}</small>
         </button>
       </div>
       <div className="reveal">
-        <div className="kicker">Device sync</div>
+        <div className="kicker">QR pairing</div>
         <h2>
-          Two devices.
+          One scan.
           <br />
-          <em>One plan.</em>
+          <em>In sync.</em>
         </h2>
         <p>
-          Check off a task on your phone and see it update on your computer. Pair with a QR code or a
-          one-time code.
+          Show a one-time QR code in Me → Device sync. Scan it in Luup on your phone, then check off a
+          task on either device.
         </p>
+        <PairControl phase={phase} onScan={simulate} />
         <p className="fine">Optional sync uses your own Cloudflare Worker.</p>
         <Film />
         <a className="text-link" href={repo + '/blob/main/docs/platforms.md'}>
@@ -490,7 +521,6 @@ export default function Landing() {
       matchMedia('(prefers-reduced-motion: reduce)').matches ||
       (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true,
   )
-  const [start, begin] = useState(0)
   const current = slides[index]
   const swipe = useSwipe((direction) => choose((n) => (n + direction + slides.length) % slides.length))
   useEffect(() => {
@@ -502,7 +532,7 @@ export default function Landing() {
   const page = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const root = page.current!
-    const moving = Array.from(root.querySelectorAll<HTMLElement>('.preview,.devices'))
+    const moving = Array.from(root.querySelectorAll<HTMLElement>('.preview,.devices,.demo-stage'))
     let frame = 0
     function scroll() {
       if (!frame) frame = requestAnimationFrame(paint)
@@ -515,6 +545,7 @@ export default function Landing() {
       root.classList.toggle('scrolled', scrollY > 46)
       for (const [i, el] of moving.entries()) {
         const box = boxes[i]
+        if (!paused && (box.top > innerHeight || box.bottom < 0)) continue
         const slope = Math.min(
           1,
           Math.max(-1, (box.top + box.height * 0.4 - innerHeight * 0.5) / innerHeight),
@@ -590,7 +621,7 @@ export default function Landing() {
                   <Download size={19} />
                   {appleMobile ? 'Install Luup' : 'Download Luup'}
                 </a>
-                <a className="watch" href="#tour" onClick={() => begin((n) => n + 1)}>
+                <a className="watch" href="#features">
                   <span>
                     <Play />
                   </span>
@@ -629,8 +660,10 @@ export default function Landing() {
             </div>
           </div>
         </section>
-        <Tour paused={paused} start={start} />
-        <Sync />
+        <DashboardDemo />
+        <BoardDemo />
+        <Sync paused={paused} />
+        <Tour paused={paused} />
         <section className="faq wrap" id="faq">
           <div className="reveal">
             <div className="kicker">FAQ</div>
