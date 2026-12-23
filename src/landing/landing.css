@@ -1172,3 +1172,362 @@ html:has(dialog[open]) {
     max-width: 300px;
   }
 }
+
+/* The tour uses phone captures at compact widths. */
+.landing .lead,
+.landing .preview .case {
+  touch-action: pan-y pinch-zoom;
+}
+.landing .film-open {
+  display: flex;
+  margin-top: 26px;
+  width: fit-content;
+  min-height: 48px;
+}
+.film-open small {
+  font-size: 0.8em;
+  color: #ccc1b8;
+  font-variant-numeric: tabular-nums;
+}
+.landing .film-player {
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  border-radius: 19px;
+  background: #100d0c;
+  max-height: none;
+  max-width: none;
+}
+.film-player::backdrop {
+  background: #070504ed;
+}
+.film-player video {
+  display: block;
+  max-width: 94vw;
+  max-height: 84svh;
+  border-radius: inherit;
+}
+.landing .film-player button {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: #221e1d;
+  border: 1px solid #ffffff33;
+  border-radius: 50%;
+}
+.landing .sync-task {
+  position: absolute;
+  z-index: 2;
+  bottom: 2%;
+  left: 4%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border-radius: 50px;
+  background: linear-gradient(120deg, #342620f7, #181615fa);
+  box-shadow:
+    inset 0 1px 0 #ffffff30,
+    0 14px 32px #0006;
+  border: 1px solid #ffffff35;
+  padding: 13px 21px 13px 14px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  font-size: clamp(14px, 1.35vw, 21px);
+}
+.sync-task span {
+  border: 1.5px solid #ff8e58;
+  width: 1.55em;
+  height: 1.55em;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #18110b;
+}
+.sync-task small {
+  color: #ff986d;
+  margin-left: 6px;
+  font-weight: 550;
+}
+.sync-task[aria-pressed='true'] span {
+  background: var(--accent);
+  animation: checked 0.4s ease-out;
+}
+@keyframes checked {
+  0% {
+    transform: scale(0.6);
+  }
+  55% {
+    transform: scale(1.18);
+  }
+}
+.devices[data-done='true'] .mini-screen img {
+  animation: arrive 0.55s ease-out;
+}
+@keyframes arrive {
+  from {
+    opacity: 0.5;
+    transform: translateY(5px);
+  }
+}
+.landing :is(.devices, .intro):not(.in-view) :is(i, .phone, .explore svg, .rhythm i),
+.landing .get:not(.in-view)::before,
+.landing .get:not(.in-view) .wrap::before,
+.landing .intro:has(.art-stage[data-sleeping='true']) .explore svg {
+  animation-play-state: paused;
+}
+.get .platform-copy {
+  margin: 1.1rem auto 0;
+  font-size: clamp(16px, 1.3vw, 20px);
+  text-wrap: balance;
+  max-width: 32em;
+}
+.landing .get .files {
+  margin-top: 1.8rem;
+}
+.get[data-device='windows'] .files a:first-child,
+.get[data-device='android'] .files a:nth-child(2),
+.get[data-device='ios'] .files a:last-child,
+.get[data-device='linux'] .files a:nth-child(5) {
+  order: -1;
+  background: var(--accent);
+  color: #180d05;
+  border-color: #ffad82;
+}
+@media (max-width: 850px) {
+  .landing .film-open {
+    margin: 21px auto 0;
+  }
+  .landing .mast .menu-toggle {
+    width: 44px;
+    height: 44px;
+  }
+  .landing .transport button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .landing .menu-open nav {
+    animation: menu-in 0.26s ease-out;
+  }
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      translate: 0 -10px;
+    }
+  }
+  .landing .intro .art-stage {
+    align-self: center;
+  }
+  .landing .hero-actions .watch {
+    min-height: 46px;
+  }
+  .landing .copy p {
+    max-width: 23em;
+    min-height: 3em;
+  }
+  .landing .hero-actions a:active,
+  .landing .sync-task:active {
+    transform: scale(0.97);
+  }
+  .landing .pitch {
+    transform: none;
+  }
+}
+@media (max-width: 600px) {
+  .landing .intro .art-stage {
+    width: min(93vw, 42svh);
+    margin: 0 0 -3%;
+  }
+  .landing .lead {
+    padding-top: max(84px, 10svh);
+  }
+  .landing .copy p {
+    font-size: clamp(15px, 4vw, 17px);
+    line-height: 1.42;
+  }
+  .landing .hero-actions {
+    margin-top: 18px;
+  }
+  .landing .baseline {
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+  .landing .feature .preview {
+    margin: 14px auto 0;
+    width: clamp(206px, 60svh / 2.164, 310px);
+    max-width: 95%;
+  }
+  .landing .preview .case {
+    border-radius: 12%/5.6%;
+    padding: 6px;
+    transform: rotateX(calc(var(--slope, 0) * 12deg));
+  }
+  .landing .case picture img {
+    border-radius: 11%/5%;
+    aspect-ratio: 390/844;
+  }
+  .landing .lightbox img {
+    width: min(94vw, 41svh);
+    min-width: 0;
+    height: auto;
+  }
+  .landing .lightbox {
+    border-radius: 24px;
+  }
+  .landing .caption {
+    min-height: 3em;
+    line-height: 1.45;
+  }
+  .landing .case .zoom {
+    width: 44px;
+    height: 44px;
+    right: 4%;
+    bottom: 3%;
+  }
+  .landing .devices {
+    margin-bottom: 22px;
+  }
+  .landing .sync-task {
+    bottom: -5%;
+    left: 0;
+  }
+  .landing .files a {
+    min-height: 52px;
+  }
+  .landing .files {
+    max-width: 365px;
+  }
+  .landing .sync-story {
+    gap: 27px;
+  }
+  .landing .get .fine {
+    margin-inline: auto;
+  }
+}
+@media (max-width: 370px) {
+  .landing .hero-actions .cta {
+    padding-inline: 9px;
+  }
+  .landing .hero-actions {
+    gap: 8px;
+  }
+  .landing .lead {
+    padding-top: 80px;
+  }
+  .landing .intro .art-stage {
+    width: min(91vw, 37svh);
+  }
+}
+@media (max-width: 600px) and (max-height: 715px) {
+  .landing .lead {
+    padding-top: 78px;
+  }
+  .landing h1 {
+    font-size: clamp(48px, 8.4svh, 60px);
+  }
+  .landing .intro .art-stage {
+    width: 36svh;
+  }
+  .landing .hero-actions {
+    margin-top: 12px;
+  }
+}
+
+.orbit-task {
+  position: absolute;
+  left: 54%;
+  bottom: 15%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: clamp(14px, 1vw, 18px);
+  font-weight: 570;
+  letter-spacing: -0.025em;
+  padding: 13px 20px 13px 14px;
+  border-radius: 40px;
+  border: 1px solid #ffdfc84a;
+  background: linear-gradient(122deg, #351e15f5, #191717ed);
+  box-shadow:
+    0 13px 29px #0006,
+    inset 0 1px #ffdbc222;
+  pointer-events: none;
+  animation: task-in 0.64s 0.26s cubic-bezier(0.2, 0.85, 0.26, 1) both;
+}
+.orbit-task small {
+  color: #d9c6bc;
+  font-size: 0.85em;
+  margin-left: 4px;
+}
+.orbit-task path {
+  stroke-dasharray: 14;
+  animation: task-tick 0.42s 0.84s ease-out both;
+}
+@keyframes task-in {
+  from {
+    opacity: 0;
+    transform: translateY(21px) scale(0.91);
+  }
+}
+@keyframes task-tick {
+  from {
+    stroke-dashoffset: 14;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (max-width: 850px) {
+  .orbit-task {
+    left: 50%;
+    translate: -50% 0;
+    bottom: 3%;
+    white-space: nowrap;
+    padding: 10px 16px 10px 11px;
+    gap: 8px;
+  }
+  .landing .sync-story {
+    padding-top: 44px;
+  }
+  .landing .sync-story .fine {
+    margin-top: 10px;
+  }
+  .landing .sync-story .text-link {
+    margin-top: 4px;
+  }
+  .landing .film-open {
+    margin-top: 11px;
+  }
+  .landing .intro .baseline {
+    padding-top: 14px;
+  }
+}
+@media (max-width: 600px) {
+  .landing .feature {
+    padding-top: 45px;
+  }
+  .landing .case .sheen {
+    display: none;
+  }
+  .landing .feature .preview {
+    margin-top: 8px;
+  }
+  .landing .sync-story h2 {
+    font-size: clamp(39px, 10.5vw, 56px);
+  }
+  .landing .sync-story .sync-task {
+    bottom: 2%;
+  }
+  .landing .devices .mini-screen {
+    left: -2%;
+  }
+}
+@media (max-height: 700px) and (max-width: 850px) {
+  .orbit-task {
+    bottom: 2%;
+    font-size: 12px;
+    padding: 6px 12px 6px 8px;
+  }
+}

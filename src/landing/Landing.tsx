@@ -8,7 +8,7 @@ import {
   androidApk,
   releaseNotes,
 } from '../downloads'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type TouchEvent } from 'react'
 import { ArrowRight, Wordmark, Download, Plus, X, CalendarDays, Sun, Target } from '../icons'
 import { Art, Play } from './GlassArt'
 import './landing.css'
@@ -16,12 +16,89 @@ import './landing.css'
 const day = new URL('./day.webp', import.meta.url).href
 const week = new URL('./week.webp', import.meta.url).href
 const year = new URL('./year.webp', import.meta.url).href
-const mobile = new URL('./mobile.webp', import.meta.url).href
+const mobile = new URL('./mobile-view.webp', import.meta.url).href
+const screens = [
+  mobile,
+  new URL('./mweek-view.webp', import.meta.url).href,
+  new URL('./myear-view.webp', import.meta.url).href,
+]
+const desktopPair = [
+  new URL('./desk-view.webp', import.meta.url).href,
+  new URL('./done-view.webp', import.meta.url).href,
+]
+const synced = new URL('./mdone-view.webp', import.meta.url).href
+function useSwipe(move: (direction: number) => void) {
+  const origin = useRef<[number, number] | null>(null)
+  return {
+    onTouchStart(e: TouchEvent) {
+      const point = e.touches[0]
+      origin.current = e.touches.length === 1 ? [point.clientX, point.clientY] : null
+    },
+    onTouchCancel() {
+      origin.current = null
+    },
+    onTouchEnd(e: TouchEvent) {
+      const start = origin.current
+      origin.current = null
+      if (!start || e.touches.length) return
+      const x = e.changedTouches[0].clientX - start[0],
+        y = e.changedTouches[0].clientY - start[1]
+      if (Math.abs(x) > 48 && Math.abs(x) > 1.6 * Math.abs(y)) move(x < 0 ? 1 : -1)
+    },
+  }
+}
+function Film() {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const player = useRef<HTMLVideoElement>(null)
+  function watch() {
+    const video = player.current!
+    video.src = matchMedia('(orientation:portrait)').matches
+      ? './films/Vertical.mp4'
+      : './films/Matte.mp4'
+    dialog.current?.showModal()
+    void video.play().catch(() => {})
+  }
+  return (
+    <>
+      <button type="button" className="watch film-open" onClick={watch}>
+        <span>
+          <Play />
+        </span>{' '}
+        Watch the film <small>0:30</small>
+      </button>
+      <dialog
+        className="film-player"
+        ref={dialog}
+        aria-label="Luup film"
+        onClick={(e) => {
+          if (e.target === dialog.current) dialog.current.close()
+        }}
+        onClose={() => {
+          const video = player.current!
+          video.pause()
+          video.removeAttribute('src')
+          video.load()
+        }}
+      >
+        <button aria-label="Close film" onClick={() => dialog.current?.close()}>
+          <X />
+        </button>
+        <video
+          ref={player}
+          controls
+          playsInline
+          preload="none"
+          aria-label="Two devices, one plan. Luup sorts tasks and syncs a completed priority from a phone to a computer. Instrumental soundtrack."
+        />
+      </dialog>
+    </>
+  )
+}
 const slides = [
   {
     lead: 'Find your',
     end: 'rhythm',
-    text: 'A daily planner for your tasks, habits, and goals. Available on Windows, Android, macOS, Linux and the web.',
+    text: 'Plan your day, track habits, and pick up on any device. Your planner works offline, too.',
   },
   {
     lead: 'Make it',
@@ -69,7 +146,11 @@ const faq = [
   ],
   [
     'Does Luup work offline?',
-    'Luup works offline after setup. When paired, they sync your changes the next time you open Luup online. Conflicting edits are flagged for review.',
+    'Luup works offline after setup. Paired devices sync your changes the next time you open Luup online. Conflicting edits are flagged for review.',
+  ],
+  [
+    'How do I add the Android widget?',
+    'Open your personal planner once. Long-press the Android home screen, choose Widgets, then add Luup · To-do list. Tap a task to complete it. Open Luup to sync those changes.',
   ],
   [
     'Can I use Luup on Mac or iPhone?',
@@ -156,6 +237,20 @@ function Banner() {
 }
 function Tour({ paused, start }: { paused: boolean; start: number }) {
   const [selected, select] = useState(0)
+  const [visible, show] = useState(false)
+  const tour = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => show(entry.isIntersecting))
+    observer.observe(tour.current!)
+    const hide = () => {
+      if (document.hidden) play(false)
+    }
+    document.addEventListener('visibilitychange', hide)
+    return () => {
+      observer.disconnect()
+      document.removeEventListener('visibilitychange', hide)
+    }
+  }, [])
   const [playing, play] = useState(false)
   const lightbox = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -169,16 +264,20 @@ function Tour({ paused, start }: { paused: boolean; start: number }) {
       play(false)
       return
     }
-    if (!playing) return
+    if (!playing || !visible) return
     const handle = setTimeout(() => {
       if (selected === 2) play(false)
       else select(selected + 1)
     }, 4800)
     return () => clearTimeout(handle)
-  }, [playing, selected, paused])
+  }, [playing, selected, paused, visible])
   const pane = views[selected]
+  const swipe = useSwipe((direction) => {
+    play(false)
+    select((n) => (n + direction + views.length) % views.length)
+  })
   return (
-    <section id="features" className="feature wrap">
+    <section ref={tour} id="features" className="feature wrap">
       <div className="center-intro reveal">
         <div className="kicker">Inside Luup</div>
         <h2>
@@ -215,7 +314,7 @@ function Tour({ paused, start }: { paused: boolean; start: number }) {
       <p className="caption" aria-live="polite">
         {pane.caption}
       </p>
-      <div className="preview">
+      <div className="preview" {...swipe}>
         <button
           type="button"
           className="case"
@@ -225,14 +324,16 @@ function Tour({ paused, start }: { paused: boolean; start: number }) {
             lightbox.current?.showModal()
           }}
         >
-          <img
-            key={pane.label}
-            src={pane.image}
-            width="1360"
-            height="980"
-            alt={'Luup ' + pane.label + ' view with example tasks, goals and routines'}
-            loading="lazy"
-          />
+          <picture key={pane.label}>
+            <source media="(max-width: 600px)" srcSet={screens[selected]} width="390" height="844" />
+            <img
+              src={pane.image}
+              width="1360"
+              height="980"
+              alt={'Luup ' + pane.label + ' view with example tasks, goals and routines'}
+              loading="lazy"
+            />
+          </picture>
           <span className="sheen" />
           <span className="zoom" aria-hidden="true">
             <svg
@@ -259,7 +360,10 @@ function Tour({ paused, start }: { paused: boolean; start: number }) {
         <button aria-label="Close preview" onClick={() => lightbox.current?.close()}>
           <X />
         </button>
-        <img src={pane.image} alt={'Luup ' + pane.label + ' view'} loading="lazy" />
+        <picture>
+          <source media="(max-width: 600px)" srcSet={screens[selected]} />
+          <img src={pane.image} alt={'Luup ' + pane.label + ' view'} loading="lazy" />
+        </picture>
       </dialog>
       <a className="text-link" href="?app">
         Try the planner <ArrowRight />
@@ -268,32 +372,38 @@ function Tour({ paused, start }: { paused: boolean; start: number }) {
   )
 }
 function Sync() {
+  const [done, setDone] = useState(false)
   return (
     <section className="sync-story wrap" id="sync">
-      <div className="devices" aria-hidden="true">
+      <div className="devices" data-done={done}>
         {[1, 2, 3, 4, 5].map((n) => (
           <i key={n} style={{ '--n': n } as React.CSSProperties} />
         ))}
         <div className="mini-screen">
-          <img src={week} loading="lazy" width="1360" height="980" alt="" />
+          <img src={desktopPair[Number(done)]} loading="lazy" width="1440" height="900" alt="" />
         </div>
         <div className="phone">
-          <img src={mobile} loading="lazy" width="390" height="824" alt="" />
+          <img src={done ? synced : mobile} loading="lazy" width="390" height="844" alt="" />
         </div>
+        <button type="button" className="sync-task" aria-pressed={done} onClick={() => setDone(!done)}>
+          <span aria-hidden="true">{done ? '✓' : ''}</span>Send the pitch
+          <small>{done ? 'Synced' : 'Try it'}</small>
+        </button>
       </div>
       <div className="reveal">
         <div className="kicker">Device sync</div>
         <h2>
-          Pick up where
+          Two devices.
           <br />
-          you <em>left off.</em>
+          <em>One plan.</em>
         </h2>
         <p>
-          Plan on your computer and take your day with you on your phone. Pair once with a QR code, then
-          keep working even when you’re offline.
+          Check off a task on your phone and see it update on your computer. Pair with a QR code or a
+          one-time code.
         </p>
         <p className="fine">Optional sync uses your own Cloudflare Worker.</p>
-        <a className="text-link" href={repo + '/blob/main/docs/devices.md'}>
+        <Film />
+        <a className="text-link" href={repo + '/blob/main/docs/platforms.md'}>
           Read the setup guide <ArrowRight />
         </a>
       </div>
@@ -301,16 +411,29 @@ function Sync() {
   )
 }
 function GetLuup() {
+  const ua = navigator.userAgent
+  const device = /Android/i.test(ua)
+    ? 'android'
+    : /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+      ? 'ios'
+      : /Windows/.test(ua)
+        ? 'windows'
+        : /Linux.*x86_64/.test(ua)
+          ? 'linux'
+          : 'other'
   return (
-    <section id="download" className="get">
+    <section data-device={device} id="download" className="get">
       <div className="wrap">
         <div className="reveal">
           <div className="kicker">Download Luup</div>
           <h2>
             Make it <em>yours.</em>
           </h2>
+          <p className="platform-copy">
+            Choose your device. Your planner is free to use without an account.
+          </p>
           <div className="files">
-            <a className="cta" href={windowsInstaller}>
+            <a className="cta glass-cta" href={windowsInstaller}>
               <svg width="19" height="19" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                 <path d="M2 4l7-1v6H2zm8-1.2 8-1.2V9h-8zM2 10h7v7l-7-1zm8 0h8v8.4l-8-1.2z" />
               </svg>
@@ -361,18 +484,36 @@ function GetLuup() {
 }
 export default function Landing() {
   const [index, choose] = useState(0)
-  const [paused, pause] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [paused, pause] = useState(
+    () =>
+      matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true,
+  )
   const [start, begin] = useState(0)
   const current = slides[index]
+  const swipe = useSwipe((direction) => choose((n) => (n + direction + slides.length) % slides.length))
+  useEffect(() => {
+    const preference = matchMedia('(prefers-reduced-motion: reduce)')
+    const change = () => pause(preference.matches)
+    preference.addEventListener('change', change)
+    return () => preference.removeEventListener('change', change)
+  }, [])
   const page = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const root = page.current!
+    const moving = Array.from(root.querySelectorAll<HTMLElement>('.preview,.devices'))
+    let frame = 0
     function scroll() {
+      if (!frame) frame = requestAnimationFrame(paint)
+    }
+    function paint() {
+      frame = 0
+      const boxes = moving.map((el) => el.getBoundingClientRect())
       const amount = Math.min(1, Math.max(0, scrollY / innerHeight))
       root.style.setProperty('--drift', paused ? '0' : String(amount))
       root.classList.toggle('scrolled', scrollY > 46)
-      for (const el of root.querySelectorAll<HTMLElement>('.preview,.devices')) {
-        const box = el.getBoundingClientRect()
+      for (const [i, el] of moving.entries()) {
+        const box = boxes[i]
         const slope = Math.min(
           1,
           Math.max(-1, (box.top + box.height * 0.4 - innerHeight * 0.5) / innerHeight),
@@ -382,14 +523,16 @@ export default function Landing() {
     }
     const observer = new IntersectionObserver((entries) =>
       entries.forEach((e) => {
+        e.target.classList.toggle('in-view', e.isIntersecting)
         if (e.isIntersecting) e.target.classList.add('seen')
       }),
     )
-    root.querySelectorAll('.reveal,.get').forEach((el) => observer.observe(el))
+    root.querySelectorAll('.reveal,.get,.devices,.intro,.preview').forEach((el) => observer.observe(el))
     scroll()
     addEventListener('scroll', scroll, { passive: true })
     addEventListener('resize', scroll)
     return () => {
+      cancelAnimationFrame(frame)
       observer.disconnect()
       removeEventListener('scroll', scroll)
       removeEventListener('resize', scroll)
@@ -404,8 +547,23 @@ export default function Landing() {
       <Banner />
       <main>
         <section id="top" className="intro">
-          <div className="wrap lead">
+          <div className="wrap lead" {...swipe}>
             <Art index={index} paused={paused} />
+            <div className="orbit-task" key={'task' + index} aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="23" height="23">
+                <circle cx="12" cy="12" r="11" fill="var(--accent)" />
+                <path
+                  d="m7.5 12 3 3 6-6"
+                  stroke="#1b0f0a"
+                  fill="none"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2.2"
+                />
+              </svg>
+              {['Send the pitch', 'Take a walk', 'Plan the launch'][index]}
+              <small>{['1:30 pm', '30 min', 'Step 1'][index]}</small>
+            </div>
             <div className="pitch" aria-live="polite">
               <div className="kicker rhythm">
                 <span aria-hidden="true">

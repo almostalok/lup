@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process'
 import { randomBytes, createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
@@ -63,6 +63,7 @@ if (process.argv.includes('--web')) {
       assets: { directory: './dist' },
     }),
   )
+  cpSync('web-media', 'dist/films', { recursive: true })
   const output = cf('deploy', '--config', webConfig)
   const origin = output.match(/https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev/i)?.[0]
   if (!origin || new URL(origin).hostname.split('.')[0] !== siteName)
