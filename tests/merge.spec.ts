@@ -40,3 +40,17 @@ test('edits to different properties on one task survive a reconnect', () => {
   remote.list[0].done = true
   expect(reconcile(base, local, remote)?.list[0]).toMatchObject({ done: true, title: 'Buy green tea' })
 })
+
+test('moving a sticky and writing on it offline merge independently', () => {
+  const base = initial(date, false)
+  base.workspace.board = [
+    { id: 'sketch', kind: 'sticky', x: 16, y: 18, w: 224, h: 192, tone: 'Sky', body: 'Start' },
+  ]
+  const local = structuredClone(base),
+    remote = structuredClone(base)
+  local.workspace.board[0].x = 380
+  remote.workspace.board[0].body = 'Ready'
+  expect(reconcile(base, local, remote)?.workspace.board[0]).toMatchObject({ x: 380, body: 'Ready' })
+  local.workspace.board[0].body = 'Changed'
+  expect(reconcile(base, local, remote)).toBeNull()
+})

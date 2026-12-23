@@ -11,7 +11,13 @@ const enc = new TextEncoder()
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin')
-    const native = ['capacitor://localhost', 'https://localhost', 'luup://app', 'http://127.0.0.1:5175', 'http://127.0.0.1:4180']
+    const native = [
+      'capacitor://localhost',
+      'https://localhost',
+      'luup://app',
+      'http://127.0.0.1:5175',
+      'http://127.0.0.1:4180',
+    ]
     if (origin && !native.includes(origin) && origin !== env.WEB_ORIGIN)
       return new Response(null, { status: 403, headers })
     const h = origin ? { ...headers, 'Access-Control-Allow-Origin': origin } : headers
@@ -113,7 +119,14 @@ export default {
       return reply(null, 400)
     }
     if (data.length > 4194304) return reply(null, 413)
-    const batch = crypto.randomUUID()
+    // Earlier clients discard unknown fields. Block their writes once a workspace contains content.
+    const space = body.planner.workspace
+    const extended = space && ['cards', 'order', 'sizes', 'board', 'links'].some((k) => space[k]?.length)
+    if (!space) {
+      const head = await db.prepare('SELECT batch FROM head WHERE id=1').first()
+      if (head?.batch.startsWith('studio:')) return reply(null, 426)
+    }
+    const batch = (extended ? 'studio:' : '') + crypto.randomUUID()
     // A stale writer cannot delete or insert chunks because its batch id never becomes current.
     const sql = [
       db

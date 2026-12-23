@@ -1,6 +1,6 @@
 import { Capacitor } from '@capacitor/core'
 import * as v from 'valibot'
-import { accents, legacyAccents, isDate, type Planner } from './model'
+import { blankSpace, tones, accents, legacyAccents, isDate, type Planner } from './model'
 
 const text = v.string()
 const date = v.pipe(text, v.check(isDate))
@@ -33,7 +33,41 @@ const year = v.object({
   scores: v.pipe(v.array(count(10, 1)), v.length(8)),
   goals: items,
 })
+const tone = v.picklist(tones)
+const workspace = v.object({
+  order: v.pipe(
+    v.array(id),
+    v.check((ids) => ids.length === new Set(ids).size),
+  ),
+  sizes: v.array(v.object({ id, width: count(12, 1), height: count(820, 0) })),
+  cards: v.array(
+    v.object({
+      id,
+      title: text,
+      kind: v.picklist(['text', 'checklist', 'counter']),
+      tone,
+      body: text,
+      items,
+      count: count(),
+    }),
+  ),
+  board: v.array(
+    v.object({
+      id,
+      kind: v.picklist(['sticky', 'label', 'ink']),
+      tone,
+      body: text,
+      x: count(2400),
+      y: count(1800),
+      w: count(2400, 1),
+      h: count(1800, 1),
+      points: v.optional(v.array(v.tuple([count(2400), count(1800)]))),
+    }),
+  ),
+  links: v.array(v.object({ id, from: id, to: id })),
+})
 const schema = v.object({
+  workspace: v.optional(workspace, blankSpace),
   name: text,
   accent: v.picklist([...accents, ...legacyAccents]),
   days: v.record(date, day),
@@ -49,6 +83,10 @@ export function parsePlanner(raw: string): Planner {
   const p = v.parse(schema, JSON.parse(raw))
   p.accent = accents[legacyAccents.indexOf(p.accent)] ?? p.accent
   const ids = [
+    ...p.workspace.cards,
+    ...p.workspace.cards.flatMap((card) => card.items),
+    ...p.workspace.board,
+    ...p.workspace.links,
     ...p.habits,
     ...p.notes,
     ...p.list,
@@ -56,6 +94,8 @@ export function parsePlanner(raw: string): Planner {
     ...Object.values(p.years).flatMap((y) => y.goals),
   ].map((i) => i.id)
   if (new Set(ids).size !== ids.length) throw new Error('Duplicate entry identifier')
+  if (new Set(p.workspace.sizes.map((s) => s.id)).size !== p.workspace.sizes.length)
+    throw Error('Duplicate size')
   return p
 }
 export async function downloadPlanner(p: Planner, date: string) {

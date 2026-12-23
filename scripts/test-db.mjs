@@ -86,13 +86,23 @@ if (import.meta.main) {
     }
     const planner = { ...empty, name: 'My planner', notes: [{ id: 'one', body: '日'.repeat(720000) }] }
     assert.equal(await (await req('write', 0, planner)).json(), 1)
-    assert.deepEqual(await (await req('read', 0)).json(), { revision: 1, planner })
+    assert.deepEqual(await (await req('read', 0)).json(), {
+      revision: 1,
+      planner: { ...planner, workspace: { order: [], sizes: [], cards: [], board: [], links: [] } },
+    })
     assert.deepEqual(await (await req('read', 1)).json(), { revision: 1 })
     const updates = await Promise.all(
       ['one', 'two'].map(async (name) => (await req('write', 1, { ...empty, name })).json()),
     )
     assert.deepEqual([...updates].sort(), [0, 2])
     assert.equal((await (await req('read', 1)).json()).planner.name, ['one', 'two'][updates.indexOf(2)])
+    const arranged = {
+      ...empty,
+      workspace: { order: ['hero'], sizes: [], cards: [], board: [], links: [] },
+    }
+    assert.equal(await (await req('write', 2, arranged)).json(), 3)
+    assert.equal((await req('write', 3, empty)).status, 426)
+    assert.deepEqual((await (await req('read', 2)).json()).planner, arranged)
     console.log('Worker and D1 passed authentication, chunking, revisions and concurrent writes')
   } finally {
     await mf.dispose()

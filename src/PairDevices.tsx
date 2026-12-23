@@ -21,6 +21,7 @@ export function ScanButton({
 }) {
   const [pending, setPending] = useState<{ host: string; code: string } | null>(null)
   const android = Capacitor.getPlatform() === 'android'
+  const camera = useRef<HTMLInputElement>(null)
   const file = useRef<HTMLInputElement>(null)
   async function fromImage(image: File) {
     if (image.size > 16000000) throw Error()
@@ -54,7 +55,7 @@ export function ScanButton({
       const { value } = image ? await fromImage(image) : await scanner.scan()
       if (!value) return
       if (!value.startsWith('luup:pair:v1:')) {
-        say('Scan the QR shown in Luup on your computer.')
+        say('Scan the QR shown in Luup on the paired device.')
         return
       }
       try {
@@ -62,7 +63,7 @@ export function ScanButton({
         if (hasData) setPending(device)
         else say(await cloud.pair(device.code))
       } catch {
-        say('This QR is unavailable. Check your connection and show a new QR on your computer.')
+        say('This QR is unavailable. Check your connection and show a new QR on the paired device.')
       }
     } catch {
       say(
@@ -76,6 +77,32 @@ export function ScanButton({
   }
   return (
     <>
+      {!android && matchMedia('(pointer:coarse)').matches && (
+        <>
+          <input
+            type="file"
+            accept="image/*"
+            capture="environment"
+            aria-label="Take pairing photo"
+            style={{ display: 'none' }}
+            ref={camera}
+            onChange={(e) => {
+              const image = e.target.files?.[0]
+              e.target.value = ''
+              if (image) void scan(image)
+            }}
+          />
+          <button
+            type="button"
+            className="primary"
+            disabled={busy}
+            onClick={() => camera.current?.click()}
+          >
+            <Devices />
+            Scan QR with camera
+          </button>
+        </>
+      )}
       <input
         hidden
         style={{ display: 'none' }}
@@ -107,7 +134,7 @@ export function ScanButton({
           Scan QR from photo
         </button>
       )}
-      <p>On your computer, open Me → Device sync → Show QR code. Scan only your own screen.</p>
+      <p>On the paired device, open Me → Device sync → Show QR code. Scan only your own screen.</p>
       {pending && (
         <Modal title="Connect this planner?" close={() => setPending(null)}>
           <p>

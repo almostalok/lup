@@ -16,7 +16,40 @@ export type Day = {
   thoughts: string
 }
 export type Review = { word: string; intention: string; scores: number[]; goals: Item[] }
+export const tones = ['Apricot', 'Butter', 'Mint', 'Sky', 'Lilac', 'Rose'] as const
+export type Tone = (typeof tones)[number]
+export type Tile = {
+  id: string
+  title: string
+  tone: Tone
+  kind: 'text' | 'checklist' | 'counter'
+  body: string
+  items: Item[]
+  count: number
+}
+export type BoardNode = {
+  id: string
+  kind: 'sticky' | 'label' | 'ink'
+  tone: Tone
+  body: string
+  x: number
+  y: number
+  w: number
+  h: number
+  points?: [number, number][]
+}
+export type Workspace = {
+  order: string[]
+  sizes: { id: string; width: number; height: number }[]
+  cards: Tile[]
+  board: BoardNode[]
+  links: { id: string; from: string; to: string }[]
+}
+export function blankSpace(): Workspace {
+  return { order: [], sizes: [], cards: [], board: [], links: [] }
+}
 export type Planner = {
+  workspace: Workspace
   name: string
   accent: string
   days: Record<string, Day>
@@ -72,6 +105,7 @@ export const accents = ['#ff743f', '#ff8bab', '#bcafff', '#66d7bb', '#80baff']
 export const legacyAccents = ['#ff5305', '#ff397c', '#9a70ff', '#008e83', '#287bf5']
 export function initial(date: string, demo = true): Planner {
   const p: Planner = {
+    workspace: blankSpace(),
     name: demo ? 'Alex' : '',
     accent: accents[0],
     days: {},

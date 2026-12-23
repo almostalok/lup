@@ -86,6 +86,7 @@ export function useCloud(p: Planner, disabled: boolean, replace: (next: Planner)
         if (!owner) return
         const raw = localStorage.getItem(cache)
         const base: Snapshot | null = raw ? JSON.parse(raw) : null
+        if (base && !base.planner.workspace) base.planner = validate(base.planner)
         const known = base?.revision ?? 0
         const data = await request(owner, 'read', known)
         if (!current()) return
@@ -144,6 +145,10 @@ export function useCloud(p: Planner, disabled: boolean, replace: (next: Planner)
         if (stop) return
         if (error instanceof Error && error.message === '401') {
           setStatus('Code revoked · disconnect and pair again')
+          return
+        }
+        if (error instanceof Error && error.message === '426') {
+          setStatus('Update Luup to sync this planner')
           return
         }
         if (error instanceof Error && error.message === '413') {
