@@ -1,4 +1,13 @@
-import { repo, version, windowsInstaller, androidApk, releaseNotes } from '../downloads'
+import {
+  macArm,
+  macIntel,
+  linux,
+  repo,
+  version,
+  windowsInstaller,
+  androidApk,
+  releaseNotes,
+} from '../downloads'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Wordmark, Download, Plus, X, CalendarDays, Sun, Target } from '../icons'
 import { Art, Play } from './GlassArt'
@@ -12,7 +21,7 @@ const slides = [
   {
     lead: 'Find your',
     end: 'rhythm',
-    text: 'A daily planner for your tasks, habits, and goals. Available on Windows, Android, and the web.',
+    text: 'A daily planner for your tasks, habits, and goals. Available on Windows, Android, macOS, Linux and the web.',
   },
   {
     lead: 'Make it',
@@ -56,15 +65,15 @@ const faq = [
   ],
   [
     'How do I sync my devices?',
-    'Sync is optional and uses a private Cloudflare Worker. Set it up once, connect the computer with its pairing code, then scan a one-time QR code in Luup on Android. Only scan a code from your own screen.',
+    'Sync is optional and uses a private Cloudflare Worker. Connect your computer with the saved setup or private code. In Me → Device sync, show a QR and scan it or enter the one-time code on the other device. Only scan a code from your own screen.',
   ],
   [
     'Does Luup work offline?',
-    'The installed Windows and Android apps work offline. When paired, they sync your changes the next time you open Luup online. Conflicting edits are flagged for review.',
+    'Luup works offline after setup. When paired, they sync your changes the next time you open Luup online. Conflicting edits are flagged for review.',
   ],
   [
     'Can I use Luup on Mac or iPhone?',
-    'Use Open planner in your browser. The downloadable apps currently support Windows x64 and Android.',
+    'On Mac, choose the download for your processor. On iPhone, open the planner in Safari and choose Share → Add to Home Screen. Pair after opening the installed app.',
   ],
 ]
 const sections = [
@@ -280,8 +289,8 @@ function Sync() {
           you <em>left off.</em>
         </h2>
         <p>
-          Plan on Windows and take your day with you on Android. Pair once with a QR code, then keep
-          working even when you’re offline.
+          Plan on your computer and take your day with you on your phone. Pair once with a QR code, then
+          keep working even when you’re offline.
         </p>
         <p className="fine">Optional sync uses your own Cloudflare Worker.</p>
         <a className="text-link" href={repo + '/blob/main/docs/devices.md'}>
@@ -322,12 +331,26 @@ function GetLuup() {
               </svg>
               Android APK
             </a>
+            <a className="cta glass-cta" href={macArm}>
+              Mac · Apple silicon
+            </a>
+            <a className="cta glass-cta" href={macIntel}>
+              Mac · Intel
+            </a>
+            <a className="cta glass-cta" href={linux}>
+              Linux · x64 DEB
+            </a>
+            <a className="cta glass-cta" href="?app">
+              iPhone · Open in Safari
+            </a>
           </div>
           <a className="text-link" href="?app">
             Open in your browser <ArrowRight />
           </a>
           <p className="fine">
-            v{version} · Unsigned Windows x64 installer · Android APK outside Google Play
+            v{version} · Windows x64 unsigned · Mac unnotarized · Debian/Ubuntu x64 · Android APK
+            <br />
+            On iPhone, open in Safari and choose Share → Add to Home Screen.
             <br />
             <a href={releaseNotes}>Release notes & checksums</a>
           </p>

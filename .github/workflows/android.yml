@@ -2,7 +2,7 @@ name: Build release candidates
 on:
   workflow_dispatch:
   push:
-    branches: [release/0.10.0]
+    branches: [release/0.11.0]
     paths:
       - 'android/**'
       - 'src/**'
@@ -54,4 +54,46 @@ jobs:
             android/app/build/outputs/apk/release/app-release-unsigned.apk
             build/Luup-Setup-*.exe
           if-no-files-found: error
+          retention-days: 5
+
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-latest, arch: arm64}
+          - {os: macos-latest, arch: x64}
+          - {os: ubuntu-latest, arch: x64}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v6
+        with: {node-version: 24, cache: npm}
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/unix.mjs ${{ matrix.arch }}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Luup-${{ runner.os }}-${{ matrix.arch }}
+          path: |
+            build/*.dmg
+            build/*.deb
+          if-no-files-found: error
+          retention-days: 5
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v6
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v6
+        with: {node-version: 24, cache: npm}
+      - run: npm ci
+      - run: npm run ios
+      - run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS Simulator' -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build
+      - run: ditto -c -k --keepParent build/ios/Build/Products/Release-iphonesimulator/App.app Luup-iOS-Simulator.zip
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Luup-iOS-Simulator
+          path: Luup-iOS-Simulator.zip
           retention-days: 5

@@ -14,7 +14,7 @@ Today, Week, Year, Notes and Me share a single 3D scene. It pauses when you focu
 
 ## Install and sync
 
-[Windows installer](https://github.com/almostalok/lup/releases/download/v0.10.0/Luup-Setup-0.10.0.exe) · [Android APK](https://github.com/almostalok/lup/releases/download/v0.10.0/Luup-Android-0.10.0.apk) · [Security review](docs/security.md)
+[Windows installer](https://github.com/almostalok/lup/releases/download/v0.11.0/Luup-Setup-0.11.0.exe) · [Android APK](https://github.com/almostalok/lup/releases/download/v0.11.0/Luup-Android-0.11.0.apk) · [Security review](docs/security.md)
 
 In **Me → Device sync**, choose **Show QR code** on a connected computer, then **Scan QR code** on Android. The code works once and expires in two minutes.
 
@@ -87,7 +87,7 @@ In PowerShell, use `$env:LUP_BROWSER='msedge'` before running tests to use an in
 
 ## Automatic updates
 
-Install 0.10.0 or later once over your existing copy. Windows checks on launch and every six hours and installs on normal quit. Android checks on launch or resume after six hours and can restart during installation. Android may require granting Luup installation access or confirming an update. Downloads use the current connection, including mobile data. No background service runs when Luup is closed.
+Install 0.11.0 or later once over your existing copy. Windows checks on launch and every six hours and installs on normal quit. Android checks on launch or resume after six hours and can restart during installation. Android may require granting Luup installation access or confirming an update. Downloads use the current connection, including mobile data. No background service runs when Luup is closed.
 
 ### Publishing stable updates
 

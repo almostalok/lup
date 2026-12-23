@@ -1153,3 +1153,22 @@ html:has(dialog[open]) {
     width: 36px;
   }
 }
+
+.get .files {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 520px;
+  margin-inline: auto;
+}
+.get .files .cta {
+  justify-content: center;
+  padding-inline: 10px;
+  font-size: clamp(13px, 1.1vw, 16px);
+}
+@media (max-width: 540px) {
+  .get .files {
+    grid-template-columns: 1fr;
+    max-width: 300px;
+  }
+}
