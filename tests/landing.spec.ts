@@ -24,15 +24,15 @@ test('landing has an accessible tour, download links and an independent planner 
   await page.getByText('How do I sync my devices?').click()
   await expect(page.locator('details[open] p')).toContainText('QR code')
   for (const [name, file] of [
-    ['Windows installer', 'Luup-Setup-0.11.0.exe'],
-    ['Android APK', 'Luup-Android-0.11.0.apk'],
-    ['Mac · Apple silicon', 'Luup-macOS-arm64-0.11.0.dmg'],
-    ['Mac · Intel', 'Luup-macOS-x64-0.11.0.dmg'],
-    ['Linux · x64 DEB', 'Luup-Linux-x64-0.11.0.deb'],
+    ['Windows installer', 'Luup-Setup-0.11.1.exe'],
+    ['Android APK', 'Luup-Android-0.11.1.apk'],
+    ['Mac · Apple silicon', 'Luup-macOS-arm64-0.11.1.dmg'],
+    ['Mac · Intel', 'Luup-macOS-x64-0.11.1.dmg'],
+    ['Linux · x64 DEB', 'Luup-Linux-x64-0.11.1.deb'],
   ]) {
     await expect(page.getByRole('link', { name })).toHaveAttribute(
       'href',
-      'https://github.com/almostalok/lup/releases/download/v0.11.0/' + file,
+      'https://github.com/almostalok/lup/releases/download/v0.11.1/' + file,
     )
   }
   await page.getByRole('link', { name: 'Open planner' }).click()
@@ -65,4 +65,51 @@ test('small screens and browsers without WebGL can change scenes and navigate', 
   await page.getByRole('link', { name: 'Sync', exact: true }).click()
   await expect(page.locator('#sync h2')).toBeInViewport()
   await expect(page.locator('nav')).toBeHidden()
+})
+
+test('phone scenes and tour swipe horizontally and the sync demo stays local', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const films: string[] = []
+  page.on('request', (r) => {
+    if (r.url().includes('.mp4')) films.push(r.url())
+  })
+  await page.goto('./')
+  const swipe = async (selector: string, dx: number, dy: number) => {
+    await page.locator(selector).evaluate(
+      (el, [dx, dy]) => {
+        const t = (x: number, y: number) =>
+          new Touch({ identifier: 1, target: el, clientX: x, clientY: y })
+        el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [t(280, 240)] }))
+        el.dispatchEvent(
+          new TouchEvent('touchend', { bubbles: true, changedTouches: [t(280 + dx, 240 + dy)] }),
+        )
+      },
+      [dx, dy],
+    )
+  }
+  await page.locator('h1').waitFor()
+  await swipe('.lead', -80, -170)
+  await expect(page.locator('h1')).toContainText('rhythm')
+  await swipe('.lead', -120, 20)
+  await expect(page.locator('h1')).toContainText('habit')
+  await page.locator('.preview').scrollIntoViewIfNeeded()
+  await swipe('.preview', -108, -10)
+  await expect(page.getByRole('button', { name: 'Week', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect
+    .poll(() => page.locator('.preview img').evaluate((img) => (img as HTMLImageElement).currentSrc))
+    .toContain('mweek-view')
+  await page.locator('.case').click()
+  await expect(page.locator('.lightbox')).toBeVisible()
+  expect(
+    await page.locator('.lightbox').evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+  ).toBeTruthy()
+  await page.getByLabel('Close preview').click()
+  await page.locator('.sync-task').click()
+  await expect(page.locator('.sync-task')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.phone img')).toHaveAttribute('src', /mdone-view/)
+  expect(films).toHaveLength(0)
 })
