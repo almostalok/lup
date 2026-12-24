@@ -199,3 +199,17 @@ test('motion settles when idle and the header control stops the transitions', as
   await expect(page.locator('#download')).toHaveClass(/seen/)
   await expect.poll(running, { timeout: 7000 }).toBe(0)
 })
+
+test('lower power profiles retain the five sculptures and interactive pairing', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'hardwareConcurrency', { value: 2 }))
+  await page.goto('./')
+  await expect(page.locator('.landing')).toHaveClass(/light-scroll/)
+  const art = page.locator('.story-thread img')
+  await expect(art).toHaveCount(5)
+  for (const image of await art.all()) {
+    await image.scrollIntoViewIfNeeded()
+    await expect.poll(() => image.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBe(256)
+  }
+  await page.locator('.sync-task').click()
+  await expect(page.locator('.task-receipt')).toBeVisible()
+})

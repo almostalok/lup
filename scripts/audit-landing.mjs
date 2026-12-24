@@ -12,6 +12,11 @@ try {
       hasTouch: width < 600,
       deviceScaleFactor: width < 600 ? 2 : 1,
     })
+    if (process.env.LUP_THROTTLE === '1') {
+      const cdp = await p.context().newCDPSession(p)
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
+      await cdp.send('Emulation.setHardwareConcurrencyOverride', { hardwareConcurrency: 2 })
+    }
     await p.addInitScript(() => {
       window.stats = { long: [], shift: 0, draws: 0 }
       new PerformanceObserver((list) =>
@@ -36,6 +41,7 @@ try {
     // estimate measure real battery drain or total GPU/process memory.
     const snapshot = () =>
       p.evaluate(() => ({
+        light: document.querySelector('.landing').classList.contains('light-scroll'),
         webgl: document.querySelector('canvas')?.dataset.ready,
         draws: window.stats.draws,
         running: document.getAnimations().filter((a) => a.playState === 'running').length,
