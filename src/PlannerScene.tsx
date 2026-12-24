@@ -103,7 +103,7 @@ const Sculpture = memo(function Sculpture({ view, paused }: { view: string; paus
       document.removeEventListener('focusout', update)
     }
   }, [])
-  const scene: Record<string, number> = { Today: 0, Week: 1, Year: 2, Notes: 0, Me: 1 }
+  const scene: Record<string, number> = { Today: 0, Week: 1, Year: 2, Projects: 2, Notes: 0, Me: 1 }
   return (
     <div className="scene" data-still={paused || quiet}>
       <Art index={scene[view]} paused={paused || quiet} />

@@ -21,6 +21,9 @@ function mark(d: string) {
     )
   }
 }
+export const Folder = mark(
+  'M2 6V4a1 1 0 0 1 1-1h5l2 2h7a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6ZM2 8h16',
+)
 export const Sun = mark('M2 14h16M5 14a5 5 0 0110 0M10 3v2M3 6l1.5 1.5M17 6l-1.5 1.5M6 17h8')
 export const CalendarDays = mark('M3 4.5h14V17H3zM6 2v5m8-5v5M3 9h14m-9 0v8m4-8v8')
 export const Target = mark('M9 3a7 7 0 1 0 8 8M10 7a3 3 0 1 0 3 3M10 10l7-7m-4 4V3l2-2v4h4l-2 2Z')

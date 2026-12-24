@@ -1,6 +1,15 @@
 import { Capacitor } from '@capacitor/core'
 import * as v from 'valibot'
-import { blankSpace, tones, accents, legacyAccents, isDate, type Planner } from './model'
+import {
+  logKinds,
+  projectStates,
+  blankSpace,
+  tones,
+  accents,
+  legacyAccents,
+  isDate,
+  type Planner,
+} from './model'
 
 const text = v.string()
 const date = v.pipe(text, v.check(isDate))
@@ -67,6 +76,20 @@ const workspace = v.object({
   links: v.array(v.object({ id, from: id, to: id })),
 })
 const schema = v.object({
+  projects: v.optional(
+    v.array(
+      v.object({
+        id,
+        title: id,
+        outcome: text,
+        due: v.union([date, v.literal('')]),
+        status: v.picklist(projectStates),
+        steps: v.array(v.object({ id, title: id, done: v.boolean(), taskId: v.optional(id) })),
+        log: v.array(v.object({ id, date, kind: v.picklist(logKinds), body: id })),
+      }),
+    ),
+    () => [],
+  ),
   workspace: v.optional(workspace, blankSpace),
   name: text,
   accent: v.picklist([...accents, ...legacyAccents]),
@@ -83,6 +106,8 @@ export function parsePlanner(raw: string): Planner {
   const p = v.parse(schema, JSON.parse(raw))
   p.accent = accents[legacyAccents.indexOf(p.accent)] ?? p.accent
   const ids = [
+    ...p.projects,
+    ...p.projects.flatMap((project) => [...project.steps, ...project.log]),
     ...p.workspace.cards,
     ...p.workspace.cards.flatMap((card) => card.items),
     ...p.workspace.board,

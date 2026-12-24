@@ -88,7 +88,11 @@ if (import.meta.main) {
     assert.equal(await (await req('write', 0, planner)).json(), 1)
     assert.deepEqual(await (await req('read', 0)).json(), {
       revision: 1,
-      planner: { ...planner, workspace: { order: [], sizes: [], cards: [], board: [], links: [] } },
+      planner: {
+        ...planner,
+        projects: [],
+        workspace: { order: [], sizes: [], cards: [], board: [], links: [] },
+      },
     })
     assert.deepEqual(await (await req('read', 1)).json(), { revision: 1 })
     const updates = await Promise.all(
@@ -102,7 +106,13 @@ if (import.meta.main) {
     }
     assert.equal(await (await req('write', 2, arranged)).json(), 3)
     assert.equal((await req('write', 3, empty)).status, 426)
-    assert.deepEqual((await (await req('read', 2)).json()).planner, arranged)
+    assert.deepEqual((await (await req('read', 2)).json()).planner, { ...arranged, projects: [] })
+    const projects = [
+      { id: 'alpha', title: 'Alpha', status: 'Open', due: '', outcome: '', steps: [], log: [] },
+    ]
+    assert.equal(await (await req('write', 3, { ...arranged, projects })).json(), 4)
+    assert.equal((await req('write', 4, arranged)).status, 426)
+    assert.deepEqual((await (await req('read', 3)).json()).planner.projects, projects)
     console.log('Worker and D1 passed authentication, chunking, revisions and concurrent writes')
   } finally {
     await mf.dispose()

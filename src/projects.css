@@ -1,0 +1,245 @@
+.projects {
+  display: grid;
+  grid-template-columns: minmax(265px, 0.46fr) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: start;
+  overflow-wrap: anywhere;
+}
+.projects .project-banner {
+  grid-column: 1/-1;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  align-items: flex-start;
+  gap: 8px;
+  padding: clamp(20px, 2vw, 32px);
+}
+.projects .project-banner .scene {
+  width: clamp(190px, 24vw, 340px);
+  right: 6%;
+  top: 50%;
+}
+.project-banner h2,
+.project-detail h2,
+.project-empty h2 {
+  font-size: clamp(32px, 3.6vw, 60px);
+  line-height: 1.02;
+  letter-spacing: -0.055em;
+  margin: 0;
+}
+.project-banner h2 span,
+.project-stamp,
+.project-event small,
+.project-empty svg {
+  color: var(--accent);
+}
+.project-banner .primary {
+  margin-top: 10px;
+}
+.project-summary,
+.projects small,
+.projects p {
+  color: var(--muted);
+}
+.projects p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.project-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 12px var(--mono);
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+}
+.project-tabs,
+.project-actions,
+.project-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.project-line {
+  justify-content: space-between;
+}
+.project-line h3,
+.project-detail h3 {
+  margin: 0;
+  font-size: 19px;
+  letter-spacing: -0.03em;
+}
+.project-tabs {
+  background: var(--field);
+  border-radius: 20px;
+  gap: 2px;
+  padding: 4px;
+}
+.project-tabs button {
+  flex: 1;
+  min-height: 36px;
+  border-radius: 18px;
+  font-size: 13px;
+  color: var(--muted);
+  padding: 6px;
+}
+.project-tabs button[aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--control);
+  box-shadow: inset 0 1px #ffffff29;
+}
+.project-index {
+  display: grid;
+  gap: 8px;
+  max-height: 65vh;
+  overflow: auto;
+  padding: 4px;
+}
+.project-index button {
+  display: grid;
+  justify-content: stretch;
+  text-align: left;
+  min-width: 0;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+}
+.project-index button[aria-current='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.project-index progress {
+  width: 100%;
+  height: 5px;
+  border: 0;
+  accent-color: var(--accent);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.project-index progress::-webkit-progress-bar {
+  background: var(--control);
+}
+.project-index progress::-webkit-progress-value {
+  background: var(--accent);
+}
+.projects .project-detail {
+  gap: 16px;
+  padding: clamp(18px, 2.4vw, 36px);
+}
+.project-detail h2 {
+  font-size: clamp(28px, 3vw, 44px);
+}
+.project-actions,
+.project-entry {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 20px;
+}
+.project-step {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 49px;
+  border-top: 1px solid var(--line);
+}
+.project-step > span {
+  flex: 1;
+}
+.project-done {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.project-step button:not(.check),
+.project-line button {
+  font-size: 13px;
+  min-height: 38px;
+  min-width: 30px;
+}
+.project-step button:nth-child(3) {
+  color: var(--accent);
+}
+.project-entry {
+  display: grid;
+  gap: 10px;
+  justify-items: end;
+}
+.project-event {
+  border-left: 2px solid var(--accent);
+  padding-left: 12px;
+}
+.projects .project-empty {
+  padding: clamp(24px, 5vw, 78px);
+  align-items: flex-start;
+}
+.project-empty p {
+  max-width: 38ch;
+}
+@media (min-width: 781px) and (max-width: 1250px) {
+  .planner .bar nav button {
+    padding-inline: 7px;
+    gap: 4px;
+    font-size: 13px;
+  }
+}
+@media (min-width: 781px) and (max-width: 990px) {
+  .planner .bar nav button svg {
+    display: none;
+  }
+  .planner .bar nav button {
+    padding-inline: 5px;
+  }
+  .planner .bar nav {
+    gap: 1px;
+  }
+}
+@media (max-width: 780px) {
+  .planner .bar nav button {
+    flex-direction: column;
+    gap: 3px;
+    font-size: 12px;
+  }
+  .projects {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .projects .project-banner .scene {
+    width: 46%;
+    top: 43%;
+    right: -2%;
+  }
+  .project-index {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+  }
+  .project-index button {
+    flex: 0 0 min(85%, 275px);
+    scroll-snap-align: start;
+  }
+  .projects .project-shelf {
+    padding: 10px;
+    gap: 6px;
+  }
+  .project-index button {
+    padding: 11px;
+  }
+  .project-tabs button {
+    font-size: 12px;
+    padding: 4px;
+  }
+  .project-step {
+    gap: 6px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 385px) {
+  .planner .bar nav button {
+    font-size: 10.5px;
+  }
+  .projects .project-detail {
+    padding: 13px;
+  }
+  .project-summary {
+    max-width: 58%;
+  }
+}

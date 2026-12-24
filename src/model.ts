@@ -48,7 +48,19 @@ export type Workspace = {
 export function blankSpace(): Workspace {
   return { order: [], sizes: [], cards: [], board: [], links: [] }
 }
+export const projectStates = ['Open', 'Shipped', 'Parked'] as const
+export const logKinds = ['Update', 'Feedback', 'Decision', 'Launch'] as const
+export type Project = {
+  id: string
+  title: string
+  outcome: string
+  due: string
+  status: (typeof projectStates)[number]
+  steps: (Item & { taskId?: string })[]
+  log: { id: string; date: string; kind: (typeof logKinds)[number]; body: string }[]
+}
 export type Planner = {
+  projects: Project[]
   workspace: Workspace
   name: string
   accent: string
@@ -105,6 +117,7 @@ export const accents = ['#ff743f', '#ff8bab', '#bcafff', '#66d7bb', '#80baff']
 export const legacyAccents = ['#ff5305', '#ff397c', '#9a70ff', '#008e83', '#287bf5']
 export function initial(date: string, demo = true): Planner {
   const p: Planner = {
+    projects: [],
     workspace: blankSpace(),
     name: demo ? 'Alex' : '',
     accent: accents[0],

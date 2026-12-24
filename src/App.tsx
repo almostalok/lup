@@ -1,3 +1,5 @@
+import { Projects } from './Projects'
+import { Folder } from './icons'
 import { useWidget } from './widget'
 import { PlannerScene, glassHue, useMotion, MotionButton } from './PlannerScene'
 import { useCloud } from './cloud'
@@ -14,6 +16,7 @@ const tabs = [
   { name: 'Today', Icon: Sun },
   { name: 'Week', Icon: CalendarDays },
   { name: 'Year', Icon: Target },
+  { name: 'Projects', Icon: Folder },
   { name: 'Notes', Icon: FileText },
   { name: 'Me', Icon: User },
 ]
@@ -75,6 +78,7 @@ export default function App() {
   const [dialog, show] = useState(() => (p.demo && !personalExists && showWelcome() ? 'setup' : ''))
   const settingUp = dialog === 'setup' && p.demo && !personalExists && !error
   const [query, search] = useState('')
+  const [projectId, pickProject] = useState('')
   const [noteQuery, filter] = useState('')
   useEffect(() => {
     let timer: number
@@ -189,6 +193,23 @@ export default function App() {
   const results =
     dialog === 'search' && query.trim()
       ? [
+          ...p.projects
+            .filter((project) =>
+              [
+                project.title,
+                project.outcome,
+                ...project.steps.map((step) => step.title),
+                ...project.log.map((entry) => entry.body),
+              ].some(matches),
+            )
+            .map((project) => ({
+              title: project.title,
+              group: 'Project',
+              go: () => {
+                pickProject(project.id)
+                navigate('Projects')
+              },
+            })),
           ...Object.entries(p.days)
             .sort(([a], [b]) => b.localeCompare(a))
             .flatMap(([d, entry]) =>
@@ -315,6 +336,9 @@ export default function App() {
             {view === 'Today' && <Daily {...ctx} />}
             {view === 'Week' && <Week {...ctx} />}
             {view === 'Year' && <Year ctx={ctx} year={year} setYear={setYear} />}
+            {view === 'Projects' && (
+              <Projects key={projectId} ctx={ctx} initialId={projectId} select={pickProject} />
+            )}
             {view === 'Notes' && <Notes key={noteQuery} {...ctx} initialQuery={noteQuery} />}
             {view === 'Me' && (
               <Me
@@ -364,7 +388,7 @@ export default function App() {
           <input
             data-focus
             type="search"
-            placeholder="Tasks, notes, journal, list and goals"
+            placeholder="Tasks, projects, notes, journal, list and goals"
             aria-label="Search everything"
             value={query}
             onChange={(e) => search(e.target.value)}

@@ -145,6 +145,11 @@ test('Windows, iPhone and Android share a versioned planner, reconcile offline c
       await expect(target.locator('.sync-panel h3')).toHaveText('Synced')
       await click(pc, 'Close')
       if (mode === 'photo') {
+        await click(pc, 'Projects')
+        await click(pc, 'New project')
+        await pc.getByLabel('Project name').fill('Test launch')
+        await click(pc, 'Create project')
+        await expect.poll(async () => (await read()).projects[0]?.title).toBe('Test launch')
         await click(pc, 'Notes')
         await click(pc, 'Idea board')
         await click(pc, 'Sticky note')
@@ -154,6 +159,8 @@ test('Windows, iPhone and Android share a versioned planner, reconcile offline c
         for (const client of [phone, target]) {
           await click(client, 'Sync now')
           await expect(client.locator('.sync-panel h3')).toHaveText('Synced')
+          await click(client, 'Projects')
+          await expect(client.locator('.project-detail h2')).toHaveText('Test launch', { timeout: 9000 })
           await click(client, 'Notes')
           await click(client, 'Idea board')
           await expect(client.getByLabel('Sticky note text')).toHaveValue('Desktop idea', {

@@ -24,7 +24,7 @@ async function request(pair: Pair, path: string, revision: number, planner?: Pla
     redirect: 'error',
     credentials: 'omit',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + pair.key },
-    body: JSON.stringify({ revision, planner }),
+    body: JSON.stringify({ revision, planner, features: path === 'read' }),
     signal: AbortSignal.timeout(18000),
   })
   if (!res.ok) throw new Error(String(res.status))
@@ -86,7 +86,8 @@ export function useCloud(p: Planner, disabled: boolean, replace: (next: Planner)
         if (!owner) return
         const raw = localStorage.getItem(cache)
         const base: Snapshot | null = raw ? JSON.parse(raw) : null
-        if (base && !base.planner.workspace) base.planner = validate(base.planner)
+        if (base && (!base.planner.workspace || !base.planner.projects))
+          base.planner = validate(base.planner)
         const known = base?.revision ?? 0
         const data = await request(owner, 'read', known)
         if (!current()) return
@@ -97,6 +98,10 @@ export function useCloud(p: Planner, disabled: boolean, replace: (next: Planner)
         if (localStorage.getItem(cache) !== raw) return
         const local = latest.current
         if (local.demo) return
+        if (local.projects.length && !data.projects) {
+          setStatus('Projects saved locally · sync server update needed')
+          return
+        }
         const revision: number = data.revision
         if (revision < known) throw new Error('Missing revision')
         const remote =

@@ -99,17 +99,18 @@ export default {
     if (!Number.isSafeInteger(body?.revision) || body.revision < 0) return reply(null, 400)
     const db = env.DB
     if (path === '/read') {
+      const features = body.features ? { projects: true } : {}
       const rows = await db
         .prepare('SELECT revision, data FROM head LEFT JOIN parts ON revision != ? ORDER BY n')
         .bind(body.revision)
         .raw()
       const revision = rows[0][0]
-      if (!revision || revision === body.revision) return reply({ revision })
+      if (!revision || revision === body.revision) return reply({ revision, ...features })
       const decoder = new TextDecoder()
       const raw =
         rows.map(([, data]) => decoder.decode(new Uint8Array(data), { stream: true })).join('') +
         decoder.decode()
-      return reply({ revision, planner: JSON.parse(raw) })
+      return reply({ revision, ...features, planner: JSON.parse(raw) })
     }
     if (body.planner?.demo !== false) return reply(null, 400)
     let data
@@ -122,11 +123,13 @@ export default {
     // Earlier clients discard unknown fields. Block their writes once a workspace contains content.
     const space = body.planner.workspace
     const extended = space && ['cards', 'order', 'sizes', 'board', 'links'].some((k) => space[k]?.length)
-    if (!space) {
+    if (!space || !body.planner.projects) {
       const head = await db.prepare('SELECT batch FROM head WHERE id=1').first()
-      if (head?.batch.startsWith('studio:')) return reply(null, 426)
+      if (head?.batch.startsWith('projects:') || (!space && head?.batch.startsWith('studio:')))
+        return reply(null, 426)
     }
-    const batch = (extended ? 'studio:' : '') + crypto.randomUUID()
+    const batch =
+      (body.planner.projects?.length ? 'projects:' : extended ? 'studio:' : '') + crypto.randomUUID()
     // A stale writer cannot delete or insert chunks because its batch id never becomes current.
     const sql = [
       db

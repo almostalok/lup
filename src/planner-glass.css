@@ -745,7 +745,7 @@
 @media (max-width: 780px) and (prefers-reduced-motion: no-preference) {
   .planner[data-finish='glass'][data-paused='false'] nav {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 0;
     isolation: isolate;
   }
@@ -753,7 +753,7 @@
     content: '';
     position: absolute;
     inset: 4px auto 4px 4px;
-    width: calc((100% - 8px) / 5);
+    width: calc((100% - 8px) / 6);
     background: #fffaf5;
     border-radius: inherit;
     box-shadow:
