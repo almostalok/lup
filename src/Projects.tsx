@@ -10,7 +10,7 @@ import {
   type Item,
   type Project,
 } from './model'
-import { ArrowRight, Folder, Plus, Pencil, X, Check, Flag } from './icons'
+import { Minus, ArrowRight, Folder, Plus, Pencil, X, Check, Flag } from './icons'
 import { CheckButton, Modal, QuickAdd } from './ui'
 import { SceneSlot } from './PlannerScene'
 
@@ -33,24 +33,25 @@ type State = Project['status']
 const short = (date: string) => label(date, { day: 'numeric', month: 'short' })
 export function Projects({
   ctx,
-  initialId,
+  selectedId,
   select,
 }: {
   ctx: Context
-  initialId: string
+  selectedId: string
   select: (id: string) => void
 }) {
   const { p, today, commit, update, openDay } = ctx
   const all = p.projects
-  const chosen = all.find((x) => x.id === initialId)
+  const chosen = all.find((x) => x.id === selectedId)
   const [tab, setTab] = useState<State>(chosen?.status ?? 'Open')
   const [dialog, show] = useState('')
   const [template, choose] = useState<keyof typeof plans>('One-day build')
+  const [dueOverride, setDueOverride] = useState<string>()
   const [kind, setKind] = useState<(typeof logKinds)[number]>('Update')
   const list = all
     .filter((x) => x.status === tab)
     .sort((a, b) => (a.due || '~').localeCompare(b.due || '~'))
-  const current = list.find((x) => x.id === initialId) ?? list[0]
+  const current = list.find((x) => x.id === selectedId) ?? list[0]
   const tasks = new Map<string, { day: string; task: Item }>()
   for (const [day, record] of Object.entries(p.days))
     for (const task of record.tasks) tasks.set(task.id, { day, task })
@@ -70,6 +71,10 @@ export function Projects({
     setTab(status)
     select(current.id)
   }
+  const metric = current?.metric
+  const adjust = (by: number) => {
+    if (metric) update({ projects: patch({ metric: { ...metric, value: metric.value + by } }) })
+  }
   const total = all.filter((x) => x.status === 'Open').length
   return (
     <div className="projects">
@@ -88,6 +93,7 @@ export function Projects({
         <button
           className="primary"
           onClick={() => {
+            setDueOverride(undefined)
             choose('One-day build')
             show('new')
           }}
@@ -109,7 +115,10 @@ export function Projects({
             <button
               key={x.id}
               aria-current={current === x ? 'true' : undefined}
-              onClick={() => select(x.id)}
+              onClick={() => {
+                select(x.id)
+                setKind('Update')
+              }}
             >
               <strong>{x.title}</strong>
               <small>
@@ -138,13 +147,51 @@ export function Projects({
                 ? ' · ' + (current.due < today ? 'Overdue ' : 'Due ') + short(current.due)
                 : ''}
             </span>
-            <button onClick={() => show('edit')}>
+            <button
+              onClick={() => {
+                setDueOverride(undefined)
+                show('edit')
+              }}
+            >
               <Pencil size={16} />
               Edit project
             </button>
           </div>
           <h2>{current.title}</h2>
           {current.outcome && <p>{current.outcome}</p>}
+          {metric && (
+            <div className="project-metric">
+              <div className="project-line">
+                <strong>{metric.name}</strong>
+                <div className="project-actions">
+                  <button
+                    className="round"
+                    aria-label="Decrease metric"
+                    disabled={!metric.value}
+                    onClick={() => adjust(-1)}
+                  >
+                    <Minus size={15} />
+                  </button>
+                  <output>
+                    {metric.value} / {metric.target}
+                  </output>
+                  <button
+                    className="round"
+                    aria-label="Increase metric"
+                    disabled={metric.value >= 999999999}
+                    onClick={() => adjust(1)}
+                  >
+                    <Plus size={15} />
+                  </button>
+                </div>
+              </div>
+              <progress
+                value={Math.min(metric.value, metric.target)}
+                max={metric.target}
+                aria-label={metric.name}
+              />
+            </div>
+          )}
           <div className="project-actions">
             {projectStates
               .filter((s) => s !== tab)
@@ -203,7 +250,10 @@ export function Projects({
                   />
                   <span className={entry.done ? 'project-done' : ''}>{entry.title}</span>
                   {link ? (
-                    <button onClick={() => openDay(link.day)}>
+                    <button
+                      aria-label={'Open scheduled task for ' + entry.title}
+                      onClick={() => openDay(link.day)}
+                    >
                       {link.day === today ? 'Today' : short(link.day)}
                       <ArrowRight size={14} />
                     </button>
@@ -211,10 +261,7 @@ export function Projects({
                     <button
                       onClick={() => {
                         const day = p.days[today] ?? emptyDay()
-                        const task = {
-                          ...item(step.title, undefined, false, current.title),
-                          id: 'project-task-' + step.id,
-                        }
+                        const task = item(step.title, undefined, false, current.title)
                         commit(
                           {
                             days: { ...p.days, [today]: { ...day, tasks: [...day.tasks, task] } },
@@ -334,7 +381,11 @@ export function Projects({
             onSubmit={(e) => {
               e.preventDefault()
               const data = new FormData(e.currentTarget)
+              const name = String(data.get('metric')).trim()
               const fields = {
+                metric: name
+                  ? { name, target: Number(data.get('target')), value: Number(data.get('value')) }
+                  : undefined,
                 title: String(data.get('title')).trim(),
                 outcome: String(data.get('outcome')).trim(),
                 due: String(data.get('due')),
@@ -350,6 +401,7 @@ export function Projects({
                 }
                 update({ projects: [project, ...all] })
                 setTab('Open')
+                setKind('Update')
                 select(project.id)
               } else update({ projects: patch(fields) })
               show('')
@@ -391,12 +443,50 @@ export function Projects({
                 min="1000-01-01"
                 max="9999-12-31"
                 name="due"
-                key={template}
-                defaultValue={
-                  dialog === 'edit' ? current.due : template === 'One-day build' ? today : ''
+                onChange={(e) => setDueOverride(e.target.value)}
+                value={
+                  dueOverride ??
+                  (dialog === 'edit' ? current.due : template === 'One-day build' ? today : '')
                 }
               />
             </label>
+            <details className="metric-settings" open={dialog === 'edit' && !!metric}>
+              <summary>Track a number</summary>
+              <label>
+                Metric name
+                <input
+                  name="metric"
+                  maxLength={60}
+                  placeholder="e.g. Paid pilots"
+                  defaultValue={dialog === 'edit' ? metric?.name : ''}
+                />
+              </label>
+              <div>
+                <label>
+                  Current
+                  <input
+                    name="value"
+                    type="number"
+                    required
+                    min={0}
+                    max={999999999}
+                    defaultValue={dialog === 'edit' ? (metric?.value ?? 0) : 0}
+                  />
+                </label>
+                <label>
+                  Goal
+                  <input
+                    name="target"
+                    required
+                    type="number"
+                    min={1}
+                    max={999999999}
+                    defaultValue={dialog === 'edit' ? (metric?.target ?? 5) : 5}
+                  />
+                </label>
+              </div>
+              {dialog === 'edit' && metric && <small>Clear the metric name to stop tracking it.</small>}
+            </details>
             <button className="primary">{dialog === 'new' ? 'Create project' : 'Save project'}</button>
             {dialog === 'edit' && (
               <button

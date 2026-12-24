@@ -54,6 +54,7 @@ export type Project = {
   id: string
   title: string
   outcome: string
+  metric?: { name: string; target: number; value: number }
   due: string
   status: (typeof projectStates)[number]
   steps: (Item & { taskId?: string })[]

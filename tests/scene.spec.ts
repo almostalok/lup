@@ -16,6 +16,7 @@ test('one decorative canvas follows navigation and pauses for editing and dialog
     ['2027', 'word'],
     ['Me', 'identity'],
     ['Today', 'hero'],
+    ['Projects', 'project-banner'],
     ['Notes', 'note-head'],
   ]) {
     await click(page, tab)

@@ -78,6 +78,7 @@ export default function App() {
   const [dialog, show] = useState(() => (p.demo && !personalExists && showWelcome() ? 'setup' : ''))
   const settingUp = dialog === 'setup' && p.demo && !personalExists && !error
   const [query, search] = useState('')
+  const [projectSearch, openResult] = useState(0)
   const [projectId, pickProject] = useState('')
   const [noteQuery, filter] = useState('')
   useEffect(() => {
@@ -198,6 +199,7 @@ export default function App() {
               [
                 project.title,
                 project.outcome,
+                project.metric?.name ?? '',
                 ...project.steps.map((step) => step.title),
                 ...project.log.map((entry) => entry.body),
               ].some(matches),
@@ -206,6 +208,7 @@ export default function App() {
               title: project.title,
               group: 'Project',
               go: () => {
+                openResult((n) => n + 1)
                 pickProject(project.id)
                 navigate('Projects')
               },
@@ -337,7 +340,7 @@ export default function App() {
             {view === 'Week' && <Week {...ctx} />}
             {view === 'Year' && <Year ctx={ctx} year={year} setYear={setYear} />}
             {view === 'Projects' && (
-              <Projects key={projectId} ctx={ctx} initialId={projectId} select={pickProject} />
+              <Projects key={projectSearch} ctx={ctx} selectedId={projectId} select={pickProject} />
             )}
             {view === 'Notes' && <Notes key={noteQuery} {...ctx} initialQuery={noteQuery} />}
             {view === 'Me' && (

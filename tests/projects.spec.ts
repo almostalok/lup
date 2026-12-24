@@ -1,14 +1,17 @@
 import { test, expect } from '@playwright/test'
 test('project steps share completion with Today and logs survive reload', async ({ page }) => {
   const click = (name: string) => page.getByRole('button', { name, exact: true }).click()
-  await page.clock.setFixedTime(new Date(2026,11,15,13,27))
+  await page.clock.setFixedTime(new Date(2026, 11, 15, 13, 27))
   await page.goto('./?app')
   await click('Explore sample')
   await click('Projects')
   await click('New project')
   await page.getByLabel('Project name').fill('Little studio')
   await click('Startup experiment')
+  await page.getByText('Track a number').click()
+  await page.getByLabel('Metric name').fill('Early adopters')
   await click('Create project')
+  await click('Increase metric')
   await click('Feedback')
   await page.getByLabel('Log entry').fill('Need team bookings')
   await click('Save entry')
@@ -27,7 +30,6 @@ test('project steps share completion with Today and logs survive reload', async 
   await click('Save')
   await click('Projects')
   await expect(page.locator('.project-step').first()).toContainText('Dec 16')
-  await click('Projects')
   await click('Mark shipped')
   await page.reload()
   await click('Search planner')
@@ -35,6 +37,7 @@ test('project steps share completion with Today and logs survive reload', async 
   await page.keyboard.press('Enter')
   await expect(page.locator('.project-event').last()).toContainText('Need team bookings')
   await expect(page.locator('.project-detail')).toContainText('Shipped Little studio')
+  await expect(page.locator('.project-metric output')).toHaveText('1 / 5')
   await click('Reopen')
   for (const width of [1280, 1024, 990, 790, 500, 390, 320]) {
     await page.setViewportSize({ width, height: 844 })
@@ -48,6 +51,7 @@ test('project steps share completion with Today and logs survive reload', async 
         .evaluateAll((els) => els.every((e) => e.scrollWidth <= e.clientWidth + 1)),
       String(width),
     ).toBe(true)
+    if (width === 390 || width === 1280) await page.waitForTimeout(950)
     if (width === 390 || width === 1280)
       await page.screenshot({ path: 'build/projects' + width + '.png' })
   }

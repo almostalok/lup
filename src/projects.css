@@ -110,7 +110,7 @@
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 10%, transparent);
 }
-.project-index progress {
+.projects progress {
   width: 100%;
   height: 5px;
   border: 0;
@@ -118,10 +118,10 @@
   border-radius: 8px;
   overflow: hidden;
 }
-.project-index progress::-webkit-progress-bar {
+.projects progress::-webkit-progress-bar {
   background: var(--control);
 }
-.project-index progress::-webkit-progress-value {
+.projects progress::-webkit-progress-value {
   background: var(--accent);
 }
 .projects .project-detail {
@@ -131,7 +131,7 @@
 .project-detail h2 {
   font-size: clamp(28px, 3vw, 44px);
 }
-.project-actions,
+.project-detail > .project-actions,
 .project-entry {
   border-bottom: 1px solid var(--line);
   padding-bottom: 20px;
@@ -242,4 +242,34 @@
   .project-summary {
     max-width: 58%;
   }
+}
+
+.project-metric {
+  background: var(--field);
+  border: 1px solid var(--line);
+  padding: 14px;
+  border-radius: 16px;
+}
+.project-metric output {
+  font: 600 15px var(--mono);
+}
+.project-metric progress {
+  display: block;
+  margin-top: 12px;
+}
+.metric-settings summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+}
+.metric-settings label {
+  margin-top: 12px;
+}
+.metric-settings > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.metric-settings small {
+  color: var(--muted);
 }

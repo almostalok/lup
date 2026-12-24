@@ -8,9 +8,17 @@ Luup is a planner for Windows, Android and the web for a daily schedule, three p
 
 **Start with a blank day** keeps your name and appearance and skips the remaining steps. **Explore sample** opens a separate example planner without saving the setup draft. Choose **Sample → Set up** to start again. After setup, Luup opens your personal planner directly.
 
-Today, Week, Year, Notes and Me share a single 3D scene. It pauses when you focus a field or open a dialog. Under **Appearance**, choose **Pause motion** for still artwork or **Solid** for opaque panels without artwork. The motion setting stays on this device.
+Today, Week, Year, Projects, Notes and Me share a single 3D scene. It pauses when you focus a field or open a dialog. Under **Appearance**, choose **Pause motion** for still artwork or **Solid** for opaque panels without artwork. The motion setting stays on this device.
 
 ![Today in Luup with sample plans and daily trackers](docs/Today.png)
+
+## Take a project from idea to launch
+
+Choose **Projects → New project**. A **One-day build** starts with four steps and a target date of today. A **Startup experiment** starts with an assumption, interviews, a test and a decision. **Blank** gives you an empty list. Use **Track a number** for a measurable outcome such as five paid pilots. You can change the goal or enter a new total in **Edit project**.
+
+Use **+ Today** on a step to schedule it. Check it off in either view. If you move the task, the project follows its new date. Removing a project or step keeps scheduled tasks in the calendar. Record customer feedback, decisions and launches in the project log. **Park project** takes work out of the open list. **Mark shipped** adds a dated launch entry and **Reopen** brings it back. Search finds projects by name, outcome, metric, step or log text.
+
+For cloud sync, update the sync Worker and each client before creating projects. A client with projects keeps them local if the server cannot save them. Once the cloud planner contains projects, the updated Worker rejects writes from old clients that omit the projects field.
 
 ## Make Today your own
 

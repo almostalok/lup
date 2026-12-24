@@ -82,6 +82,7 @@ const schema = v.object({
         id,
         title: id,
         outcome: text,
+        metric: v.optional(v.object({ name: id, target: count(999999999, 1), value: count(999999999) })),
         due: v.union([date, v.literal('')]),
         status: v.picklist(projectStates),
         steps: v.array(v.object({ id, title: id, done: v.boolean(), taskId: v.optional(id) })),

@@ -96,10 +96,10 @@ test('personal planner is separate from editable examples', async ({ page }) => 
   await page.reload()
   await expect(check(page, 'Start planning')).toBeVisible()
 })
-test('keeps all five views inside the viewport', async ({ page }) => {
+test('keeps all six views inside the viewport', async ({ page }) => {
   for (const width of [320, 390, 720, 781, 880, 981, 1021, 1151, 1440]) {
     await page.setViewportSize({ width, height: 900 })
-    for (const name of ['Today', 'Week', '2027', 'Notes', 'Me']) {
+    for (const name of ['Today', 'Week', '2027', 'Projects', 'Notes', 'Me']) {
       await click(page, name)
       const overflow = await page.evaluate(() =>
         [...document.querySelectorAll('section,nav,body,.actions,.water-body,.heading')]
