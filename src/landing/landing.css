@@ -73,7 +73,6 @@ body {
   border-bottom: 1px solid transparent;
   transition:
     background 0.4s,
-    backdrop-filter 0.4s,
     border-color 0.4s;
 }
 .mast .wrap {
@@ -85,8 +84,7 @@ body {
 }
 .scrolled .mast,
 .mast.menu-open {
-  background: rgba(10, 9, 8, 0.84);
-  backdrop-filter: blur(24px) saturate(150%);
+  background: linear-gradient(#100e0dfc, #0c0a09f5);
   border-color: #ffffff13;
 }
 .scrolled .mast .wrap {

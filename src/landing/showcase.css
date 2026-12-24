@@ -58,7 +58,6 @@
 .demo-stage {
   position: relative;
   perspective: 1200px;
-  --lean: -7deg;
   min-width: 0;
   container-type: inline-size;
 }
@@ -70,15 +69,11 @@
   background: radial-gradient(closest-side at 55% 45%, #ef4c12a8, #ea541536 56%, transparent);
   transform: rotate(-12deg);
 }
-.board-demo {
-  --lean: 7deg;
-}
 .board-demo::before {
   background: radial-gradient(closest-side, #f478404d, transparent);
 }
 .studio-frame {
   position: relative;
-  transform: rotateX(calc(var(--slope, 0) * 7deg)) rotateY(calc(var(--slope, 0) * var(--lean)));
   transform-origin: 50% 45%;
 
   padding: clamp(10px, 3cqw, 24px);

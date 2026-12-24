@@ -5,16 +5,10 @@ import { useId } from 'react'
 export function drawThread(el: Element) {
   const line = el.querySelector<SVGPathElement>('.ink-thread')!
   const bead = el.querySelector<SVGCircleElement>('.thread-bead')!
-  const length = line.getTotalLength()
-  const points = Array.from({ length: 65 }, (_, i) => line.getPointAtLength((length * i) / 64))
   const duration = 1.35
   const ease = 'linear' as const
   const ink = animate(line, { strokeDashoffset: [1, 0] }, { duration, ease })
-  const dot = animate(
-    bead,
-    { transform: points.map(({ x, y }) => 'translate(' + x + 'px,' + y + 'px)') },
-    { duration, ease: 'linear' },
-  )
+  const dot = animate(bead, { offsetDistance: ['0%', '100%'] }, { duration, ease })
   const fade = animate(bead, { opacity: [0, 1, 1, 0] }, { duration, times: [0, 0.09, 0.9, 1] })
   return () => {
     ink.cancel()
@@ -53,7 +47,13 @@ export function Thread({ reverse = false }: { reverse?: boolean }) {
           strokeDasharray="1"
           pathLength="1"
         />
-        <circle className="thread-bead" r="7" fill={'url(#' + id + 'b)'} opacity="0" />
+        <circle
+          className="thread-bead"
+          r="7"
+          fill={'url(#' + id + 'b)'}
+          opacity="0"
+          style={{ offsetPath: 'path("' + curve + '")', offsetAnchor: '0px 0px', offsetRotate: '0deg' }}
+        />
       </svg>
     </div>
   )

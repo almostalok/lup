@@ -604,7 +604,7 @@ export default function Landing() {
   useEffect(() => {
     const root = page.current!
     const clips = new Map<Element, () => void>()
-    const moving = new Set<HTMLElement>()
+    const preview = root.querySelector<HTMLElement>('.preview')!
     const lead = root.querySelector<HTMLElement>('.lead')!
     let frame = 0
     function scroll() {
@@ -612,18 +612,18 @@ export default function Landing() {
     }
     function paint() {
       frame = 0
-      const boxes = Array.from(moving, (el) => [el, el.getBoundingClientRect()] as const)
+      const box =
+        !paused && preview.classList.contains('in-view') ? preview.getBoundingClientRect() : null
       const amount = Math.min(1, Math.max(0, scrollY / innerHeight))
       if (!paused && lead.style.getPropertyValue('--drift') !== String(amount))
         lead.style.setProperty('--drift', String(amount))
       root.classList.toggle('scrolled', scrollY > 46)
-      for (const [el, box] of boxes) {
-        if (!paused && (box.top > innerHeight || box.bottom < 0)) continue
+      if (box) {
         const slope = Math.min(
           1,
           Math.max(-1, (box.top + box.height * 0.4 - innerHeight * 0.5) / innerHeight),
         )
-        el.style.setProperty('--slope', paused ? '0' : String(slope))
+        preview.style.setProperty('--slope', String(slope))
       }
     }
     const observer = new IntersectionObserver((entries) =>
@@ -639,15 +639,7 @@ export default function Landing() {
           )
             clips.set(e.target, drawThread(e.target))
         }
-        if (
-          !paused &&
-          e.target instanceof HTMLElement &&
-          e.target.matches('.preview,.devices,.demo-stage')
-        ) {
-          if (e.isIntersecting) moving.add(e.target)
-          else moving.delete(e.target)
-          scroll()
-        }
+        if (e.target === preview && e.isIntersecting) scroll()
         e.target.classList.toggle('in-view', e.isIntersecting)
         if (e.isIntersecting) e.target.classList.add('seen')
       }),
@@ -662,9 +654,7 @@ export default function Landing() {
       clips.forEach((stop) => stop())
       cancelAnimationFrame(frame)
       lead.style.removeProperty('--drift')
-      root
-        .querySelectorAll<HTMLElement>('.preview,.devices,.demo-stage')
-        .forEach((el) => el.style.removeProperty('--slope'))
+      preview.style.removeProperty('--slope')
       observer.disconnect()
       removeEventListener('scroll', scroll)
       removeEventListener('resize', scroll)

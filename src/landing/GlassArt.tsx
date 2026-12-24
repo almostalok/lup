@@ -56,7 +56,8 @@ export function Art({
         landing ? 4600 : 9000,
       )
     }
-    const events = ['pointerdown', 'pointermove', 'keydown', 'scroll', 'visibilitychange']
+    const events = ['pointerdown', 'pointermove', 'keydown', 'visibilitychange']
+    if (!landing) events.push('scroll')
     const visible = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) activity()
     })
