@@ -606,12 +606,36 @@ export default function Landing() {
     const clips = new Map<Element, () => void>()
     const preview = root.querySelector<HTMLElement>('.preview')!
     const lead = root.querySelector<HTMLElement>('.lead')!
-    let frame = 0
+    let frame = 0,
+      lastSlow = -Infinity,
+      requested = 0,
+      light = false
+    // Count delayed paint requests, not the time between wheel or swipe events.
+    // Drop parallax for this visit on a struggling device. Explicit motion toggles reset it.
     function scroll() {
-      if (!frame) frame = requestAnimationFrame(paint)
+      if (!frame) {
+        requested = performance.now()
+        frame = requestAnimationFrame(paint)
+      }
     }
     function paint() {
       frame = 0
+      const now = performance.now()
+      if (!paused && !light && now - requested > 45) {
+        if (now - lastSlow < 1100) {
+          light = true
+          root.classList.add('light-scroll')
+          clips.forEach((stop) => stop())
+          clips.clear()
+          preview.style.removeProperty('--slope')
+          lead.style.removeProperty('--drift')
+        }
+        lastSlow = now
+      }
+      if (light || paused) {
+        root.classList.toggle('scrolled', scrollY > 46)
+        return
+      }
       const box =
         !paused && preview.classList.contains('in-view') ? preview.getBoundingClientRect() : null
       const amount = Math.min(1, Math.max(0, scrollY / innerHeight))
@@ -633,6 +657,7 @@ export default function Landing() {
           clips.delete(e.target)
           if (
             !paused &&
+            !light &&
             e.isIntersecting &&
             !e.target.classList.contains('seen') &&
             typeof Element.prototype.animate === 'function'
@@ -651,6 +676,7 @@ export default function Landing() {
     addEventListener('scroll', scroll, { passive: true })
     addEventListener('resize', scroll)
     return () => {
+      root.classList.remove('light-scroll')
       clips.forEach((stop) => stop())
       cancelAnimationFrame(frame)
       lead.style.removeProperty('--drift')

@@ -636,3 +636,21 @@
     animation-range: entry 0% exit 100%;
   }
 }
+
+/* Keep inputs and direct feedback active even when the browser misses frames. */
+.landing.light-scroll
+  :is(.reveal, .demo-stage, .devices, .studio-frame, .widget-face, .demo-paper, .case img),
+.landing.light-scroll .get.seen:before,
+.landing.light-scroll .get.seen .wrap:before,
+.landing.light-scroll .devices.in-view[data-phase='ready'] .phone,
+.landing.light-scroll .devices.in-view .mini-screen {
+  animation: none !important;
+  transition: none !important;
+}
+.landing.light-scroll .sheen {
+  display: none;
+}
+.landing.light-scroll .demo-stage:before,
+.landing.light-scroll .feature:before {
+  opacity: 0;
+}

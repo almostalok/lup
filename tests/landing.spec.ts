@@ -12,7 +12,10 @@ test('landing has an accessible tour, download links and an independent planner 
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze()
   expect(violations.map((v) => [v.id, v.nodes[0].target, v.nodes[0].failureSummary])).toEqual([])
+  await expect(page.locator('.transport')).toHaveCount(0)
+  await expect(page.locator('#top + #views')).toHaveCount(1)
   await page.getByText('See it in action').click()
+  await expect(page.locator('#views h2')).toBeInViewport()
   for (const label of ['Week', 'Year', 'Today']) {
     await page.getByRole('button', { name: label, exact: true }).click()
     const preview = page.getByRole('button', { name: 'Enlarge ' + label + ' preview' })
@@ -54,7 +57,7 @@ test('small screens and browsers without WebGL can change scenes and navigate', 
       await page.setViewportSize({ width, height: 800 })
       expect(
         await page
-          .locator('h1,.hero-actions,.files,.switcher,.transport')
+          .locator('h1,.hero-actions,.files,.switcher,.mast-actions')
           .evaluateAll((elements) => elements.every((el) => el.scrollWidth <= el.clientWidth + 1)),
         String(width),
       ).toBe(true)
@@ -167,6 +170,8 @@ test('QR demo animates a local scan, updates both screens and respects reduced m
   await expect(stage).toHaveAttribute('data-phase', 'linked')
   await expect(stage.locator('.pair-camera')).toHaveCount(0)
   await stage.locator('.sync-task').click()
+  await expect(stage.locator('.task-receipt')).toBeVisible()
+  await expect(stage.locator('.task-delivered')).toBeVisible()
   await expect(stage.locator('.mini-screen img')).toHaveAttribute('src', /done-view/)
   await expect(stage.locator('.phone img')).toHaveAttribute('src', /mdone-view/)
   await page.getByRole('button', { name: 'Reset demo', exact: true }).click()
@@ -175,4 +180,22 @@ test('QR demo animates a local scan, updates both screens and respects reduced m
   await run.click()
   await expect(stage).toHaveAttribute('data-phase', 'linked', { timeout: 800 })
   expect(requests).toEqual([])
+})
+
+test('motion settles when idle and the header control stops the transitions', async ({ page }) => {
+  await page.goto('./')
+  await expect(page.locator('.art-stage')).toHaveAttribute('data-sleeping', 'true', { timeout: 7500 })
+  const running = () =>
+    page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length)
+  await expect.poll(running).toBe(0)
+  await page.getByRole('button', { name: 'Next scene' }).click()
+  await expect(page.locator('.art-stage')).toHaveAttribute('data-sleeping', 'false')
+  await page.locator('#board').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
+  await expect(page.locator('#board .story-thread')).toHaveClass(/seen/)
+  await page.getByRole('button', { name: 'Pause motion' }).click()
+  await expect.poll(running).toBe(0)
+  await page.getByRole('button', { name: 'Enable motion' }).click()
+  await page.locator('#download').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
+  await expect(page.locator('#download')).toHaveClass(/seen/)
+  await expect.poll(running, { timeout: 7000 }).toBe(0)
 })

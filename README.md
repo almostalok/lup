@@ -32,7 +32,9 @@ See [Windows and Android setup](docs/devices.md) for installation, migration, cl
 
 ## Web experience
 
-The root page includes interactive glass sculptures, a dashboard sandbox, a connected sticky-note board, a QR pairing simulation and a tour of the Today, Week and Year screens. Try the demos with touch, mouse or keyboard. Changes stay on the page until you reset or reload it. The QR simulation has no pairing credentials and never uses a camera. The motion control respects reduced motion preferences. Browsers without WebGL use still renders of the same scenes. The planner at `?app` and both native apps load directly into the planner without opening the marketing page.
+Tap the glass sculpture or swipe across the hero to change scenes. The Today, Week and Year tour leads into an editable dashboard, a photo walk on the Idea Board and a QR pairing simulation. Try the demos with touch, mouse or keyboard. Changes stay on the page until you reset or reload it. The QR simulation has no pairing credentials and never uses a camera. Pause animation from the header. The site respects reduced motion preferences. Browsers without WebGL use still renders of the same scenes. The planner at `?app` and both native apps load directly into the planner without opening the marketing page.
+
+See the [landing page performance and UX audit](docs/landing-audit.md) for the before and after measurements and how to repeat them.
 
 ## Run locally
 
