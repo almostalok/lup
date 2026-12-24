@@ -80,7 +80,6 @@ body {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   height: clamp(86px, 8vw, 115px);
-  transition: height 0.4s;
 }
 .scrolled .mast,
 .mast.menu-open {
@@ -189,7 +188,6 @@ body {
   position: relative;
   width: 49%;
   z-index: 1;
-  transform: translateY(calc(var(--drift, 0) * -55px));
 }
 .kicker {
   display: flex;
@@ -498,7 +496,7 @@ body {
   display: block;
   width: 100%;
   cursor: zoom-in;
-  transform: rotateX(calc(var(--slope, 0) * 23deg)) scale(calc(1 - max(var(--slope, 0), 0) * 0.12));
+
   transform-origin: center 35%;
 }
 .case img,
@@ -521,7 +519,7 @@ body {
   inset: 0;
   pointer-events: none;
   background: linear-gradient(115deg, transparent 33%, #fff2 48%, transparent 63%);
-  transform: translateX(calc(-90% + var(--slope, 0) * 170%));
+  transform: translateX(-90%);
 }
 .landing .text-link {
   margin-top: 42px;

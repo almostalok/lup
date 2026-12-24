@@ -509,17 +509,13 @@
 .demo-plane:has([data-lift='true']) path {
   transition: none;
 }
-.seen .demo-wires path {
-  stroke-dasharray: 1 1;
-  animation: trace 0.95s 0.34s ease-out backwards;
+.seen .demo-wires {
+  animation: connect-papers 0.62s 0.34s ease-out backwards;
 }
-
-@keyframes trace {
+@keyframes connect-papers {
   from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
+    opacity: 0;
+    transform: scale(0.91);
   }
 }
 .seen .demo-paper {

@@ -46,20 +46,55 @@
   top: 0;
   translate: -50% -50%;
   pointer-events: none;
+  height: clamp(68px, 8vw, 118px);
+  display: grid;
+  place-items: center;
   contain: layout paint;
 }
 .story-thread[data-reverse='true'] {
   scale: -1 1;
 }
-.story-thread svg {
+.story-thread .rail {
+  position: absolute;
   width: 100%;
-  overflow: visible;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #d9673066 26%,
+    #ffb279 41%,
+    transparent 47% 53%,
+    #ffb279 59%,
+    #d9673066 74%,
+    transparent
+  );
 }
-.landing[data-paused='false'] .story-thread:not(.seen) .ink-thread {
-  visibility: hidden;
+.rail:before,
+.rail:after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  width: 9px;
+  height: 9px;
+  background: radial-gradient(circle at 36% 20%, #fff, #ffac66 20%, #ff5a12 50%, #451906 82%);
+  border-radius: 50%;
+}
+.rail:before {
+  left: 33%;
+}
+.rail:after {
+  right: 33%;
+}
+.landing .story-thread .ribbon {
+  height: clamp(68px, 8vw, 118px);
+  width: auto;
+  position: relative;
+}
+.landing .feature .story-thread {
+  top: clamp(34px, 4vw, 59px);
 }
 .landing .feature {
-  padding-top: clamp(80px, 8.7vw, 148px);
+  padding-top: clamp(92px, 10vw, 154px);
 }
 .landing .preview .case {
   transition: none;
@@ -620,37 +655,103 @@
   }
 }
 
-/* Native scroll timelines leave the resting layout intact on older browsers. */
-@supports (animation-timeline: view()) {
-  @keyframes stage-scroll {
-    from {
-      translate: 0 -15px;
-    }
-    to {
-      translate: 0 15px;
-    }
+.mast-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 46px;
+  pointer-events: none;
+}
+.landing .mast .open-app {
+  backdrop-filter: none;
+}
+.landing .mast {
+  transition: translate 0.38s ease-out;
+}
+@media (min-width: 851px) {
+  .landing.scrolled .mast {
+    translate: 0 calc((74px - clamp(86px, 8vw, 115px)) / 2);
   }
-  .landing[data-paused='false'] :is(.demo-stage, .devices).in-view {
-    animation: stage-scroll linear both;
-    animation-timeline: view();
-    animation-range: entry 0% exit 100%;
+  .landing.scrolled .mast .wrap {
+    height: clamp(86px, 8vw, 115px);
   }
 }
-
-/* Keep inputs and direct feedback active even when the browser misses frames. */
+@keyframes tilt-in {
+  from {
+    transform: perspective(1600px) rotateX(12deg) scale(0.94);
+  }
+  to {
+    transform: perspective(1600px) rotateX(0deg) scale(1);
+  }
+}
+@keyframes catch-light {
+  from {
+    transform: translateX(-85%);
+  }
+  to {
+    transform: translateX(85%);
+  }
+}
+.landing .preview.seen .case {
+  animation: tilt-in 1s cubic-bezier(0.17, 0.8, 0.25, 1);
+}
+.landing .preview.seen .sheen {
+  animation: catch-light 1.15s ease-in-out;
+}
+@supports (animation-timeline: view()) {
+  @keyframes depart {
+    to {
+      translate: 0 60px;
+      rotate: -17deg;
+      scale: 0.84;
+    }
+  }
+  @keyframes recede {
+    to {
+      translate: 0 -48px;
+    }
+  }
+  .landing.scrolled[data-paused='false'] .intro.in-view .space {
+    animation: depart linear both;
+    animation-timeline: scroll(root);
+    animation-range: 46px 100vh;
+  }
+  .landing.scrolled[data-paused='false'] .intro.in-view .pitch {
+    animation: recede linear both;
+    animation-timeline: scroll(root);
+    animation-range: 46px 100vh;
+  }
+}
+/* Preserve the lighting and composition on lower power devices. Animate
+   groups instead of each card, paper texture and specular highlight. */
 .landing.light-scroll
-  :is(.reveal, .demo-stage, .devices, .studio-frame, .widget-face, .demo-paper, .case img),
+  :is(
+    .story-thread,
+    .intro .pitch,
+    .intro .space,
+    .studio-frame,
+    .widget-face,
+    .demo-paper,
+    .case,
+    .sheen,
+    .zine-print,
+    .zine-camera,
+    .demo-wires,
+    .sleep-demo i
+  ),
 .landing.light-scroll .get.seen:before,
 .landing.light-scroll .get.seen .wrap:before,
 .landing.light-scroll .devices.in-view[data-phase='ready'] .phone,
 .landing.light-scroll .devices.in-view .mini-screen {
   animation: none !important;
-  transition: none !important;
 }
-.landing.light-scroll .sheen {
-  display: none;
+.landing.light-scroll[data-paused='false'] .reveal {
+  transition: opacity 0.38s ease;
 }
-.landing.light-scroll .demo-stage:before,
-.landing.light-scroll .feature:before {
-  opacity: 0;
+.landing.light-scroll[data-paused='false'] .reveal:not(.seen) {
+  transform: none;
+}
+.landing #views {
+  padding-top: clamp(88px, 10vw, 154px);
 }

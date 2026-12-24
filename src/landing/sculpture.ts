@@ -180,8 +180,9 @@ export function mountGlass(canvas: HTMLCanvasElement, input: GlassInput) {
   const compact = !!canvas.closest('.scene')
   gl.uniform1f(location('ribs'), compact ? 24 : 44)
   const landing = !!canvas.closest('.landing')
-  const small = !compact && matchMedia('(max-width: 850px)').matches
-  const loop = compact ? grid(160, 48) : small ? grid(208, 60) : grid(288, 80),
+  const budget = landing && navigator.hardwareConcurrency <= 4
+  const small = !compact && (budget || matchMedia('(max-width: 850px)').matches)
+  const loop = compact || budget ? grid(160, 48) : small ? grid(208, 60) : grid(288, 80),
     ball = compact || small ? grid(24, 16) : grid(36, 24)
   gl.enable(gl.DEPTH_TEST)
   let x = 0,
@@ -203,7 +204,7 @@ export function mountGlass(canvas: HTMLCanvasElement, input: GlassInput) {
     const side = Math.max(
       1,
       Math.min(
-        compact ? 480 : landing ? (small ? 600 : 960) : small ? 686 : 1152,
+        budget ? 480 : compact ? 480 : landing ? (small ? 600 : 960) : small ? 686 : 1152,
         Math.ceil(
           canvas.clientWidth *
             Math.min(

@@ -296,7 +296,7 @@ function Tour({ paused }: { paused: boolean }) {
           preload.disconnect()
         }
       },
-      { rootMargin: '180px' },
+      { rootMargin: '260px' },
     )
     preload.observe(tour.current!.querySelector('.preview')!)
     const hide = () => {
@@ -330,7 +330,7 @@ function Tour({ paused }: { paused: boolean }) {
   })
   return (
     <section ref={tour} id="views" className="feature wrap">
-      <Thread />
+      <Thread object="lens" />
       <div className="center-intro reveal">
         <div className="kicker">Inside Luup</div>
         <h2>
@@ -383,6 +383,7 @@ function Tour({ paused }: { paused: boolean }) {
               <source media="(max-width: 600px)" srcSet={screens[selected]} width="390" height="844" />
               <img
                 src={pane.image}
+                decoding="async"
                 width="1360"
                 height="980"
                 alt={'Luup ' + pane.label + ' view with example tasks, goals and routines'}
@@ -450,11 +451,18 @@ function Sync({ paused }: { paused: boolean }) {
   const [done, setDone] = useState(false)
   return (
     <section className="sync-story wrap" id="sync">
-      <Thread reverse />
+      <Thread object="link" reverse />
       <div className="devices" data-done={done} data-phase={phase}>
         <Signal done={done} />
         <div className="mini-screen">
-          <img src={desktopPair[Number(done)]} loading="lazy" width="1440" height="900" alt="" />
+          <img
+            src={desktopPair[Number(done)]}
+            decoding="async"
+            loading="lazy"
+            width="1440"
+            height="900"
+            alt=""
+          />
           {phase !== 'linked' ? (
             <PairPreview />
           ) : (
@@ -467,7 +475,14 @@ function Sync({ paused }: { paused: boolean }) {
           )}
         </div>
         <div className="phone">
-          <img src={done ? synced : mobile} loading="lazy" width="390" height="844" alt="" />
+          <img
+            src={done ? synced : mobile}
+            decoding="async"
+            loading="lazy"
+            width="390"
+            height="844"
+            alt=""
+          />
           {phase !== 'linked' ? (
             <PairPreview phone />
           ) : (
@@ -604,52 +619,30 @@ export default function Landing() {
   useEffect(() => {
     const root = page.current!
     const clips = new Map<Element, () => void>()
-    const preview = root.querySelector<HTMLElement>('.preview')!
-    const lead = root.querySelector<HTMLElement>('.lead')!
+    let light =
+      navigator.hardwareConcurrency <= 4 ||
+      ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4
+    root.classList.toggle('light-scroll', light)
+    // Sample only active scrolling. No layout reads or style writes per frame.
     let frame = 0,
-      lastSlow = -Infinity,
-      requested = 0,
-      light = false
-    // Count delayed paint requests, not the time between wheel or swipe events.
-    // Drop parallax for this visit on a struggling device. Explicit motion toggles reset it.
-    function scroll() {
-      if (!frame) {
-        requested = performance.now()
-        frame = requestAnimationFrame(paint)
-      }
-    }
-    function paint() {
-      frame = 0
-      const now = performance.now()
-      if (!paused && !light && now - requested > 45) {
-        if (now - lastSlow < 1100) {
+      lastSlow = -Infinity
+    function sample() {
+      if (frame || paused || light) return
+      const requested = performance.now()
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        const now = performance.now()
+        if (now - requested < 40 || document.hidden) return
+        if (now - lastSlow < 1200) {
           light = true
           root.classList.add('light-scroll')
           clips.forEach((stop) => stop())
           clips.clear()
-          preview.style.removeProperty('--slope')
-          lead.style.removeProperty('--drift')
         }
         lastSlow = now
-      }
-      if (light || paused) {
-        root.classList.toggle('scrolled', scrollY > 46)
-        return
-      }
-      const box =
-        !paused && preview.classList.contains('in-view') ? preview.getBoundingClientRect() : null
-      const amount = Math.min(1, Math.max(0, scrollY / innerHeight))
-      if (!paused && lead.style.getPropertyValue('--drift') !== String(amount))
-        lead.style.setProperty('--drift', String(amount))
-      root.classList.toggle('scrolled', scrollY > 46)
-      if (box) {
-        const slope = Math.min(
-          1,
-          Math.max(-1, (box.top + box.height * 0.4 - innerHeight * 0.5) / innerHeight),
-        )
-        preview.style.setProperty('--slope', String(slope))
-      }
+      })
     }
+    const marker = root.querySelector('.mast-marker')!
     const observer = new IntersectionObserver((entries) =>
       entries.forEach((e) => {
         if (e.target.classList.contains('story-thread')) {
@@ -664,7 +657,10 @@ export default function Landing() {
           )
             clips.set(e.target, drawThread(e.target))
         }
-        if (e.target === preview && e.isIntersecting) scroll()
+        if (e.target === marker) {
+          root.classList.toggle('scrolled', !e.isIntersecting)
+          return
+        }
         e.target.classList.toggle('in-view', e.isIntersecting)
         if (e.isIntersecting) e.target.classList.add('seen')
       }),
@@ -672,18 +668,14 @@ export default function Landing() {
     root
       .querySelectorAll('.reveal,.get,.devices,.intro,.preview,.story-thread')
       .forEach((el) => observer.observe(el))
-    scroll()
-    addEventListener('scroll', scroll, { passive: true })
-    addEventListener('resize', scroll)
+    observer.observe(marker)
+    addEventListener('scroll', sample, { passive: true })
     return () => {
       root.classList.remove('light-scroll')
       clips.forEach((stop) => stop())
       cancelAnimationFrame(frame)
-      lead.style.removeProperty('--drift')
-      preview.style.removeProperty('--slope')
       observer.disconnect()
-      removeEventListener('scroll', scroll)
-      removeEventListener('resize', scroll)
+      removeEventListener('scroll', sample)
     }
   }, [paused])
   useEffect(() => {
@@ -692,6 +684,7 @@ export default function Landing() {
   }, [])
   return (
     <div className="landing" ref={page} data-paused={paused}>
+      <span className="mast-marker" aria-hidden="true" />
       <Banner paused={paused} toggle={() => pause(!paused)} />
       <main>
         <section id="top" className="intro">
@@ -769,7 +762,7 @@ export default function Landing() {
         <BoardDemo />
         <Sync paused={paused} />
         <section className="faq wrap" id="faq">
-          <Thread />
+          <Thread object="bloom" />
           <div className="reveal">
             <div className="kicker">FAQ</div>
             <h2>

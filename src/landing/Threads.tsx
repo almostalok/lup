@@ -1,60 +1,55 @@
 import { animate } from 'motion/mini'
-import { useId } from 'react'
+import lens from './objects/lens.webp'
+import coil from './objects/coil.webp'
+import fold from './objects/fold.webp'
+import link from './objects/link.webp'
+import bloom from './objects/bloom.webp'
 
-// Motion Mini drives native keyframes only while a section boundary is on screen.
+const objects = { lens, coil, fold, link, bloom }
+
+// Composite small, pre-lit layers instead of painting SVG strokes on each frame.
 export function drawThread(el: Element) {
-  const line = el.querySelector<SVGPathElement>('.ink-thread')!
-  const bead = el.querySelector<SVGCircleElement>('.thread-bead')!
-  const duration = 1.35
-  const ease = 'linear' as const
-  const ink = animate(line, { strokeDashoffset: [1, 0] }, { duration, ease })
-  const dot = animate(bead, { offsetDistance: ['0%', '100%'] }, { duration, ease })
-  const fade = animate(bead, { opacity: [0, 1, 1, 0] }, { duration, times: [0, 0.09, 0.9, 1] })
+  const ribbon = animate(
+    el.querySelector('.ribbon')!,
+    {
+      transform: [
+        'translate3d(-24px,20px,0) rotate(-58deg) scale(.54)',
+        'translate3d(0,0,0) rotate(0deg) scale(1)',
+      ],
+      opacity: [0, 1],
+    },
+    { duration: 1.12, ease: [0.16, 0.8, 0.21, 1] },
+  )
+  const rail = animate(
+    el.querySelector('.rail')!,
+    { transform: ['scaleX(.08)', 'scaleX(1)'] },
+    { duration: 1.26, ease: [0.22, 0.75, 0.2, 1] },
+  )
   return () => {
-    ink.cancel()
-    dot.cancel()
-    fade.cancel()
+    ribbon.cancel()
+    rail.cancel()
   }
 }
-export function Thread({ reverse = false }: { reverse?: boolean }) {
-  const id = useId()
-  const curve =
-    'M4 45 C135 45 213 45 252 45 C295 45 340 11 356 29 C374 55 290 86 288 55 C286 33 350 44 388 45 L636 45'
+
+export function Thread({
+  object,
+  reverse = false,
+}: {
+  object: keyof typeof objects
+  reverse?: boolean
+}) {
   return (
     <div className="story-thread" data-reverse={reverse} aria-hidden="true">
-      <svg viewBox="0 0 640 90" fill="none">
-        <defs>
-          <linearGradient id={id}>
-            <stop stopColor="#ff7a43" stopOpacity="0" />
-            <stop offset=".36" stopColor="#d45720" />
-            <stop offset=".53" stopColor="#ffd6ae" />
-            <stop offset=".68" stopColor="#ff7135" />
-            <stop offset="1" stopColor="#ff7a43" stopOpacity="0" />
-          </linearGradient>
-          <radialGradient id={id + 'b'} cx=".28" cy=".2" r=".85">
-            <stop stopColor="white" />
-            <stop offset=".3" stopColor="#ffbe79" />
-            <stop offset=".7" stopColor="#f9550b" />
-            <stop offset="1" stopColor="#771e03" />
-          </radialGradient>
-        </defs>
-        <path d={curve} stroke="#ffae702e" />
-        <path
-          className="ink-thread"
-          d={curve}
-          stroke={'url(#' + id + ')'}
-          strokeWidth="1.8"
-          strokeDasharray="1"
-          pathLength="1"
-        />
-        <circle
-          className="thread-bead"
-          r="7"
-          fill={'url(#' + id + 'b)'}
-          opacity="0"
-          style={{ offsetPath: 'path("' + curve + '")', offsetAnchor: '0px 0px', offsetRotate: '0deg' }}
-        />
-      </svg>
+      <span className="rail" />
+      <img
+        className="ribbon"
+        src={objects[object]}
+        alt=""
+        width="256"
+        height="256"
+        decoding="async"
+        loading="lazy"
+      />
     </div>
   )
 }

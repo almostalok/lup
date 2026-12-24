@@ -129,7 +129,7 @@ export function DashboardDemo() {
   }
   return (
     <section className="story wrap" id="features" aria-labelledby="daily-title">
-      <Thread reverse />
+      <Thread object="coil" reverse />
       <div className="story-copy reveal">
         <div className="kicker">Custom dashboard</div>
         <h2 id="daily-title">
@@ -386,7 +386,7 @@ export function BoardDemo() {
   }
   return (
     <section className="story wrap board-story" id="board" aria-labelledby="board-title">
-      <Thread />
+      <Thread object="fold" />
       <div className="story-copy reveal">
         <div className="kicker">Idea board</div>
         <h2 id="board-title">
